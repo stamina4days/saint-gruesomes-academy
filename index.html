@@ -961,7 +961,7 @@ function slamText(t){let i=0;return t.split(' ').map(w=>`<span class="wd">${[...
 function cutTitle(){cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_agency.webp)"></div><div class="slash" style="top:36%"></div><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('THE AFTER HOURS AGENCY')}</div>`;sfx.slam();
   setTimeout(()=>{sfx.slam();cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_shop.webp)"></div><div class="folder"><div class="pol"><div style="background-image:url(art/bg_shop.webp)"></div></div><div class="ftitle">Long<br>Overdue</div><div class="fsub">LONG OVERDUE BOOKS<br>WESTHAVEN MALL, LOWER LEVEL</div><div class="aha">AHA!</div></div>`;
     setTimeout(()=>{const t=document.createElement('div');t.className='tapc';t.textContent='TAP TO CONTINUE';cut.appendChild(t);tap(()=>{cut.hidden=true;next()})},1300)},2200);return'wait'}
-function cutCal(op){sfx.slam();return showCut(`${op.bg?`<div class="cutbg" style="background-image:url(art/bg_${op.bg}.webp)"></div>`:''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b?`<div class="b">${op.b}</div>`:''}${op.s?`<div class="s">${op.s}</div>`:''}${op.cards?`<div class="cards">${op.cards.map(w=>`<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>`:''}${op.dark?`<div class="s" style="color:#888">${'▮'.repeat(8)}</div>`:''}</div>`,{tapAfter:1100})}
+function cutCal(op){sfx.slam();return showCut(`${op.bg?`<div class="cutbg" style="background-image:url(art/bg_${op.bg}.webp)"></div>`:''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b?`<div class="b">${op.b}</div>`:''}${op.s?`<div class="s">${op.s}</div>`:''}${op.cards?`<div class="cards">${op.cards.map(w=>`<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>`:''}</div>`,{tapAfter:1100})}
 function caseSvg(){const st=[[30,1],[75,1],[120,0],[30,1],[75,1],[120,2],[30,1],[75,1],[120,1]];let g=`<svg viewBox="0 0 150 150"><rect width="150" height="150" fill="#4a2c18"/><rect x="10" y="8" width="130" height="12" fill="#24150b"/><text x="75" y="17.5" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="8" fill="#e6c477" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs">RARE &amp; COLLECTIBLE</text><rect x="10" y="24" width="130" height="118" fill="#e9dcc0"/>`;
   st.forEach(([x,k],i)=>{const r=Math.floor(i/3),yb=58+r*38;g+=`<rect x="10" y="${yb}" width="130" height="3" fill="#cfe4ea"/><path d="M${x-10} ${yb} L${x-4} ${yb-24} M${x+10} ${yb} L${x+4} ${yb-24} M${x-7} ${yb-8} H${x+7}" stroke="#8a5a32" stroke-width="2.2"/>`;
    if(k===0)g+=`<rect x="${x-12}" y="${yb-30}" width="24" height="28" fill="#2f4d7a" stroke="#1a2a44"/><rect x="${x-9}" y="${yb-25}" width="18" height="3" fill="#d9b54a"/>`;
@@ -1097,13 +1097,14 @@ const SCRIPT=[
  {t:'cutin',w:'sloane',side:'right'},Sy('sloane',"Pack up. We leave in ten."),{t:'clearp'},
  /* Scene 2 */
  {t:'cal',x:'MON 3:45 PM'},{t:'explore',hint:'Tap a sparkle to look closer. Pack your backpack to leave.',spots:[
-  {id:'chair',l:'My chair',p:[80.7,49.9],ops:[N("I sat down in the fourth chair, and it held perfectly still under me.")]},
-  {id:'drawer',l:'Table drawer',p:[49.6,73.3],ops:[N("Eli's sweater was folded inside, where Beck had put it. I left the drawer closed.")]},
-  {id:'book',l:'Handbook',p:[41.3,59.5],ops:[N("Rule one was still the first thing anybody saw when they opened it. I'd written a new rule at the bottom of the second page, and Beck still hadn't argued with a word of it.")]},
-  {id:'snack',l:'Snack shelf',p:[76.0,23.4],ops:[Sy('beck',"Whose turn is it?"),Sy('rafe',"Mine. I bought them Friday."),Sy('beck',"Then why is the shelf empty?"),Sy('rafe',"Because it's Monday, Beck.")]},
+  {id:'chair',l:'My chair',p:[80.7,49.9],ops:[N("I sat down in the fourth chair, and it held perfectly still under me."),{t:'set',k:'r_chair'}]},
+  {id:'drawer',l:'Table drawer',p:[49.6,73.3],ops:[N("Eli's sweater was folded inside, where Beck had put it. My purple rubber spider was sitting on top of it, so I put the spider in my pocket and left the drawer closed."),IF(()=>!S.flags.gotSpider,[{t:'set',k:'gotSpider'},C('Got the Rubber Spider.')])]},
+  {id:'book',l:'Handbook',p:[41.3,59.5],ops:[N("Rule one was still the first thing anybody saw when they opened it. I'd written a new rule at the bottom of the second page, and Beck still hadn't argued with a word of it."),{t:'set',k:'r_book'}]},
+  {id:'snack',l:'Snack shelf',p:[76.0,23.4],ops:[Sy('beck',"Whose turn is it?"),Sy('rafe',"Mine. I bought them Friday."),Sy('beck',"Then why is the shelf empty?"),Sy('rafe',"Because it's Monday, Beck."),{t:'set',k:'r_snack'}]},
   {id:'finder',l:'The Finder',p:[67.3,31.9],ops:[N("Sloane never let anybody else carry the Finder. She turned it over on her palm, ran her thumb across the small blue star stamped underneath, and clipped it to her belt."),{t:'set',k:'finderTaken'}]},
-  {id:'cam',l:'Polaroid camera',p:[70.9,57.9],ops:[N("Rule five said evidence got a photo, because photos were the only thing that came back with us.")]},
-  {id:'pack',l:'Backpack',p:[87.6,79.7],c:()=>!S.item,ops:[{t:'choice',hint:'There\'s only time to grab one thing. Pick carefully.',o:[
+  {id:'cam',l:'Polaroid camera',p:[70.9,57.9],c:()=>!S.flags.gotCam,ops:[N("Rule five said evidence got a photo, because photos were the only thing that came back with us. I put the camera in my backpack."),{t:'set',k:'gotCam'},C('Got the Polaroid Camera.')]},
+  {id:'lens',l:'Magnifying glass',p:[51.9,59.6],c:()=>!S.flags.gotLens,ops:[N("The magnifying glass was older than all of us put together, and somebody had wrapped tape around the handle where it had cracked. I tucked it into my hoodie pocket."),{t:'set',k:'gotLens'},C('Got the Magnifying Glass.')]},
+  {id:'pack',l:'Backpack',p:[87.6,79.7],c:()=>!S.item&&['r_chair','gotSpider','r_book','r_snack','finderTaken','gotCam','gotLens'].every(k=>S.flags[k]),ops:[{t:'choice',hint:'My backpack only had room for one more thing.',o:[
     {l:'Flashlight',ops:[{t:'do',fn:()=>S.item='Flashlight'},C('Packed the flashlight.')]},
     {l:'A box of granola bars',ops:[{t:'do',fn:()=>S.item='Granola bars'},Sy('beck',"Finally, somebody who plans ahead."),BD('beck')]},
     {l:'A roll of masking tape',ops:[{t:'do',fn:()=>S.item='Masking tape'},Sy('rafe',"For marking evidence?"),C('Tamsin nods, and Rafe looks pleased.'),BD('rafe')]}]}]}
@@ -1124,9 +1125,9 @@ const SCRIPT=[
   {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
   {id:'lock',l:'Case lock',p:[73.9,45.7],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
   {id:'pillars',l:'Security pillars',p:[7.8,82.9],ops:[N("Beck walked between the pillars twice, then a third time with a paperback in his hand, and they stayed quiet the whole time."),Sy('beck',"It's broken."),Sy('pryce',"A man from the alarm company tested it Thursday. Put that book back."),CL('The gate works')]},
-  {id:'rare',l:'Rare books',p:[79.5,36.1],ops:[{t:'ask',hint:'Two rare books are still in the case.',o:[
+  {id:'rare',l:'Ask to see the books',p:[79.5,36.1],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
     {l:'Ghosts I Have Known and Mostly Liked',ops:[{t:'book',title:'Ghosts I Have Known and Mostly Liked',by:'HESTER GREAVES, 1932',x:'"Most ghosts are not frightening. They are simply late, and they know it, and the knowing makes them restless."'}]},
-    {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'}]},
+    {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case')]},
   {id:'stack',l:'Register stack',p:[87.3,55.8],c:()=>!S.flags.stamps,ops:[
     Sy('pryce',"And then there's this."),
     N("He took a paperback from the stack by the register and opened it to the inside cover. Somebody had stamped it in purple ink, with a library's due date in neat square letters: S.G. LIBRARY. DUE BACK 3 NOV 2126."),{t:'stamp'},
@@ -1146,7 +1147,7 @@ const SCRIPT=[
  Sy('sloane',"But I can't say yes or no until tonight."),
  Sy('pryce',"What happens tonight?"),
  Sy('sloane',"We need to do a little digging to see whether it's our kind of case or not. We'll need to stay after you close."),{t:'clearp'},
- N("Mr. Pryce looked at her for a long moment. Then he opened the register, took out the spare key, and set it on the counter in front of her."),
+ N("Mr. Pryce looked at her for a long moment. Then he took the key for the front gate off his ring and set it on the counter in front of her."),
  Sy('pryce',"I close at nine. Lock up whenever you leave, and don't let Beck near the dog-training guide."),
  Sy('beck',"What? Why me?"),
  /* Scene 4 */
@@ -1160,7 +1161,7 @@ const SCRIPT=[
  N("We sat on the floor between Mystery and Travel, where nobody walking past the window could see us. Sloane held the Finder in her open palm, and the black needle drifted a little to the left and back, the way it always moved when a portal was close but not yet open."),
  IF(has('Granola bars'),[Sy('beck',"I've eaten four."),Sy('sloane',"Then if we go anywhere tonight, you're walking in the back.")]),
  {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
-  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon.")]},
+  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and the only key that opened it was on Mr. Pryce's ring.")]},
   {id:'stack',l:'Register stack',p:[87.3,55.8],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("A plain door at the back with a STAFF ONLY sign. I couldn't see anything strange about it yet.")]}
  ],exit:{l:'Keep waiting'}},
@@ -1217,7 +1218,9 @@ function invItems(){const it=[
   if(S.item)it.push({id:S.item,n:S.item,d:PK[S.item],tag:'PACKED'});
   it.push(S.flags.phones?{id:'phone',n:'My Phone',d:"On Mr. Pryce's counter, next to the road atlas.",gone:true}:{id:'phone',n:'My Phone',d:"Rule six says it doesn't go through a floatation portal."});
   if(S.clues.some(c=>/^Photo of a stamp/.test(c)))it.push({id:'polaroid',n:'Polaroid',d:'The purple stamp on the road atlas, still shining wet when I took it.',tag:'EVIDENCE'});
-  it.push({id:'spider',n:'Rubber Spider',d:"Purple and squishy, with one eye bigger than the other. Rafe says it's a tradition now."});
+  if(S.flags.gotCam||S.item)it.push({id:'Polaroid Camera',n:'Polaroid Camera',d:'In my backpack. Rule five says evidence gets a photo.'});
+  if(S.flags.gotLens||S.item)it.push({id:'Magnifying Glass',n:'Magnifying Glass',d:'Older than all of us put together. The handle is taped where it cracked.'});
+  if(S.flags.gotSpider||S.item)it.push({id:'spider',n:'Rubber Spider',d:"Purple and squishy, with one eye bigger than the other. Rafe says it's a tradition now."});
   if(S.flags.ink)it.push({id:'ink',n:'Ink Stain',d:'My fingertip is still faintly purple.'});
   return it}
 let invSel='book';
