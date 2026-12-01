@@ -188,6 +188,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes wipe{to{left:130%}}
 .ncard small{display:block;font:800 clamp(12px,calc(var(--vw,1vw)*3.6),15px)/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#ffd6da;margin-top:6px}
 .ncard{position:absolute;left:-4%;top:16%;z-index:11;pointer-events:none;background:#000;color:#fff;font:400 clamp(28px,calc(var(--vw,1vw)*9),44px)/1 Anton,sans-serif;letter-spacing:.04em;padding:10px 26px 10px 22px;transform:rotate(-4deg);box-shadow:6px 6px 0 var(--red);animation:ncard 1.9s cubic-bezier(.2,.9,.2,1) both}
+.ncard.r{left:auto;right:-4%;text-align:right;padding:10px 22px 10px 26px;transform:rotate(4deg);box-shadow:-6px 6px 0 #fff;animation-name:ncardR}
+@keyframes ncardR{0%{transform:translateX(110%) rotate(4deg)}14%{transform:translateX(0) rotate(4deg)}82%{opacity:1;transform:translateX(0) rotate(4deg)}100%{opacity:0;transform:translateX(-8%) rotate(4deg)}}
 @keyframes ncard{0%{transform:translateX(-110%) rotate(-4deg)}14%{transform:translateX(0) rotate(-4deg)}82%{opacity:1;transform:translateX(0) rotate(-4deg)}100%{opacity:0;transform:translateX(8%) rotate(-4deg)}}
 .csplash{position:absolute;left:50%;top:42%;z-index:13;pointer-events:none;width:86%;max-width:420px;transform:translate(-50%,-50%) rotate(-3deg);background:var(--pur);color:#fff;padding:12px 16px 14px;box-shadow:7px 7px 0 #000;animation:csp 2.2s cubic-bezier(.2,.9,.2,1) both}
 .csplash small{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;opacity:.85;margin-bottom:6px}
@@ -379,7 +381,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 const $=s=>document.querySelector(s);
 const sw=$('#sw'),world=$('#world'),stage=$('#stage'),bgEl=$('#bg'),spotsEl=$('#spots'),panelEl=$('#panel'),box=$('#box'),cut=$('#cut'),board=$('#board');
 const S={bonds:{sloane:0,beck:0,rafe:0},clues:[],item:null,flags:{},met:[],partner:null};
-const TAG={sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
+const TAG={tamsin:"THE NEWEST DETECTIVE<br>THAT'S YOU",sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
 const NAMES={sloane:'SLOANE',beck:'BECK',rafe:'RAFE',pryce:'MR. PRYCE',dunmore:'MS. DUNMORE',wren:'WREN',abernathy:'MR. ABERNATHY',tamsin:'TAMSIN'};
 
 /* ---------- sound ---------- */
@@ -790,6 +792,7 @@ function hallBG(){const vx=200,vy=140;let s=DEFS;
 const BG={agency:agencyBG,shop:()=>shopBG(false),shopnight:()=>shopBG(true),food:foodBG,corner:cornerBG,fountain:fountainBG,door:doorBG,hall:hallBG,black:()=>`<rect width="400" height="300" fill="#000"/>`};
 
 const por=who=>`<img class="pi" src="art/p_${who}.webp" alt="" draggable="false">`;
+const TEAMW=new Set(['tamsin','sloane','beck','rafe']),sideOf=w=>TEAMW.has(w)?'left':'right';
 const TALK=new Set(['sloanec','tamsin','sloane','beck','rafe','pryce','dunmore','wren','abernathy']);
 const tpor=who=>TALK.has(who)?`<span class="tp" data-w="${who.replace(/c$/,'')}"><img class="pi" src="art/d_${who}.webp" alt="" draggable="false"><img class="pi tm_" src="art/d_${who}_m.webp" alt="" draggable="false"><img class="pi te_" src="art/d_${who}_e.webp" alt="" draggable="false"></span>`:por(who);
 TALK.forEach(w=>['','_m','_e'].forEach(x=>{const i=new Image();i.src=`art/d_${w}${x}.webp`}));
@@ -875,10 +878,11 @@ function opts(list,hint){clearBox();if(hint){const h=document.createElement('p')
 function exec(op,frame){
   if(op.t!=='s'&&panelEl.querySelector('.cutin.auto'))panelEl.innerHTML='';
   switch(op.t){
-   case'n':showLine('nar',null,op.x);return'wait';
+   case'n':{S.seenN=S.seenN||[];if(!S.seenN.length){S.seenN.push('tamsin');panelEl.innerHTML=`<div class="cutin left auto" data-w="tamsin">${tpor('tamsin')}</div>`;sfx.slam();fxEl('ncard',NAMES.tamsin+`<small>${TAG.tamsin}</small>`,2600)}
+    showLine('nar',null,op.x);return'wait'}
    case's':{S.seenN=S.seenN||[];const ac0=panelEl.querySelector('.cutin.auto');if(ac0&&ac0.dataset.w!==op.w)panelEl.innerHTML='';
-    if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);fxEl('ncard',NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''),2000);
-     if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin right auto" data-w="${op.w}">${tpor(op.w)}</div>`;sfx.slam()}}
+    if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)} auto" data-w="${op.w}">${tpor(op.w)}</div>`;sfx.slam()}
+     const cs=panelEl.querySelector('.cutin');fxEl('ncard'+(cs&&cs.classList.contains('right')?' r':''),NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''),2000)}
     showLine('say',op.w,op.x);return'wait'}
    case'c':showLine('cap',null,op.x);return'wait';
    case'bg':panelEl.innerHTML='';drawBg(op.id);return;
@@ -889,7 +893,7 @@ function exec(op,frame){
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
    case'clearp':panelEl.innerHTML='';return;
-   case'cutin':{panelEl.innerHTML=`<div class="cutin ${op.side||'left'}">${tpor(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
+   case'cutin':{panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)}">${tpor(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
    case'lazy':stack.push({ops:op.f(),i:0});return;
    case'aha':sfx.slam();return showCut(`<div class="slash" style="top:38%"></div><div class="aha">AHA!</div>`,{tapAfter:900});
    case'choice':opts(op.o.map(o=>({label:o.l,fn:()=>run(o.ops)})),op.hint);return'wait';
