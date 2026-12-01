@@ -19,7 +19,7 @@ try{fit();addEventListener('resize',fit)}catch(e){}})();
 </script>
 <title>Saint Gruesome's Academy: Chapter One</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;600&family=Permanent+Marker&family=Patrick+Hand&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Homemade+Apple&family=Satisfy&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;600&family=Permanent+Marker&family=Patrick+Hand&family=Courier+Prime:wght@400;700&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Homemade+Apple&family=Satisfy&display=swap">
 <style>
 /* VOICE: stylish, playful, a little spooky; a kids' mystery with Persona swagger.
    IDEA: a case file that slams open; every cutscene is a slanted red panel.
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hud{display:flex;align-items:center;gap:clamp(4px,calc(var(--vw,1vw)*1.4),8px);padding:8px clamp(6px,calc(var(--vw,1vw)*2),10px);z-index:5}
 .cal{font:800 clamp(14px,calc(var(--vw,1vw)*4.2),18px)/1 'Barlow Condensed',sans-serif;background:var(--red);color:#fff;padding:7px clamp(9px,calc(var(--vw,1vw)*2.8),14px) 6px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);letter-spacing:.02em;white-space:nowrap}
 .hud .sp{flex:1}
-.hb{white-space:nowrap;background:var(--paper);color:var(--ink);border:0;font:800 clamp(12px,calc(var(--vw,1vw)*3.4),15px)/1 'Barlow Condensed',sans-serif;padding:0 clamp(8px,calc(var(--vw,1vw)*2.6),14px);height:44px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.hb{white-space:nowrap;background:var(--paper);color:var(--ink);border:0;font:800 clamp(12px,calc(var(--vw,1vw)*3.4),15px)/1 'Barlow Condensed',sans-serif;padding:0 clamp(6px,calc(var(--vw,1vw)*2),12px);height:44px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
 .hb:focus-visible,.opt:focus-visible,.spot:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .sw{position:relative;flex:none;overflow:hidden}
 .stage{position:relative;width:100%;height:clamp(220px,calc(var(--vh,1vh)*62),600px);overflow-x:auto;overflow-y:hidden;background:#000;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -179,6 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hnav button{all:unset;padding:10px;cursor:pointer;color:#fff}.hnav button[disabled]{opacity:.25;cursor:default}
 .nextch{position:relative;margin-top:12px}.nextch .opt{width:100%;background:#3a3a3a;color:#8a8a8a;font:800 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;cursor:default}.nextch .soon{position:absolute;right:-6px;top:-10px;transform:rotate(5deg);background:#ddd;color:#000;font:400 15px/1 Anton,sans-serif;padding:5px 10px;letter-spacing:.06em;box-shadow:4px 4px 0 #000;pointer-events:none}
 .chs{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.chrow{display:flex;align-items:center;gap:14px;background:#1d1d24;color:#777;padding:10px 16px;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);margin-top:-8px}.chrow b{font:400 30px/1 Anton,sans-serif;color:#4a2a30}.chrow span{flex:1;font:400 20px/1 Anton,sans-serif;letter-spacing:.04em}.chrow em{font:800 12px Barlow Condensed,sans-serif;letter-spacing:.14em;font-style:normal}
 .chc{all:unset;box-sizing:border-box;position:relative;display:block;color:#fff;height:min(calc(var(--vh,1vh)*30),240px);background-size:cover;background-position:center;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);cursor:pointer;animation:slideL .35s cubic-bezier(.2,.9,.2,1) both}
 .chc+.chc{animation-delay:.08s}
 .chc .chsh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0) 55%)}
@@ -216,6 +217,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rgrade span{font:800 14px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#ccc}
 .rrow{display:flex;justify-content:space-between;font:600 15px/1.6 Barlow,sans-serif;color:#ddd;border-bottom:1px solid #2a2a30}.rrow b{color:#fff;font-weight:700}
 .aha{position:relative;z-index:2;font:400 clamp(90px,calc(var(--vw,1vw)*30),160px)/1 Anton,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:7px 7px 0 var(--red),13px 13px 0 #000;transform:rotate(-8deg);animation:slam .4s cubic-bezier(.2,.9,.2,1) both}
+.lcard{background:#f7efd9;border:1px solid #c9b993;box-shadow:.6cqw .8cqw 0 rgba(0,0,0,.25);padding:2cqw 2.6cqw 2.4cqw;margin:0 0 2.4cqw;font-family:'Courier Prime',monospace;color:#1a1a1a}
+.lcard .lh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5cqw solid #b0263a;padding-bottom:.8cqw}.lcard .lh b{font-size:4.2cqw;letter-spacing:.04em}.lcard .lh span{font-size:3.2cqw;color:#6b5a3a}
+.lcard .ls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4cqw;margin:1.6cqw 0}.lcard .ls i{height:6.4cqw;border:1px dashed #b7a57d;display:flex;align-items:center;justify-content:center;font-style:normal}
+.lcard .ls i b{font-size:2.6cqw;color:#6a2fa0;border:.5cqw solid #6a2fa0;padding:.2cqw .8cqw;opacity:.85}.lcard .ld{font-size:3cqw;color:#4a3f2c;line-height:1.3}
+.cardfx{position:absolute;right:4%;top:14%;z-index:14;width:62%;background:#f7efd9;border:1px solid #c9b993;box-shadow:5px 5px 0 #000;padding:10px 12px;transform:rotate(2deg);font-family:'Courier Prime',monospace;color:#1a1a1a;pointer-events:none;animation:cfx 2.8s cubic-bezier(.2,.9,.2,1) both}
+.cardfx.file{left:4%;right:auto;top:36%;background:#e7cd93;transform:rotate(-2deg)}
+.cardfx .k{font:800 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#b0263a}.cardfx .n{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-weight:700;font-size:16px}
+.cardfx .st{font-size:11px;color:#6a2fa0;border:2px solid #6a2fa0;padding:2px 5px;transform:rotate(-9deg);animation:stp .5s .35s cubic-bezier(.3,1.6,.5,1) both}.cardfx .m{font-size:11px;color:#4a3f2c;margin-top:4px}
+.cardfx .ln{font:600 19px/1.1 Caveat,cursive;color:#1f2a6b;margin-top:6px}
+@keyframes cfx{0%{opacity:0;transform:translateY(-14px) rotate(0)}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes stp{0%{opacity:0;transform:scale(2.4) rotate(-9deg)}100%{opacity:.9;transform:scale(1) rotate(-9deg)}}
+.ffile{position:relative;margin-top:22px}.ffile .tab{position:absolute;left:0;top:-22px;width:130px;height:24px;background:#d9b877;clip-path:polygon(0 100%,8% 0,92% 0,100% 100%);display:flex;align-items:center;justify-content:center;font:700 13px 'Courier Prime',monospace;color:#3b2a10}
+.ffile .body{background:#e7cd93;box-shadow:6px 6px 0 #000;padding:16px;color:#2b2112}
+.ffile .pol{background:#fff;padding:6px 6px 16px;box-shadow:2px 3px 0 rgba(0,0,0,.3);transform:rotate(-4deg);width:92px;flex:none}.ffile .pol img{width:92px;height:92px;object-fit:cover;object-position:50% 15%;display:block;background:var(--red)}
+.ffile .row{min-height:30px;display:flex;align-items:center;border-bottom:1px solid rgba(80,60,20,.25)}.ffile .row span{font:600 20px/1.1 Caveat,cursive;color:#1f2a6b}.ffile .row i{display:block;height:15px;background:#111}
+.ftabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 4px}.ftabs button{border:0;background:#2f5a3a;color:#fff;font:800 13px 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:9px 12px;cursor:pointer}.ftabs button.on{background:var(--red)}.ftabs button:disabled{background:#3a3a3a;color:#888}
+.lines{display:grid;grid-template-columns:70px repeat(8,minmax(0,1fr));gap:3px;align-items:center;font:800 16px 'Barlow Condensed',sans-serif;margin-bottom:6px}.lines i{height:10px;background:#333}.lines i.on{background:#e7cd93}
+.stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stamps div{background:#f7efd9;color:#1a1a1a;padding:7px 9px;font:13px 'Courier Prime',monospace;display:flex;justify-content:space-between}
 .board{position:absolute;inset:0;z-index:30;background:rgba(10,9,14,.97);padding:18px 16px 24px;overflow-y:auto}
 .board h2{font:400 30px/1 Anton,sans-serif;margin:4px 0 14px;text-transform:uppercase}
 .board h3{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--red);margin:18px 0 8px;letter-spacing:.06em}
@@ -380,7 +399,7 @@ body.splashing #start,body.splashing #start *{animation-play-state:paused!import
 </head>
 <body>
 <div id="app">
-  <div class="hud"><div class="cal" id="cal">MON 3:40 PM</div><span class="sp"></span><button class="hb" id="snd">MENU</button><button class="hb" id="iv">ITEMS</button><button class="hb" id="bb">BOARD</button></div>
+  <div class="hud"><div class="cal" id="cal">MON 3:40 PM</div><span class="sp"></span><button class="hb" id="snd">MENU</button><button class="hb" id="iv">ITEMS</button><button class="hb" id="fb">FRIENDS</button><button class="hb" id="bb">BOARD</button></div>
   <div class="sw" id="sw"><div class="stage" id="stage"><div class="world" id="world"><svg id="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"></svg><div id="spots"></div></div></div><div id="panel"></div><div class="pan" id="pan" hidden>SWIPE TO LOOK AROUND</div></div>
   <div class="box" id="box" aria-live="polite"></div>
   <div class="cut" id="cut" hidden></div>
@@ -412,7 +431,19 @@ body.splashing #start,body.splashing #start *{animation-play-state:paused!import
 {
 const $=s=>document.querySelector(s);
 const sw=$('#sw'),world=$('#world'),stage=$('#stage'),bgEl=$('#bg'),spotsEl=$('#spots'),panelEl=$('#panel'),box=$('#box'),cut=$('#cut'),board=$('#board');
-const S={bonds:{sloane:0,beck:0,rafe:0},clues:[],item:null,flags:{},met:[],partner:null};
+const S={bonds:{sloane:0,beck:0,rafe:0},clues:[],item:null,flags:{},met:[],partner:null,skills:{book:0,read:0,sneak:0,nerve:0,manners:0}};
+const SKILLS=[['book','BOOK SMARTS','Knowing books, editions, and prices.'],['read','READ PEOPLE','Telling when someone is hiding something.'],['sneak','SNEAK','Moving without being noticed.'],['nerve','NERVE','Staying put when things get scary.'],['manners','MONSTER MANNERS',"Passing as a monster. Saint Gruesome's only."]];
+const FILES={
+ sloane:["Runs the agency. Handles every deal, including the rent with Dax.","Never lets anyone else carry the Finder.","Doesn't talk about her family, so I don't ask."],
+ beck:["Writes down everything, even the things nobody said.","Has known Sloane longer than anyone else in the agency.","Thinks every case goes better with snacks, and is usually right."],
+ rafe:["Always drawing. His sketches catch things the rest of us miss.","Was the only one who called me by my name when I was still the trainee.","Doesn't say much, so when he does, everybody listens."],
+ wren:["Works afternoons and Saturdays, and knows where every book in the shop is shelved."]};
+const FILE_LEN=8;
+function skillOf(k){const n=(S.skills||{})[k]||0;return{n,lvl:Math.min(5,Math.floor(n/5)+1),inLvl:n>=20?5:n%5}}
+function fileFriends(){const f=['sloane','beck','rafe'];if((S.met||[]).includes('wren'))f.push('wren');return f}
+function linesOf(w){if(w==='wren')return (S.met||[]).includes('wren')?1+Math.floor(((S.bonds||{}).wren||0)/2):0;return Math.min(FILE_LEN,1+Math.floor(((S.bonds||{})[w]||0)/2))}
+function addStamp(k){S.skills=S.skills||{book:0,read:0,sneak:0,nerve:0,manners:0};S.skills[k]=(S.skills[k]||0)+1;const sk=SKILLS.find(x=>x[0]===k),st=skillOf(k);sfx.bond();
+  setTimeout(()=>{sfx.slam();fxEl('cardfx',`<div class="k">STAMP EARNED</div><div class="n"><span>${sk[1]}</span><span class="st">AHA!</span></div><div class="m">${st.inLvl===0?'LEVEL '+st.lvl:st.inLvl+' of 5 stamps'}</div>`,2900)},250)}
 const TAG={tamsin:"THE NEWEST DETECTIVE<br>(THAT'S YOU)",sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
 const NAMES={sloane:'SLOANE',beck:'BECK',rafe:'RAFE',pryce:'MR. PRYCE',dunmore:'MS. DUNMORE',wren:'WREN',abernathy:'MR. ABERNATHY',tamsin:'TAMSIN'};
 
@@ -890,7 +921,8 @@ function showLine(kind,who,text){clearBox();const d=document.createElement('div'
 function toast(kind,text){const t=document.createElement('div');t.className='toast '+kind;t.textContent=text;sw.appendChild(t);setTimeout(()=>t.remove(),2700)}
 function fxEl(cls,html,ms){const e=document.createElement('div');e.className=cls;e.innerHTML=html;sw.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
 function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);sfx.thunk();sfx.clue();fxEl('csplash',`<small>CLUE ADDED</small><b>${c}</b>`,2300)}}
-function addBond(w){S.bonds[w]++;sfx.bond();if(S.bonds[w]%2===0){setTimeout(()=>{sfx.slam();fxEl('rankup',`<div class="rp">${por(w)}</div><div class="rt"><b>RANK UP</b><span>${NAMES[w]} · RANK ${S.bonds[w]/2+1}</span></div>`,2500)},350)}else toast('bond','BOND: '+NAMES[w]+' +1')}
+function addBond(w){const before=linesOf(w);S.bonds[w]=(S.bonds[w]||0)+1;sfx.bond();const after=linesOf(w);
+  if(after>before){const txt=(FILES[w]||[])[after-1];setTimeout(()=>{sfx.slam();fxEl('cardfx file',`<div class="k">FILE UPDATED</div><div class="n"><span>${NAMES[w]}, line ${after}</span></div>${txt?`<div class="ln">${txt}</div>`:''}`,3200)},350)}else toast('bond','BOND: '+NAMES[w]+' +1')}
 function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350)return;sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
 let curCard=null;function showCard(cls,html){curCard=fxEl(cls,html,600000)}
@@ -910,6 +942,7 @@ function exec(op,frame){
    case'cal':{const c=$('#cal');if(c.textContent!==op.x){c.textContent=op.x;c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}return}
    case'clue':addClue(op.x);return;
    case'bond':addBond(op.w);return;
+   case'stamp':addStamp(op.k);return;
    case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();return;
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
@@ -1027,12 +1060,21 @@ function cutEnd(){ambStop();sfx.slam();const skipped=['dunmore','wren','abernath
   cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CHAPTER ONE')}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
   setTimeout(()=>{cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><img class="endhero" src="art/p_gorgon.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText("SAINT GRUESOME'S ACADEMY")}</div>
     <div class="board" style="position:static;background:rgba(10,9,14,.82);max-width:300px;margin:18px 0 0;text-align:left;padding:12px 14px;box-shadow:6px 6px 0 var(--red)">
-    ${report()}<h3>BONDS</h3>${meters()}${skipped?`<p class="empty">You'll meet ${({dunmore:'Ms. Dunmore',wren:'Wren',abernathy:'Mr. Abernathy'})[skipped]} in chapter two.</p>`:''}
+    ${report()}<h3>STAMPS EARNED</h3>${stampsHtml()}<h3>LINES UNCOVERED</h3>${meters()}
     <button class="opt go" id="again" style="margin-top:14px;width:100%">PLAY AGAIN</button><div class="nextch" aria-disabled="true"><button class="opt" disabled>NEXT CHAPTER</button><span class="soon">COMING SOON</span></div></div></div>`;cut.style.overflowY='auto';$('#again').onclick=()=>{try{localStorage.removeItem('sg_save_auto')}catch(e){}location.reload()}},2600);return'wait'}
 
 /* ---------- case board ---------- */
-function meters(){return['sloane','beck','rafe'].map(w=>`<div class="meter">${NAMES[w]}<div class="bar"><i style="width:${Math.min(100,S.bonds[w]*25)}%"></i></div>${S.bonds[w]}</div>`).join('')}
-$('#bb').onclick=()=>{board.hidden=false;board.innerHTML=`<h2>Case board</h2><h3>CLUES</h3>${S.clues.length?S.clues.map(c=>`<div class="clue">${c}</div>`).join(''):'<p class="empty">Nothing yet.</p>'}<h3>BONDS</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
+function meters(){return fileFriends().map(w=>{const n=linesOf(w);return`<div class="lines"><span>${NAMES[w]}</span>${Array.from({length:FILE_LEN},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}).join('')}
+function stampsHtml(){const got=SKILLS.filter(x=>(S.skills||{})[x[0]]);return got.length?`<div class="stamps">${got.map(x=>`<div><span>${x[1]}</span><b>+${S.skills[x[0]]}</b></div>`).join('')}</div>`:'<p class="empty">None yet.</p>'}
+let ffSel='sloane';
+function openFriends(w){if(w)ffSel=w;const fr=fileFriends();if(!fr.includes(ffSel))ffSel=fr[0];board.hidden=false;const n=linesOf(ffSel),L=FILES[ffSel]||[];
+  board.innerHTML=`<h2>Friend files</h2><div class="ftabs">${fr.map(x=>`<button class="${x===ffSel?'on':''}" data-w="${x}">${NAMES[x]}</button>`).join('')}<button disabled>? ? ?</button></div>
+  <div class="ffile"><div class="tab">FILE: ${NAMES[ffSel]}</div><div class="body"><div style="display:flex;gap:14px;align-items:flex-start"><div class="pol">${por(ffSel)}</div><div style="font:13px 'Courier Prime',monospace;padding-top:4px"><div><b>NAME:</b> ${NAMES[ffSel].charAt(0)+NAMES[ffSel].slice(1).toLowerCase()}</div><div style="margin-top:8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#b0263a">${n} OF ${FILE_LEN} LINES UNCOVERED</div></div></div>
+  <div style="border-top:2px solid #b0263a;margin:12px 0 2px"></div>${Array.from({length:FILE_LEN},(_,i)=>`<div class="row">${i<n&&L[i]?`<span>${L[i]}</span>`:`<i style="width:${[88,72,94,64,81,76,90,68][i]}%"></i>`}</div>`).join('')}</div></div>
+  <button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
+  board.querySelectorAll('.ftabs button[data-w]').forEach(b=>b.onclick=()=>{sfx.pick();openFriends(b.dataset.w)});board.querySelector('#cl').onclick=()=>{sfx.pick();board.hidden=true}}
+$('#fb').onclick=()=>{sfx.pick();openFriends()};
+$('#bb').onclick=()=>{board.hidden=false;board.innerHTML=`<h2>Case board</h2><h3>CLUES</h3>${S.clues.length?S.clues.map(c=>`<div class="clue">${c}</div>`).join(''):'<p class="empty">Nothing yet.</p>'}<h3>LINES UNCOVERED</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.clue').forEach((el,i)=>{if(i<S.clues.length)el.textContent=S.clues[i]});const inv=board.querySelectorAll('.clue');if(S.item)inv[inv.length-1].textContent=S.item;$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
 
 /* ---------- script ---------- */
@@ -1120,7 +1162,7 @@ const SCRIPT=[
   {id:'pillars',l:'Security pillars',p:[7.8,82.9],ops:[N("Beck walked between the pillars twice, then a third time with a paperback in his hand, and they stayed quiet the whole time."),Sy('beck',"It's broken."),Sy('pryce',"A man from the alarm company tested it Thursday. Put that book back."),CL('The gate works')]},
   {id:'rare',l:'Ask to see the books',p:[79.5,36.1],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
     {l:'Ghosts I Have Known and Mostly Liked',ops:[{t:'book',title:'Ghosts I Have Known and Mostly Liked',by:'HESTER GREAVES, 1932',x:'"Most ghosts are not frightening. They are simply late, and they know it, and the knowing makes them restless."'}]},
-    {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case')]},
+    {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case'),{t:'stamp',k:'book'}]},
   {id:'stack',l:'Register stack',p:[87.3,55.8],c:()=>!S.flags.stamps,ops:[
     Sy('pryce',"And then there's this."),
     N("He took a paperback from the stack by the register and opened it to the inside cover. Somebody had stamped it in purple ink, with a library's due date in neat square letters: S.G. LIBRARY. DUE BACK 3 NOV 2126."),{t:'stamp'},
@@ -1131,7 +1173,7 @@ const SCRIPT=[
     {t:'set',k:'stamps'},
     {t:'ask',hint:'Ask Mr. Pryce.',o:[
      {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]},
-     {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),C('Rafe writes something down.'),CL('Stamps in cheap books, thefts in expensive ones')]},
+     {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),C('Rafe writes something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
      {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for thirty-one years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
   {id:'tape',l:'Tape the stamped books',p:[87.3,55.8],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},C('You tape the inside cover of every stamped book on the stack. Rafe counts them out loud: nine.')]}
  ],exit:{l:'Talk to Mr. Pryce',c:()=>!!S.flags.stamps}},
@@ -1144,7 +1186,7 @@ const SCRIPT=[
  Sy('pryce',"I close at nine. Lock up whenever you leave, and don't let Beck near the dog-training guide."),
  Sy('beck',"What? Why me?"),
  /* Scene 4 */
- {t:'calflip',bg:'food',d:'MON',b:'AFTER SCHOOL',s:'5:00 PM  /  7:00 PM',cards:['dunmore','wren','abernathy']},
+ {t:'calflip',bg:'food',d:'MON',b:'EVENING',s:'5:00 PM  /  7:00 PM',cards:['dunmore','wren','abernathy']},
  Sy('sloane',"We split into pairs and meet back at the shop at nine. Pick who you're talking to."),
  {t:'slot',cal:'MON 5:00 PM'},{t:'slot',cal:'MON 7:00 PM'},
  {t:'cal',x:'MON 9:00 PM'},{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
@@ -1176,7 +1218,7 @@ const SCRIPT=[
  {t:'set',k:'doorFull'},
  N("She held the Finder up to the line of light under the door, and the light ran up and around the whole door frame."),
  /* Scene 6 */
- {t:'cross'},{t:'bg',id:'door'},{t:'cal',x:'???'},
+ {t:'cross'},{t:'stamp',k:'nerve'},{t:'bg',id:'door'},{t:'cal',x:'???'},
  {t:'explore',auto:true,hint:'Open the door.',spots:[{id:'handle',l:'Door handle',p:[57.1,50.5],ops:[{t:'do',fn:()=>{S.flags.opened=true;sfx.thunk()}}]}],exit:{l:'',c:()=>false}},
  {t:'bg',id:'hall'},
  N("The door opened onto a long stone hallway lit by lamps in iron cages. The lockers along one wall had deep scratches in them, the kind a key couldn't make, and the portraits on the other wall were of students with far too many teeth."),
@@ -1249,6 +1291,7 @@ const HB=[
   `<p>8. Trainees buy the snacks.</p><p>9. Nobody gets left on the other side unless everybody votes yes. EVERYONE votes.</p><p>10. The fourth chair stays where it is. So does his sweater.</p><p>11. Hotdogs are banned!</p><p>12. We meet Fridays for pizza. Team building. It's required.</p><p>13. No eating before using a floatation portal if you get motion sick.</p><p class="tmn">14. The new person gets a spider. It's a tradition.</p>`]},
  {tab:'HOW TO CROSS',pages:[`<h3>HOW TO CROSS A FLOATATION PORTAL</h3><div class="dg cr" style="margin-top:9cqw"><img src="art/hb_cross.webp" alt=""><b>FLOATATION<br>PORTAL</b></div>`]},
  {tab:'THE FINDER',pages:[`<h3>THE FLOAT FINDER</h3><div class="dg"><img src="art/hb_finder.webp" alt=""><b style="left:85%;top:9.6%">CLIP</b><b style="left:83%;top:50.5%">NEEDLE</b><b style="left:83%;top:79.5%">GLASS</b></div>`]},
+ {tab:'CARDS',pages:[()=>`<h3>MY LIBRARY CARDS</h3>${SKILLS.map(([k,name,desc])=>{const st=skillOf(k);return`<div class="lcard"><div class="lh"><b>${name}</b><span>LEVEL ${st.lvl}</span></div><div class="ls">${[0,1,2,3,4].map(i=>`<i>${i<st.inLvl?'<b>AHA!</b>':''}</i>`).join('')}</div><div class="ld">${desc}</div></div>`}).join('')}`]},
  {tab:'OATH',pages:[()=>`<div class="oath"><h3>TRAINEE OATH</h3><p>I promise to keep everything in this handbook a secret, to follow every rule even when I don't understand it, and to come back through the door with everyone I went through it with.</p><div class="sigs"><div class="sig"><span class="s-t"><i>Tamsin</i></span><em>TRAINEE</em></div><div class="sig"><span class="s-b">Beck</span><em>WITNESS</em></div><div class="sig"><span class="s-s">Sloane</span><em>WITNESS</em></div></div></div>`]},
  {tab:'CASE NOTES',pages:[()=>`<h3>CASE NOTES</h3>${S.clues.length?S.clues.map(c=>`<p class="tmn">${c}</p>`).join(''):''}`]}];
 const hbk=document.createElement('div');hbk.className='hbk';hbk.hidden=true;
@@ -1302,7 +1345,7 @@ function mainMenu(){const auto=store.get('sg_save_auto',null);
 function newGameMenu(){const auto=store.get('sg_save_auto',null);if(!auto){closeMenu();startGame(null);return}
   showMenu('CASE FILES','New Game',[{note:'Start the case over from the beginning? Your save slots are kept, but the autosave will be replaced once you play.'},
     {l:'Start New Game',cls:'red',fn:()=>{closeMenu();startGame(null)}}],mainMenu)}
-function chapterMenu(){menuEl.hidden=false;menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button><div style="position:relative"><div class="chc lock" aria-disabled="true" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></div><span class="soon">COMING SOON</span></div></div><button class="mback">BACK</button>`;
+function chapterMenu(){menuEl.hidden=false;menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button><div style="position:relative"><div class="chc lock" aria-disabled="true" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></div><span class="soon">COMING SOON</span></div><div class="chrow"><b>03</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>04</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>05</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>06</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>07</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>08</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>09</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>10</b><span>???</span><em>LOCKED</em></div></div><button class="mback">BACK</button>`;
   menuEl.querySelector('#ch1').onclick=()=>{sfx.pick();closeMenu();startGame(null)};menuEl.querySelector('.mback').onclick=()=>{sfx.pick();mainMenu()};menuEl.querySelector('#ch1').focus({preventScroll:true})}
 function loadMenu(back){const items=['auto',1,2,3].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp)}}});
   showMenu('CASE FILES','Load Game',items,back)}
