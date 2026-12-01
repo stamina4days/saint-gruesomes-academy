@@ -1,6 +1,6 @@
 # Saint Gruesome's Academy: Chapter One
 
-A Persona-style point-and-click mystery set in Westhaven Mall, from *The After Hours Agency* by P. D. Hubbard.
+A point-and-click mystery set in Westhaven Mall, from *The After Hours Agency* by P. D. Hubbard.
 
 ## Play
 
