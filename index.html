@@ -873,9 +873,13 @@ function addBond(w){S.bonds[w]++;sfx.bond();if(S.bonds[w]%2===0){setTimeout(()=>
 function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350)return;sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
 function exec(op,frame){
+  if(op.t!=='s'&&panelEl.querySelector('.cutin.auto'))panelEl.innerHTML='';
   switch(op.t){
    case'n':showLine('nar',null,op.x);return'wait';
-   case's':{S.seenN=S.seenN||[];if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);fxEl('ncard',NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''),2000)}showLine('say',op.w,op.x);return'wait'}
+   case's':{S.seenN=S.seenN||[];const ac0=panelEl.querySelector('.cutin.auto');if(ac0&&ac0.dataset.w!==op.w)panelEl.innerHTML='';
+    if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);fxEl('ncard',NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''),2000);
+     if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin right auto" data-w="${op.w}">${tpor(op.w)}</div>`;sfx.slam()}}
+    showLine('say',op.w,op.x);return'wait'}
    case'c':showLine('cap',null,op.x);return'wait';
    case'bg':panelEl.innerHTML='';drawBg(op.id);return;
    case'cal':{const c=$('#cal');if(c.textContent!==op.x){c.textContent=op.x;c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}return}
