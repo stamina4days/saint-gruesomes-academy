@@ -187,11 +187,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wipe{position:absolute;top:-20%;bottom:-20%;left:-60%;width:55%;background:var(--red);transform:skewX(-18deg);box-shadow:0 0 0 10px #000;animation:wipe .5s cubic-bezier(.6,0,.4,1) forwards}
 @keyframes wipe{to{left:130%}}
 .ncard small{display:block;font:800 clamp(12px,calc(var(--vw,1vw)*3.6),15px)/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#ffd6da;margin-top:6px}
-.ncard{position:absolute;left:-4%;top:16%;z-index:11;pointer-events:none;background:#000;color:#fff;font:400 clamp(28px,calc(var(--vw,1vw)*9),44px)/1 Anton,sans-serif;letter-spacing:.04em;padding:10px 26px 10px 22px;transform:rotate(-4deg);box-shadow:6px 6px 0 var(--red);animation:ncard 2.9s cubic-bezier(.2,.9,.2,1) both}
-.ncard.long{animation-duration:3.6s}
+.ncard{position:absolute;left:-4%;top:16%;z-index:11;pointer-events:none;background:#000;color:#fff;font:400 clamp(28px,calc(var(--vw,1vw)*9),44px)/1 Anton,sans-serif;letter-spacing:.04em;padding:10px 26px 10px 22px;transform:rotate(-4deg);box-shadow:6px 6px 0 var(--red);animation:ncard .4s cubic-bezier(.2,.9,.2,1) both}
+.ncard.gone{opacity:0;transition:opacity .25s}
 .ncard.r{left:auto;right:-4%;text-align:right;padding:10px 22px 10px 26px;transform:rotate(4deg);box-shadow:-6px 6px 0 #fff;animation-name:ncardR}
-@keyframes ncardR{0%{transform:translateX(110%) rotate(4deg)}9%{transform:translateX(0) rotate(4deg)}88%{opacity:1;transform:translateX(0) rotate(4deg)}100%{opacity:0;transform:translateX(-8%) rotate(4deg)}}
-@keyframes ncard{0%{transform:translateX(-110%) rotate(-4deg)}9%{transform:translateX(0) rotate(-4deg)}88%{opacity:1;transform:translateX(0) rotate(-4deg)}100%{opacity:0;transform:translateX(8%) rotate(-4deg)}}
+@keyframes ncardR{0%{transform:translateX(110%) rotate(4deg)}100%{transform:translateX(0) rotate(4deg)}}
+@keyframes ncard{0%{transform:translateX(-110%) rotate(-4deg)}100%{transform:translateX(0) rotate(-4deg)}}
 .csplash{position:absolute;left:50%;top:42%;z-index:13;pointer-events:none;width:86%;max-width:420px;transform:translate(-50%,-50%) rotate(-3deg);background:var(--pur);color:#fff;padding:12px 16px 14px;box-shadow:7px 7px 0 #000;animation:csp 2.2s cubic-bezier(.2,.9,.2,1) both}
 .csplash small{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;opacity:.85;margin-bottom:6px}
 .csplash b{display:block;font:400 clamp(22px,calc(var(--vw,1vw)*6.6),30px)/1.05 Anton,sans-serif;text-transform:uppercase}
@@ -900,14 +900,17 @@ function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);sfx.thunk();sfx.clu
 function addBond(w){S.bonds[w]++;sfx.bond();if(S.bonds[w]%2===0){setTimeout(()=>{sfx.slam();fxEl('rankup',`<div class="rp">${por(w)}</div><div class="rt"><b>RANK UP</b><span>${NAMES[w]} · RANK ${S.bonds[w]/2+1}</span></div>`,2500)},350)}else toast('bond','BOND: '+NAMES[w]+' +1')}
 function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350)return;sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
+let curCard=null;function showCard(cls,html){curCard=fxEl(cls,html,600000)}
+function dropCard(){if(!curCard)return;const c=curCard;curCard=null;c.classList.add('gone');setTimeout(()=>c.remove(),260)}
 function exec(op,frame){
+  dropCard();
   if(op.t!=='s'&&panelEl.querySelector('.cutin.auto'))panelEl.innerHTML='';
   switch(op.t){
-   case'n':{S.seenN=S.seenN||[];if(!S.seenN.length){S.seenN.push('tamsin');panelEl.innerHTML=`<div class="cutin left auto" data-w="tamsin">${tpor('tamsin')}</div>`;sfx.slam();fxEl('ncard long',NAMES.tamsin+`<small>${TAG.tamsin}</small>`,3700)}
+   case'n':{S.seenN=S.seenN||[];if(!S.seenN.length){S.seenN.push('tamsin');panelEl.innerHTML=`<div class="cutin left auto" data-w="tamsin">${tpor('tamsin')}</div>`;sfx.slam();showCard('ncard',NAMES.tamsin+`<small>${TAG.tamsin}</small>`)}
     showLine('nar',null,op.x);return'wait'}
    case's':{S.seenN=S.seenN||[];const ac0=panelEl.querySelector('.cutin.auto');if(ac0&&ac0.dataset.w!==op.w)panelEl.innerHTML='';
     if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)} auto" data-w="${op.w}">${tpor(op.w)}</div>`;sfx.slam()}
-     const cs=panelEl.querySelector('.cutin');fxEl('ncard'+(cs&&cs.classList.contains('right')?' r':''),NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''),3000)}
+     const cs=panelEl.querySelector('.cutin');showCard('ncard'+(cs&&cs.classList.contains('right')?' r':''),NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''))}
     showLine('say',op.w,op.x);return'wait'}
    case'c':showLine('cap',null,op.x);return'wait';
    case'bg':panelEl.innerHTML='';drawBg(op.id);return;
@@ -1247,7 +1250,7 @@ const FINDER_SVG=`<svg viewBox="0 0 320 300" font-family="'Patrick Hand','Comic 
 const HB=[
  {tab:'RULES',pages:[
   `<h3>RULES</h3><p>1. Don't accept a case where there isn't a floatation portal.</p><p>2. Don't tell anyone about floatation portals. Adults won't believe you, and kids might try to find them without us.</p><p>3. Never reveal the culprit to the town at night.</p><p>4. Over there, nobody goes anywhere alone.</p><p>5. Take Polaroid photos of evidence.</p><p>6. No phones in floatation portals.</p><p class="pen">Nobody knows why. It's only ever been phones. Hopefully.</p><p>7. If you bring back something from a floatation portal, tell the agency immediately.</p>`,
-  `<p>8. Trainees buy the snacks.</p><p>9. Nobody gets left on the other side unless everybody votes yes. EVERYONE votes.</p><p>10. The fourth chair stays where it is. So does his sweater.</p><p>11. Hotdogs are banned!</p><p>12. We meet Fridays for pizza. Team building. It's required.</p><p>13. No eating before using a floatation portal if you get motion sick.</p>`]},
+  `<p>8. Trainees buy the snacks.</p><p>9. Nobody gets left on the other side unless everybody votes yes. EVERYONE votes.</p><p>10. The fourth chair stays where it is. So does his sweater.</p><p>11. Hotdogs are banned!</p><p>12. We meet Fridays for pizza. Team building. It's required.</p><p>13. No eating before using a floatation portal if you get motion sick.</p><p class="tmn">14. The new person gets a spider. It's a tradition.</p>`]},
  {tab:'HOW TO CROSS',pages:[`<h3>HOW TO CROSS A FLOATATION PORTAL</h3><div class="dg cr" style="margin-top:9cqw"><img src="art/hb_cross.webp" alt=""><b>FLOATATION<br>PORTAL</b></div>`]},
  {tab:'THE FINDER',pages:[`<h3>THE FLOAT FINDER</h3><div class="dg"><img src="art/hb_finder.webp" alt=""><b style="left:85%;top:9.6%">CLIP</b><b style="left:83%;top:50.5%">NEEDLE</b><b style="left:83%;top:79.5%">GLASS</b></div>`]},
  {tab:'OATH',pages:[()=>`<div class="oath"><h3>TRAINEE OATH</h3><p>I promise to keep everything in this handbook a secret, to follow every rule even when I don't understand it, and to come back through the door with everyone I went through it with.</p><div class="sigs"><div class="sig"><span class="s-t"><i>Tamsin</i></span><em>TRAINEE</em></div><div class="sig"><span class="s-b">Beck</span><em>WITNESS</em></div><div class="sig"><span class="s-s">Sloane</span><em>WITNESS</em></div></div></div>`]},
@@ -1281,7 +1284,7 @@ function checkpoint(i){if(i===0)return;const seen={};SCRIPT.forEach((o,k)=>{if(o
   CP={v:1,ch:1,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
 function loadCP(cp){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));
   SCRIPT.forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
-  stopTyping();clearBox();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
+  stopTyping();clearBox();dropCard();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
   stack=[];curBg='';drawBg(cp.bg||'black');$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SCRIPT,i:cp.i});next()}
 function slotInfo(cp){if(!cp)return'Empty';const d=new Date(cp.t);return `${cp.cal} · ${LOCS[cp.bg]||''}<br>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}
 function flash(t){const f=document.createElement('div');f.className='msaved';f.textContent=t;$('#app').appendChild(f);sfx.thunk();setTimeout(()=>f.remove(),1100)}
