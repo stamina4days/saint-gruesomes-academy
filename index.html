@@ -82,11 +82,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes bob{to{transform:translateY(-6px) scale(1.02)}}
 .inset{background:#000;box-shadow:12px 12px 0 var(--red);z-index:2;animation:slam .3s both;width:min(92%,560px)}.inset svg{display:block;width:100%}
 .who{position:absolute;top:-2px;left:96px;font:800 16px/1 'Barlow Condensed',sans-serif;background:var(--red);color:#fff;padding:5px 12px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);letter-spacing:.04em}
-.txt{flex:1;margin:0;font-size:17px}
+.txt{flex:1;margin:0;font-size:calc(17px*var(--ts,1))}
 .say .txt{padding-top:14px}
 .more{position:absolute;right:12px;bottom:6px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--red);animation:pulse 1s infinite}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{text-align:left;border:0;background:#fff;color:var(--ink);font:600 17px/1.25 Barlow,sans-serif;padding:12px 18px;min-height:48px;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);transition:transform .12s,background .12s}
+.opt{text-align:left;border:0;background:#fff;color:var(--ink);font:600 calc(17px*var(--ts,1))/1.25 Barlow,sans-serif;padding:12px 18px;min-height:48px;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);transition:transform .12s,background .12s}
 .opt:hover{background:var(--red);color:#fff;transform:translateX(6px)}
 .opt.go{background:var(--red);color:#fff;font:800 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em}
 .opt.done{opacity:.55}
@@ -1150,11 +1150,11 @@ const SCRIPT=[
  {t:'cal',x:'MON 9:00 PM'},{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
  /* Scene 5 */
  {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:40 PM'},
- N("Mr. Pryce locked the front gate behind us and walked off toward the escalators, and the shop got so quiet that I could hear the fountain upstairs."),
+ N("Mr. Pryce walked off toward the escalators, and Sloane locked the front gate behind him. The shop got so quiet that I could hear the fountain upstairs."),
  N("We sat on the floor between Mystery and Travel, where nobody walking past the window could see us. Sloane held the Finder in her open palm, and the black needle drifted a little to the left and back, the way it always moved when a portal was close but not yet open."),
  IF(has('Granola bars'),[Sy('beck',"I've eaten four."),Sy('sloane',"Then if we go anywhere tonight, you're walking in the back.")]),
  {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
-  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and the only key that opened it was on Mr. Pryce's ring.")]},
+  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and both keys were somewhere we couldn't reach.")]},
   {id:'stack',l:'Register stack',p:[87.3,55.8],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("A plain door at the back with a STAFF ONLY sign. I couldn't see anything strange about it yet.")]}
  ],exit:{l:'Keep waiting'}},
@@ -1269,7 +1269,8 @@ function hbPage(){const T=HB[hbT],pg=T.pages[hbP];const html=typeof pg==='functi
 
 /* ---------- options, saves, menus ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const OPT=Object.assign({sound:2,music:2,text:1},store.get('sg_opts',{}));
+const OPT=Object.assign({sound:2,music:2,text:1,size:1},store.get('sg_opts',{}));
+const TSIZE=[.88,1,1.18];function applyTextSize(){document.documentElement.style.setProperty('--ts',TSIZE[OPT.size]||1)}applyTextSize();
 const MUSVOLS=[.35,.65,1],TXTSTEP=[1,2,4,999];
 function applySound(){soundMode=OPT.sound;soundOn=soundMode>0;if(!soundOn)ambStop();if(soundMode<2){const w=Mus.want;musicStop();Mus.want=w}else if(Mus.want)musicPlay(Mus.want)}
 function applyMusicVol(){const v=MUSVOLS[OPT.music];try{if(Mus.bus&&AC)Mus.bus.gain.setTargetAtTime((Mus.src?.8:.55)*v,AC.currentTime,.1);if(Mus.audio)Mus.audio.volume=.6*v}catch(e){}}
@@ -1313,6 +1314,7 @@ function optionsMenu(back){const save=()=>store.set('sg_opts',OPT);
     {l:'Sound',val:['OFF','EFFECTS','ALL'][OPT.sound],fn:()=>{OPT.sound=(OPT.sound+2)%3;save();applySound();optionsMenu(back)}},
     {l:'Music volume',val:['LOW','MEDIUM','HIGH'][OPT.music],fn:()=>{OPT.music=(OPT.music+1)%3;save();applyMusicVol();optionsMenu(back)}},
     {l:'Text speed',val:['SLOW','NORMAL','FAST','INSTANT'][OPT.text],fn:()=>{OPT.text=(OPT.text+1)%4;save();optionsMenu(back)}},
+    {l:'Text size',val:['SMALL','NORMAL','LARGE'][OPT.size],fn:()=>{OPT.size=(OPT.size+1)%3;save();applyTextSize();optionsMenu(back)}},
     {l:'Auto-detect screen',val:sgDisplay.get().auto===false?'OFF':'ON',fn:()=>{const o=sgDisplay.get();if(o.auto===false){o.auto=true}else{o.auto=false;o.mode=sgDisplay.mode()}sgDisplay.set(o);optionsMenu(back)}},
     {l:'Screen size',val:sgDisplay.mode().toUpperCase()+(sgDisplay.get().auto===false?'':' (AUTO)'),fn:()=>{const L=['phone','tablet','desktop'],o=sgDisplay.get();o.mode=L[(L.indexOf(sgDisplay.mode())+1)%3];o.auto=false;sgDisplay.set(o);optionsMenu(back)}}],back)}
 function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
