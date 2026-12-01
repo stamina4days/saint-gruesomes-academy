@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-/* Phone in "Desktop site" mode: the browser lays the page out about 980px wide, so everything shrinks into a narrow column. Zoom the page back up to the phone's real width. */
-(function(){try{var d=document.documentElement;
-if(!matchMedia('(pointer:coarse)').matches)return;
-function fit(){var land=innerWidth>innerHeight,s=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
-if(!(s>0&&s<1000&&innerWidth>s*1.3)){d.style.zoom='';d.style.removeProperty('--vw');d.style.removeProperty('--vh');return}
-var k=innerWidth/s;d.style.zoom=k;d.style.setProperty('--vw',(innerWidth/k/100)+'px');d.style.setProperty('--vh',(innerHeight/k/100)+'px')}
-fit();addEventListener('resize',fit)}catch(e){}})();
+/* Screen fit. Auto-detect picks Phone, Tablet, or Desktop; the player can turn auto-detect off and choose one in Options.
+   Phone and Tablet lay the game out at a fixed width and zoom it to fill the screen, which also fixes Chrome's "Desktop site" mode on phones. */
+(function(){var d=document.documentElement,W={phone:412,tablet:640};
+function get(){try{return JSON.parse(localStorage.getItem('sg_display'))||{}}catch(e){return{}}}
+function detect(){var c=false;try{c=matchMedia('(pointer:coarse)').matches}catch(e){}if(!c)return'desktop';var s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<700?'phone':'tablet'}
+function mode(){var o=get();return o.auto===false&&W.hasOwnProperty(o.mode)||o.auto===false&&o.mode==='desktop'?o.mode:detect()}
+function fit(){var m=mode();d.dataset.screen=m;
+  if(m==='desktop'){d.style.zoom='';['--vw','--vh','--appmax'].forEach(function(v){d.style.removeProperty(v)});return}
+  var w=W[m],k=Math.min(innerWidth/w,innerHeight/560);if(!(k>0))k=1;
+  d.style.zoom=k;d.style.setProperty('--vw',(innerWidth/k/100)+'px');d.style.setProperty('--vh',(innerHeight/k/100)+'px');d.style.setProperty('--appmax',w+'px')}
+window.sgDisplay={fit:fit,get:get,detect:detect,mode:mode,set:function(o){try{localStorage.setItem('sg_display',JSON.stringify(o))}catch(e){}fit()}};
+try{fit();addEventListener('resize',fit)}catch(e){}})();
 </script>
 <title>Saint Gruesome's Academy: Chapter One</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +30,7 @@ fit();addEventListener('resize',fit)}catch(e){}})();
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-#app{position:relative;max-width:640px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:#0b0a10;overflow:hidden}
+#app{position:relative;max-width:var(--appmax,640px);height:100%;margin:0 auto;display:flex;flex-direction:column;background:#0b0a10;overflow:hidden}
 .hud{display:flex;align-items:center;gap:clamp(4px,calc(var(--vw,1vw)*1.4),8px);padding:8px clamp(6px,calc(var(--vw,1vw)*2),10px);z-index:5}
 .cal{font:800 clamp(14px,calc(var(--vw,1vw)*4.2),18px)/1 'Barlow Condensed',sans-serif;background:var(--red);color:#fff;padding:7px clamp(9px,calc(var(--vw,1vw)*2.8),14px) 6px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);letter-spacing:.02em;white-space:nowrap}
 .hud .sp{flex:1}
@@ -1307,7 +1312,9 @@ function optionsMenu(back){const save=()=>store.set('sg_opts',OPT);
   showMenu('SETTINGS','Options',[
     {l:'Sound',val:['OFF','EFFECTS','ALL'][OPT.sound],fn:()=>{OPT.sound=(OPT.sound+2)%3;save();applySound();optionsMenu(back)}},
     {l:'Music volume',val:['LOW','MEDIUM','HIGH'][OPT.music],fn:()=>{OPT.music=(OPT.music+1)%3;save();applyMusicVol();optionsMenu(back)}},
-    {l:'Text speed',val:['SLOW','NORMAL','FAST','INSTANT'][OPT.text],fn:()=>{OPT.text=(OPT.text+1)%4;save();optionsMenu(back)}}],back)}
+    {l:'Text speed',val:['SLOW','NORMAL','FAST','INSTANT'][OPT.text],fn:()=>{OPT.text=(OPT.text+1)%4;save();optionsMenu(back)}},
+    {l:'Auto-detect screen',val:sgDisplay.get().auto===false?'OFF':'ON',fn:()=>{const o=sgDisplay.get();if(o.auto===false){o.auto=true}else{o.auto=false;o.mode=sgDisplay.mode()}sgDisplay.set(o);optionsMenu(back)}},
+    {l:'Screen size',val:sgDisplay.mode().toUpperCase()+(sgDisplay.get().auto===false?'':' (AUTO)'),fn:()=>{const L=['phone','tablet','desktop'],o=sgDisplay.get();o.mode=L[(L.indexOf(sgDisplay.mode())+1)%3];o.auto=false;sgDisplay.set(o);optionsMenu(back)}}],back)}
 function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Resume',cls:'red',fn:closeMenu},
   {l:'Save Game',fn:saveMenu},
