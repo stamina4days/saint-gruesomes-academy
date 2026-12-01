@@ -153,7 +153,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .htabs{display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none;flex:none}
 .htabs button{all:unset;flex:none;background:#2f5a3a;color:#fff;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:9px 10px;cursor:pointer}
 .htabs button.on{background:var(--red)}
-.hpg{position:relative;flex:1;margin:12px 14px 8px;container-type:inline-size;background:url(art/paper_top.webp) 0 0/100% auto no-repeat local,url(art/paper_tile.webp) 0 12.5cqw/100% auto repeat-y local,#f3e3c3;color:#1b1b1b;padding:14.4cqw 5cqw 6cqw 13cqw;box-shadow:8px 8px 0 #000;overflow-y:auto;min-height:0}
+.hpw{position:relative;flex:1;margin:12px 14px 8px;container-type:inline-size;display:flex;flex-direction:column;min-height:0}
+.hpg{position:relative;flex:1;container-type:inline-size;background:url(art/paper_top.webp) 0 0/100% auto no-repeat local,url(art/paper_tile.webp) 0 12.5cqw/100% auto repeat-y local,#f3e3c3;color:#1b1b1b;padding:14.4cqw 5cqw 6cqw 13cqw;box-shadow:8px 8px 0 #000;overflow-y:auto;min-height:0}
 .hpg h3{font:400 6cqw/9.36cqw 'Patrick Hand','Comic Relief',cursive;margin:0 0 0;text-decoration:underline;letter-spacing:.02em}
 .hpg p{font:400 5.3cqw/9.36cqw 'Patrick Hand','Comic Relief',cursive;margin:0}
 .hpg p.pen{color:#6a6a6a;font-size:4.2cqw;padding-left:18px}
@@ -1254,7 +1255,7 @@ function hbPage(){const T=HB[hbT],pg=T.pages[hbP];const html=typeof pg==='functi
   const flat=[];HB.forEach((t,ti)=>t.pages.forEach((_,pi)=>flat.push([ti,pi])));const k=flat.findIndex(([a,b])=>a===hbT&&b===hbP);
   hbk.innerHTML=`<div class="top"><span style="display:inline-block;background:#000;color:#fff;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;padding:6px 10px;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--red)">THE HANDBOOK</span><button class="x">CLOSE</button></div>
   <div class="htabs">${HB.map((t,i)=>`<button class="${i===hbT?'on':''}" data-t="${i}">${t.tab}</button>`).join('')}</div>
-  <div class="hpg">${html}</div>
+  <div class="hpw"><div class="hpg">${html}</div></div>
   <div class="hnav"><button id="hpv" ${k<=0?'disabled':''}>‹ PREV</button><span>${k+1} / ${flat.length}</span><button id="hnx" ${k>=flat.length-1?'disabled':''}>NEXT ›</button></div>`;
   hbk.querySelector('.x').onclick=()=>{sfx.pick();hbk.hidden=true};
   hbk.querySelectorAll('.htabs button').forEach(b=>b.onclick=()=>{sfx.pick();hbT=+b.dataset.t;hbP=0;hbPage()});
