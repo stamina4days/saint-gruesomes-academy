@@ -1,0 +1,169 @@
+/* Chapter One: Long Overdue. Interviews, deduction, and the approved script, word for word. */
+/* ---------- script ---------- */
+const has=k=>()=>S.item===k;
+const INTERVIEW={
+ dunmore:()=>[{t:'bg',id:'food'},
+  N("She had a pen behind each ear and a third in her hand, and she didn't look up when we sat down across from her."),
+  Sy('dunmore',"If you're selling candy for your school, I already bought some from the last three of you."),
+  Sy('tamsin',"We're looking into the thefts at Long Overdue Books."),
+  Sy('dunmore',"So am I. That's seven claims in three weeks, which is a lot of bad luck for one small shop."),
+  Sy('dunmore',"When there's no forced lock and no alarm, it's almost always somebody on the inside. Somebody with a key."),
+  {t:'ask',o:[{l:'"Do you think it\'s Wren?"',ops:[Sy('dunmore',"I think I don't say names to twelve-year-olds."),CL('Insurer suspects an insider')]},
+    {l:'"Has anyone else\'s shop had thefts like this?"',ops:[Sy('dunmore',"Not in this mall. Not this year."),CL('Only this shop')]}],doneLabel:'Wrap up'}],
+ wren:()=>[{t:'bg',id:'corner'},
+  N('Wren was sixteen and had a college sweatshirt on, though not from a college anybody in Westhaven had gone to. She kept shelving while she talked, and she shelved faster when we said the word "stolen."'),
+  Sy('wren',"I know how it looks. I'm the only other person who can open that register."),
+  Sy('wren',"I need this job. I'm saving for school, and nobody else in this mall hires on Saturdays at the hours I need."),
+  Sy('wren',"I'm the one who found the first stamp, you know. Three weeks ago, in a cookbook. I thought somebody was playing a joke on me."),
+  {t:'ask',o:[{l:'"Did anything else strange happen that morning?"',ops:[Sy('wren',"The heat was off in the whole store, but only for an hour."),CL('First stamp, three weeks ago')]}],doneLabel:'Wrap up'}],
+ abernathy:()=>[{t:'bg',id:'fountain'},
+  IF(()=>S.partner==='beck',[N("He wore a bow tie on a Monday, which Beck pointed out to me later, twice.")]),
+  Sy('abernathy',"For five years I've offered Augustine a fair price for the Greaves book. Five years! He won't sell it to me."),
+  Sy('abernathy',"I walk this mall every evening for my knees. Last Tuesday his lights were still on at half past nine."),
+  {t:'ask',o:[{l:'"Was anybody inside?"',ops:[Sy('abernathy',"The window glare was too bright to see, and I don't press my nose to glass."),CL('Lights on after closing')]},
+    {l:'"Would you still buy the Greaves book?"',ops:[Sy('abernathy',"Tonight, if he'd let me."),CL('Abernathy wants the Greaves book')]}],doneLabel:'Wrap up'}]
+};
+
+const PROOF=/^(Overdue stamps from S\.G\. Library|Photo of a stamp made with no one there)$/;
+const RANKBEAT=w=>{S.rb=S.rb||{};if(S.bonds[w]<2||S.rb[w])return[];S.rb[w]=1;return({
+  sloane:[N("Sloane walked next to me instead of ahead of me the whole way back."),Sy('sloane',"You didn't interrupt once in there."),Sy('sloane',"Beck still hasn't learned that.")],
+  beck:[N("Beck had his notebook open before we'd even sat back down, and he tilted it so I could see."),Sy('beck',"I got everything she said. You can borrow it.")],
+  rafe:[N("Rafe tore a page out of his notebook and handed it to me. He'd drawn the four of us walking through the mall.")]})[w]};
+const DEDUCE=()=>[{t:'choice',o:[
+  {l:'Out the front door, past the security pillars.',ops:[{t:'do',fn:()=>S.dmiss=1},Sy('beck',"The pillars work. I walked through them three times."),{t:'lazy',f:DEDUCE}]},
+  {l:"Somebody's using the spare key.",ops:[{t:'do',fn:()=>S.dmiss=1},Sy('rafe',"A key opens the case. It doesn't stamp the books."),{t:'lazy',f:DEDUCE}]},
+  {l:"Somewhere that isn't here.",ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE}]}]}];
+const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:S.clues.map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"Nobody stamps a due date in a book they're stealing. They stamp it in a book they're checking out."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
+const SCRIPT=[
+ /* Scene 1 */
+ {t:'title'},{t:'bg',id:'agency'},{t:'cal',x:'MON 3:40 PM'},
+ N("The phone on the agency table only rang when somebody needed us, so when it buzzed on Monday afternoon, Beck set his bag of chips down and Rafe stopped drawing in his notebook."),
+ {t:'cutin',w:'sloane',side:'left'},
+ Sy('sloane',"After Hours Agency."),Sy('sloane',"How many books?"),Sy('sloane',"And the alarm never went off?"),
+ Sy('sloane',"We'll come by at four for a consultation. Don't touch anything in that case."),{t:'clearp'},
+ N("She hung up and wrote in her notebook for a while, and none of us interrupted her, because we'd all learned that lesson the hard way."),
+ Sy('beck',"Please tell me it's not another hotdog stand."),
+ Sy('sloane',"It's a bookstore. Downstairs, across from the pretzel place. Long Overdue Books."),
+ Sy('rafe',"The one with the green reading chair in the window?"),
+ Sy('sloane',"Somebody's taking his rare books right out of a locked glass case, and the security gate hasn't beeped once."),
+ Sy('beck',"So he should call mall security."),Sy('sloane',"He did. They didn't find anything."),
+ {t:'choice',o:[
+  {l:'"Do you think it\'s our kind of case?"',ops:[Sy('sloane',"Maybe. That's why it's a consultation and not a case yet."),BD('sloane')]},
+  {l:'"Since when do we take regular thefts?"',ops:[Sy('beck',"Since whenever they pay."),Sy('sloane',"We don't. Rule one."),BD('beck')]},
+  {l:'Say nothing and reach for my backpack.',ops:[N("Rafe slid my backpack across the table to me without being asked."),BD('rafe')]}]},
+ {t:'cutin',w:'sloane',side:'right'},Sy('sloane',"Pack up. We leave in ten."),{t:'clearp'},
+ /* Scene 2 */
+ {t:'cal',x:'MON 3:45 PM'},{t:'explore',hint:'Tap a sparkle to look closer. Pack your backpack to leave.',spots:[
+  {id:'chair',l:'My chair',p:[80.7,49.9],ops:[N("I sat down in the fourth chair, and it held perfectly still under me."),{t:'set',k:'r_chair'}]},
+  {id:'drawer',l:'Table drawer',p:[49.6,73.3],ops:[N("Eli's sweater was folded inside, where Beck had put it. My purple rubber spider was sitting on top of it, so I put the spider in my pocket and left the drawer closed."),IF(()=>!S.flags.gotSpider,[{t:'set',k:'gotSpider'},C('Got the Rubber Spider.')])]},
+  {id:'book',l:'Handbook',p:[41.3,59.5],ops:[N("Rule one was still the first thing anybody saw when they opened it. I'd written a new rule at the bottom of the second page, and Beck still hadn't argued with a word of it."),{t:'set',k:'r_book'}]},
+  {id:'snack',l:'Snack shelf',p:[76.0,23.4],ops:[Sy('beck',"Whose turn is it?"),Sy('rafe',"Mine. I bought them Friday."),Sy('beck',"Then why is the shelf empty?"),Sy('rafe',"Because it's Monday, Beck."),{t:'set',k:'r_snack'}]},
+  {id:'finder',l:'The Finder',p:[67.3,31.9],c:()=>!S.flags.finderTaken,ops:[N("Sloane never let anybody else carry the Finder."),N("I reached for it anyway, but Sloane lifted it off the hook first."),{t:'set',k:'finderTaken'},Sy('sloane',"I'll take that."),N("She turned it over on her palm, ran her thumb across the small blue star stamped underneath, and clipped it to her belt.")]},
+  {id:'cam',l:'Polaroid camera',p:[70.9,57.9],c:()=>!S.flags.gotCam,ops:[N("Rule five said evidence got a photo, because photos were the only thing that came back with us. I put the camera in my backpack."),{t:'set',k:'gotCam'},C('Got the Polaroid Camera.')]},
+  {id:'lens',l:'Magnifying glass',p:[51.9,59.6],c:()=>!S.flags.gotLens,ops:[N("The magnifying glass was older than all of us put together, and somebody had wrapped tape around the handle where it had cracked. I tucked it into my hoodie pocket."),{t:'set',k:'gotLens'},C('Got the Magnifying Glass.')]},
+  {id:'pack',l:'Backpack',p:[87.6,79.7],c:()=>!S.item&&['r_chair','gotSpider','r_book','r_snack','finderTaken','gotCam','gotLens'].every(k=>S.flags[k]),ops:[{t:'choice',hint:'My backpack only had room for one more thing.',o:[
+    {l:'Flashlight',ops:[{t:'do',fn:()=>S.item='Flashlight'},C('Packed the flashlight.')]},
+    {l:'A box of granola bars',ops:[{t:'do',fn:()=>S.item='Granola bars'},Sy('beck',"Finally, somebody who plans ahead."),BD('beck')]},
+    {l:'A roll of masking tape',ops:[{t:'do',fn:()=>S.item='Masking tape'},Sy('rafe',"For marking evidence?"),C('Tamsin nods, and Rafe looks pleased.'),BD('rafe')]}]}]}
+ ],exit:{l:'Head to the mall',c:()=>!!S.item}},
+ Sy('sloane',"Mr. Pryce isn't expecting us until quarter after four. We'll stop at the food court first."),
+ Sy('beck',"I vote pretzels!"),
+ N("Sloane held the door open and waited, and she counted the four of us with her eyes as we walked through it."),
+ IF(()=>ART.dax,[{t:'bg',id:'comics'},{t:'clearp'},
+  N("Dax Johnson was behind the register at Second Printing Comics, sliding new issues into plastic sleeves, and he didn't look up until Beck said hi."),
+  Sy('dax',"Augustine called twice this morning. Be nice to him. He's had a rough few weeks."),
+  Sy('dax',"And somebody left three comics on the floor by the boxes."),
+  {t:'cutin2',l:'beck',r:'rafe'},Sy('beck',"That was Rafe."),Sy('rafe',"That was Beck."),{t:'clearp'},{t:'set',k:'metDax'}]),
+ {t:'calflip',bg:'food',d:'MON',b:'FREE TIME',s:'3:50 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'MON 3:50 PM'},
+ N("The food court was loud with kids just out of school, and Sloane said we had until the clock over the pretzel place hit ten after four."),
+ {t:'howto',title:'FREE TIME',x:"Pick one thing to do. Some choices stamp a library card, and some uncover a line in a friend's file. There's never time for everything."},
+ {t:'choice',o:[
+  {l:'Split a pretzel with Beck',ops:[N("Beck tore the pretzel in half and gave me the half with more salt, which he said was the most generous thing he'd do all week."),BD('beck')]},
+  {l:'Sit with Rafe while he sketches',ops:[N("Rafe drew the whole food court while we sat there, and he left our table empty in the middle of it."),BD('rafe')]},
+  {l:'Go over the case with Sloane',ops:[N("Sloane went over everything Mr. Pryce had told her on the phone, twice, and asked me what I'd ask him first."),BD('sloane')]},
+  {l:'People-watch by the fountain',ops:[N("A man by the fountain checked his watch every time somebody stepped off the escalator, and by ten after I was sure whoever he was waiting for was late."),{t:'stamp',k:'read'}]}]},
+ N("At ten after four, Sloane stood up, and we followed her down the escalator to the lower level."),
+ /* Scene 3 */
+ {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
+ N("A tall man in a brown cardigan was waiting for us behind the counter, with his reading glasses hanging from a cord around his neck. He looked at Sloane, then at the rest of us, and then back at Sloane, as if he were checking whether he'd counted right."),
+ Sy('pryce',"Dax said you'd be young. He didn't say you'd be this young."),
+ Sy('sloane',"We're the After Hours Agency. Our ages are irrelevant."),
+ Sy('beck',"It's the results that matter."),
+ Sy('pryce',"Augustine Pryce. Come and look at this."),
+ N("He led us behind the counter to the glass case. Seven of the little wooden stands inside were empty, and each one still had its price card tucked in front of it."),
+ Sy('pryce',"Seven books in three weeks. I lock this case every night, and there are only two keys. One's on my ring, and the spare lives in the register drawer."),
+ Sy('rafe',"And the gate by the door?"),
+ Sy('pryce',"Every book in this store has a tag in its spine. If one leaves without being paid for, that gate shrieks loud enough to bring security running. It hasn't made a sound."),
+ {t:'explore',spots:[
+  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
+  {id:'lock',l:'Case lock',p:[73.9,45.7],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
+  {id:'pillars',l:'Security pillars',p:[7.8,82.9],ops:[N("Beck walked between the pillars twice, then a third time with a paperback in his hand, and they stayed quiet the whole time."),Sy('beck',"It's broken."),Sy('pryce',"A man from the alarm company tested it Thursday. Put that book back."),CL('The gate works')]},
+  {id:'rare',l:'Ask to see the books',p:[79.5,36.1],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
+    {l:'Ghosts I Have Known and Mostly Liked',ops:[{t:'book',title:'Ghosts I Have Known and Mostly Liked',by:'HESTER GREAVES, 1932',x:'"Most ghosts are not frightening. They are simply late, and they know it, and the knowing makes them restless."'}]},
+    {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case'),{t:'stamp',k:'book'}]},
+  {id:'stack',l:'Register stack',p:[87.3,55.8],c:()=>!S.flags.stamps,ops:[
+    Sy('pryce',"And then there's this."),
+    N("He took a paperback from the stack by the register and opened it to the inside cover. Somebody had stamped it in purple ink, with a library's due date in neat square letters: S.G. LIBRARY. DUE BACK 3 NOV 2126."),{t:'stamp'},
+    Sy('rafe',"That's a hundred years from now."),
+    Sy('pryce',"I find a new one every morning, always in a different book. I don't own a stamp like that, and neither does Wren."),
+    Sy('pryce',"Everybody in this mall knows what it means when strange things start happening in a shop after hours. Most of us would rather not think about it."),
+    N("Sloane didn't say anything, but she touched the Finder on her belt, and I saw Beck notice her do it."),CL('Overdue stamps from S.G. Library'),
+    {t:'set',k:'stamps'},
+    {t:'ask',hint:'Ask Mr. Pryce.',o:[
+     {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]},
+     {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),C('Rafe writes something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
+     {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for thirty-one years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
+  {id:'tape',l:'Tape the stamped books',p:[87.3,55.8],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},C('You tape the inside cover of every stamped book on the stack. Rafe counts them out loud: nine.')]}
+ ],exit:{l:'Talk to Mr. Pryce',c:()=>!!S.flags.stamps}},
+ {t:'cutin',w:'sloane',side:'left'},
+ Sy('sloane',"Once we take your case, consider it solved. You're just waiting for a result and an invoice."),
+ Sy('sloane',"But I can't say yes or no until tonight."),
+ Sy('pryce',"What happens tonight?"),
+ Sy('sloane',"We need to do a little digging to see whether it's our kind of case or not. We'll need to stay after you close."),{t:'clearp'},
+ N("Mr. Pryce looked at her for a long moment. Then he took the key for the front gate off his ring and set it on the counter in front of her."),
+ Sy('pryce',"I close at nine. Lock up whenever you leave, and don't let Beck near the dog-training guide."),
+ Sy('beck',"What? Why me?"),
+ /* Scene 4 */
+ {t:'calflip',bg:'food',d:'MON',b:'EVENING',s:'5:00 PM  /  7:00 PM',cards:['dunmore','wren','abernathy']},
+ Sy('sloane',"We split into pairs and meet back at the shop at nine. Pick who you're talking to."),
+ {t:'slot',cal:'MON 5:00 PM'},{t:'slot',cal:'MON 7:00 PM'},
+ {t:'cal',x:'MON 9:00 PM'},{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
+ /* Scene 5 */
+ {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:40 PM'},
+ N("Mr. Pryce walked off toward the escalators, and Sloane locked the front gate behind him. The shop got so quiet that I could hear the fountain upstairs."),
+ N("We sat on the floor between Mystery and Travel, where nobody walking past the window could see us. Sloane held the Finder in her open palm, and the black needle drifted a little to the left and back, the way it always moved when a portal was close but not yet open."),
+ IF(has('Granola bars'),[Sy('beck',"I've eaten four."),Sy('sloane',"Then if we go anywhere tonight, you're walking in the back.")]),
+ {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
+  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and both keys were somewhere we couldn't reach.")]},
+  {id:'stack',l:'Register stack',p:[87.3,55.8],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
+  {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("A plain door at the back with a STAFF ONLY sign. I couldn't see anything strange about it yet.")]}
+ ],exit:{l:'Keep waiting'}},
+ {t:'cal',x:'MON 10:12 PM'},{t:'set',k:'atlas'},{t:'thunk'},{t:'clearp'},
+ N("A road atlas lay open on the counter where no one had left it. There was a fresh purple stamp on the inside cover, still shining wet, and nobody was holding the stamp."),
+ Sy('rafe',"It's still wet."),
+ {t:'choice',o:[
+  {l:'Take a Polaroid of the stamp.',ops:[{t:'polaroid'},C('The photo slides out of the camera and slowly develops.'),CL('Photo of a stamp made with no one there'),Sy('sloane',"Good. Keep that."),BD('sloane')]},
+  {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},C("It's too late. The ink smudges onto Tamsin's fingertip and stays there, faintly purple, for the rest of the chapter."),C('Rafe hands her a tissue from his jacket pocket.'),BD('rafe')]}]},
+ Sy('sloane',"Okay. Where are the books going?"),{t:'lazy',f:DEDUCE},
+ N("Then the Finder's needle swung all the way around and pointed at the back of the shop, and it held there and didn't move again."),
+ {t:'set',k:'doorLine'},
+ N("Under the staff closet door, a line of light had come on, the only light in the whole room."),
+ Sy('sloane',"Looks like we have a case."),
+ N("She took out her notebook and wrote in it, and then she held out her hand, palm up, to each of us in turn."),
+ Sy('beck',"Phones. I know, I know."),{t:'set',k:'phones'},
+ N("We stacked our phones on Mr. Pryce's counter, next to the road atlas. Beck put his down last and patted it once, like he was saying goodbye to a dog."),
+ Sy('sloane',"We go through together, and we come back together."),
+ {t:'set',k:'doorFull'},
+ N("She held the Finder up to the line of light under the door, and the light ran up and around the whole door frame."),
+ /* Scene 6 */
+ {t:'cross'},{t:'stamp',k:'nerve'},{t:'bg',id:'door'},{t:'cal',x:'???'},
+ {t:'explore',auto:true,hint:'Open the door.',spots:[{id:'handle',l:'Door handle',p:[57.1,50.5],ops:[{t:'do',fn:()=>{S.flags.opened=true;sfx.thunk()}}]}],exit:{l:'',c:()=>false}},
+ {t:'bg',id:'hall'},
+ N("The door opened onto a long stone hallway lit by lamps in iron cages. The lockers along one wall had deep scratches in them, the kind a key couldn't make, and the portraits on the other wall were of students with far too many teeth."),
+ N("A tall window at the end of the hall had gone black with the rain, and when I walked toward it, a girl in the glass walked toward me."),
+ {t:'refl'},
+ N("She was wearing a black school blazer I'd never seen before, with a crest on the pocket from a school I'd never been to, and she moved when I moved, so I knew she was me, even though nothing else about her looked anything like the girl who'd walked into Long Overdue Books that afternoon."),
+ {t:'end'}
+];
+/* door handle: the explore re-runs after the spot; skip it once opened */
+const doorOp=SCRIPT.find(o=>o.t==='explore'&&o.spots[0].id==='handle');doorOp.spots[0].c=()=>!S.flags.opened;
