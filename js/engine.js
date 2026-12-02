@@ -67,6 +67,7 @@ function exec(op,frame){
    case'book':return cutBook(op);
    case'inset':return showCut(`<div class="inset"><img src="art/bg_case.webp" alt="" style="display:block;width:100%"></div>`,{tapAfter:500});
    case'polaroid':return cutPolaroid(op.img);
+   case'pic':return cutPic(op.img);
    case'chtitle':return cutChTitle(op);
    case'sus':addSus(op.n||1);if(S.sus>=SUS_MAX)return caught();return;
    case'meter':S.flags.susOn=true;susUpdate();return;
@@ -104,6 +105,8 @@ function caseSvg(){const st=[[30,1],[75,1],[120,0],[30,1],[75,1],[120,2],[30,1],
   return g+`<rect x="10" y="24" width="130" height="118" fill="url(#gGlassI)"/><defs><linearGradient id="gGlassI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs><path d="M75 24 V142" stroke="#4a2c18" stroke-width="3"/><rect x="70" y="128" width="10" height="12" rx="1" fill="#d9b54a"/></svg>`}
 function cutBook(op){return showCut(`<div class="book"><h4>${op.title}</h4><div class="by">${op.by}</div>${op.x}</div>`,{tapAfter:600})}
 function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`,{tapAfter:700})}
+/* a full-screen picture for a choice's payoff; skipped quietly if the art isn't uploaded yet */
+function cutPic(img){const i=new Image();i.onload=()=>{sfx.pick();showCut(`<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,{tapAfter:900})};i.onerror=()=>next();i.src=`art/${img}.webp`;return'wait'}
 function cutPolaroid(img){sfx.pick();return showCut(`<div class="polar2"><img src="art/${img||'polaroid'}.webp" alt=""></div>`,{tapAfter:2600})}
 function cutChTitle(op){cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${op.bg||'bg_hall'}.webp)"></div><div class="slash" style="top:36%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(op.n)}</div><div class="slam" style="color:#000;font-size:clamp(26px,calc(var(--vw,1vw)*8),48px)">${slamText(op.title)}</div></div>`;sfx.slam();
   setTimeout(()=>{const t=document.createElement('div');t.className='tapc';t.textContent='TAP TO CONTINUE';cut.appendChild(t);tap(()=>{cut.hidden=true;cut.innerHTML='';next()})},1600);return'wait'}
@@ -206,5 +209,5 @@ function openFriends(w){if(w)ffSel=w;const fr=fileFriends();if(!fr.includes(ffSe
   board.querySelectorAll('.ftabs button[data-w]').forEach(b=>b.onclick=()=>{sfx.pick();openFriends(b.dataset.w)});board.querySelector('#cl').onclick=()=>{sfx.pick();board.hidden=true}}
 $('#fb').onclick=()=>{sfx.pick();openFriends()};
 $('#bb').onclick=()=>{board.hidden=false;board.innerHTML=`<h2>Case board</h2><h3>CLUES</h3>${S.clues.length?S.clues.map(c=>`<div class="clue">${c}</div>`).join(''):'<p class="empty">Nothing yet.</p>'}<h3>LINES UNCOVERED</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
-  board.querySelectorAll('.clue').forEach((el,i)=>{if(i<S.clues.length)el.textContent=S.clues[i]});const inv=board.querySelectorAll('.clue');if(S.item)inv[inv.length-1].textContent=S.item;$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
+  board.querySelectorAll('.clue').forEach((el,i)=>{if(i<S.clues.length)el.textContent=S.clues[i]});$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
 

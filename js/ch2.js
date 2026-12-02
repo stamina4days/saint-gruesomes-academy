@@ -65,10 +65,10 @@ const SCRIPT2=[
  N("Beck had drawn a tail on the corner of the case board, and Sloane had already made him erase it twice."),
  Sy('sloane',"We go back tonight after Mr. Pryce closes. Until then, do whatever you want, as long as it isn't hotdog-related."),
  {t:'choice',o:[
-  {l:'Help Beck sort his case notes',ops:[N("Beck had written down every word Ottoline said last night, including the ones she'd mumbled, and he wanted my help deciding which ones were insults."),Sy('beck',"'Runts.' It's the way she says it."),BD('beck')]},
-  {l:'Go with Rafe to Second Printing Comics',ops:[{t:'bg',id:'comics'},N("Rafe spent the whole hour flipping through a box of old monster comics in the back, and every few pages he held one up next to my face to compare."),Sy('rafe',"Your snake things are cooler."),Sy('dax',"Put those back in order when you're done."),BD('rafe')]},
-  {l:'Walk with Sloane to pay the rent',ops:[{t:'bg',id:'comics'},N("Sloane counted twenty dollars in ones and fives onto Dax's counter, and Dax didn't count it again after her."),Sy('dax',"Same time next month."),Sy('sloane',"Same time next month."),BD('sloane')]},
-  {l:'Help out at Long Overdue Books',ops:[{t:'bg',id:'shop'},N("Mr. Pryce let me shelve a box of used paperbacks while he went over the receipts at the register, and he only had to correct me twice."),Sy('pryce',"Alphabetical by author, Tamsin. Not by how much you like the cover."),{t:'stamp',k:'book'}]}]},
+  {l:'Help Beck sort his case notes',ops:[{t:'pic',img:'ft_ch2_beck'},N("Beck had written down every word Ottoline said last night, including the ones she'd mumbled, and he wanted my help deciding which ones were insults."),Sy('beck',"'Runts.' It's the way she says it."),BD('beck')]},
+  {l:'Go with Rafe to Second Printing Comics',ops:[{t:'bg',id:'comics'},{t:'pic',img:'ft_ch2_rafe'},N("Rafe spent the whole hour flipping through a box of old monster comics in the back, and every few pages he held one up next to my face to compare."),Sy('rafe',"Your snake things are cooler."),Sy('dax',"Put those back in order when you're done."),BD('rafe')]},
+  {l:'Walk with Sloane to pay the rent',ops:[{t:'bg',id:'comics'},{t:'pic',img:'ft_ch2_sloane'},N("Sloane counted twenty dollars in ones and fives onto Dax's counter, and Dax didn't count it again after her."),Sy('dax',"Same time next month."),Sy('sloane',"Same time next month."),BD('sloane')]},
+  {l:'Help out at Long Overdue Books',ops:[{t:'bg',id:'shop'},{t:'pic',img:'ft_ch2_shop'},N("Mr. Pryce let me shelve a box of used paperbacks while he went over the receipts at the register, and he only had to correct me twice."),Sy('pryce',"Alphabetical by author, Tamsin. Not by how much you like the cover."),{t:'stamp',k:'book'}]}]},
  /* Scene 4: Tuesday night */
  {t:'bg',id:'shopnight'},{t:'clearp'},{t:'cal',x:'TUE 10:10 PM'},
  N("Mr. Pryce closed at nine, and we waited on the floor between Mystery and Travel until a little after ten, when the Finder's needle swung around and the line of blue light came on under the closet door."),
@@ -110,10 +110,10 @@ const SCRIPT2=[
  {t:'monster',on:false},{t:'bg',id:'shopnight'},{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
  /* Scene 5: Wednesday */
  {t:'calflip',bg:'agency',d:'WED',s:'3:45 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'WED 3:45 PM'},{t:'daystart'},
- N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),
+ N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),{t:'pic',img:'pip_sketch'},
  Sy('beck',"So we're investigating a monster school now."),
  Sy('sloane',"We're investigating a bookstore. The monster school is just where the clues are."),
- {t:'qcross'},{t:'calflip',bg:'piproom',d:'WED',b:'PORTAL NIGHT',s:'MIDNIGHT'},{t:'bg',id:'piproom'},{t:'clearp'},{t:'cal',x:'WED · 12 AM'},
+ {t:'qcross'},{t:'calflip',bg:'piproom',d:'WED',b:'PORTAL NIGHT',s:'AFTER CLASS'},{t:'bg',id:'piproom'},{t:'clearp'},{t:'cal',x:'WED · NIGHT'},
  N("After History of Haunting, Pip asked if we wanted to see his room, and he asked it so fast that it came out as one word."),
  N("His room was at the top of the north tower, and every shelf in it was lined with jars, each one holding a single small light that drifted slowly around the glass. Pip's glow was dimmer than it had been the night before."),
  {t:'explore',hint:'Tap a sparkle to look around Pip\'s room.',spots:[
