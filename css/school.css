@@ -1,0 +1,9 @@
+#sus{position:absolute;left:8px;top:8px;z-index:6;background:rgba(8,8,14,.78);border-left:3px solid #6fae7a;padding:5px 8px 6px;pointer-events:none}#sus[hidden]{display:none}
+#sus b{display:block;font:800 10px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#bfe3c4;margin-bottom:4px}
+#sus span{display:flex;gap:2px}#sus i{width:9px;height:7px;background:#2c3a30;transform:skewX(-14deg)}#sus i.on{background:#6fae7a}
+#sus.hit{animation:sushit .5s}@keyframes sushit{30%{transform:scale(1.15);border-left-color:var(--red)}}
+.toast.sus{background:#2f6b3f;top:52px}
+.cardfx.lost{left:4%;right:auto;top:30%;width:auto;min-width:46%;background:#f1e9d4;transform:rotate(-2deg)}.cardfx.lost .k{color:#555}
+.itemfx{position:absolute;right:10px;top:10px;z-index:14;width:74px;height:74px;background:#f1e9d4;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:itemfx 1.6s both}.itemfx img{max-width:60px;max-height:60px}
+@keyframes itemfx{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%,80%{transform:scale(1)}100%{opacity:0}}
+@keyframes qcz{from{transform:scale(1)}to{transform:scale(2.6);opacity:.2}}
