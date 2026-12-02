@@ -2,7 +2,7 @@
 /* ---------- runner ---------- */
 let stack=[],typing=null,waitTap=null;
 function run(ops){stack.push({ops,i:0});next()}
-function next(){while(stack.length){const f=stack[stack.length-1];if(f.i>=f.ops.length){stack.pop();continue}if(stack.length===1&&f.ops===SCRIPT&&inGame)checkpoint(f.i);const op=f.ops[f.i++];if(exec(op,f)==='wait')return}}
+function next(){while(stack.length){const f=stack[stack.length-1];if(f.i>=f.ops.length){stack.pop();continue}if(stack.length===1&&f.ops===SC()&&inGame)checkpoint(f.i);const op=f.ops[f.i++];if(exec(op,f)==='wait')return}}
 function clearBox(){if(typeof stage!=='undefined'&&stage.style.height)stage.style.height='';if(typeof flap==='function')flap(false);stopTyping();waitTap=null;box.innerHTML='';spotsEl.innerHTML=''}
 function tap(fn){waitTap=fn}
 function onTap(e){if(e.target.closest('button'))return;if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
@@ -13,7 +13,7 @@ function typeInto(el,text,done){stopTyping();let i=0;const n=text.length;const m
   const step=()=>{if(typing!==me)return;i=Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)sfx.blip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
 function fitLine(d,text){const tx=d.querySelector('.txt');if(!tx)return;stage.style.height='';tx.textContent=text;const need=box.scrollHeight+12,have=box.clientHeight;if(need>have)stage.style.height=Math.max(170,stage.clientHeight-(need-have))+'px';tx.textContent=''}
 function showLine(kind,who,text){clearBox();const d=document.createElement('div');d.className='line '+kind;
-  if(kind==='say'){d.innerHTML=`<div class="por">${tpor(who)}</div><div class="who">${NAMES[who]}</div><p class="txt"></p>`}else d.innerHTML='<p class="txt"></p>';
+  if(kind==='say'){d.innerHTML=`<div class="por">${porT(who)}</div><div class="who">${NAMES[who]}</div><p class="txt"></p>`}else d.innerHTML='<p class="txt"></p>';
   box.appendChild(d);fitLine(d,text);typeInto(d.querySelector('.txt'),text,()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)});if(kind==='say')flap(true,who,Math.min(7000,Math.max(900,text.length*62)))}
 function toast(kind,text){const t=document.createElement('div');t.className='toast '+kind;t.textContent=text;sw.appendChild(t);setTimeout(()=>t.remove(),2700)}
 function fxEl(cls,html,ms){const e=document.createElement('div');e.className=cls;e.innerHTML=html;sw.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
@@ -28,25 +28,25 @@ function exec(op,frame){
   dropCard();
   if(op.t!=='s'&&panelEl.querySelector('.cutin.auto'))panelEl.innerHTML='';
   switch(op.t){
-   case'n':{S.seenN=S.seenN||[];if(!S.seenN.length){S.seenN.push('tamsin');panelEl.innerHTML=`<div class="cutin left auto" data-w="tamsin">${tpor('tamsin')}</div>`;sfx.slam();showCard('ncard',NAMES.tamsin+`<small>${TAG.tamsin}</small>`)}
+   case'n':{S.seenN=S.seenN||[];if(!S.seenN.length){S.seenN.push('tamsin');panelEl.innerHTML=`<div class="cutin left auto" data-w="tamsin">${porT('tamsin')}</div>`;sfx.slam();showCard('ncard',NAMES.tamsin+`<small>${TAG.tamsin}</small>`)}
     showLine('nar',null,op.x);return'wait'}
    case's':{S.seenN=S.seenN||[];const ac0=panelEl.querySelector('.cutin.auto');if(ac0&&ac0.dataset.w!==op.w)panelEl.innerHTML='';
-    if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)} auto" data-w="${op.w}">${tpor(op.w)}</div>`;sfx.slam()}
-     const cs=panelEl.querySelector('.cutin');showCard('ncard'+(cs&&cs.classList.contains('right')?' r':''),NAMES[op.w]+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''))}
+    if(op.w!=='tamsin'&&!S.seenN.includes(op.w)){S.seenN.push(op.w);if(!panelEl.querySelector('.cutin')){panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)} auto" data-w="${op.w}">${porT(op.w)}</div>`;sfx.slam()}
+     const cs=panelEl.querySelector('.cutin');showCard('ncard'+(cs&&cs.classList.contains('right')?' r':''),(CARDN[op.w]||NAMES[op.w])+(TAG[op.w]?`<small>${TAG[op.w]}</small>`:''))}
     showLine('say',op.w,op.x);return'wait'}
    case'c':showLine('cap',null,op.x);return'wait';
-   case'bg':panelEl.innerHTML='';drawBg(op.id);return;
+   case'bg':panelEl.innerHTML='';drawBg(op.id);susUpdate();return;
    case'cal':{const c=$('#cal');if(c.textContent!==op.x){c.textContent=op.x;c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}return}
    case'clue':addClue(op.x);return;
    case'bond':addBond(op.w);return;
-   case'stamp':addStamp(op.k);return;
-   case'cutin2':{panelEl.innerHTML=`<div class="cutin left">${tpor(op.l)}</div><div class="cutin right">${tpor(op.r)}</div>`;sfx.slam();return}
+   case'stamp':if(op.k){addStamp(op.k);return}return cutStamp();
+   case'cutin2':{panelEl.innerHTML=`<div class="cutin left">${porT(op.l)}</div><div class="cutin right">${porT(op.r)}</div>`;sfx.slam();return}
    case'howto':{clearBox();const d=document.createElement('div');d.className='line howto';d.innerHTML=`<b>${op.title}</b><p class="txt">${op.x}</p>`;box.appendChild(d);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},400);return'wait'}
-   case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();return;
+   case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();susUpdate();return;
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
    case'clearp':panelEl.innerHTML='';return;
-   case'cutin':{panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)}">${tpor(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
+   case'cutin':{panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)}">${porT(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
    case'lazy':stack.push({ops:op.f(),i:0});return;
    case'aha':sfx.slam();return showCut(`<div class="slash" style="top:38%"></div><div class="aha">AHA!</div>`,{tapAfter:900});
    case'choice':opts(op.o.map(o=>({label:o.l,fn:()=>run(o.ops)})),op.hint);return'wait';
@@ -66,8 +66,17 @@ function exec(op,frame){
    case'calflip':return cutCal(op);
    case'book':return cutBook(op);
    case'inset':return showCut(`<div class="inset"><img src="art/bg_case.webp" alt="" style="display:block;width:100%"></div>`,{tapAfter:500});
-   case'stamp':return cutStamp();
-   case'polaroid':return cutPolaroid();
+   case'polaroid':return cutPolaroid(op.img);
+   case'chtitle':return cutChTitle(op);
+   case'sus':addSus(op.n||1);if(S.sus>=SUS_MAX)return caught();return;
+   case'meter':S.flags.susOn=true;susUpdate();return;
+   case'daystart':store.set('sg_save_day',{v:1,ch:CUR,i:frame.i,S:JSON.parse(JSON.stringify(S)),seen:{},bg:curBg,cal:$('#cal').textContent,t:Date.now()});return;
+   case'monster':S.flags.monster=op.on!==false;panelEl.innerHTML='';return;
+   case'got':S.flags[op.k]=true;toast('bond','GOT: '+op.x.toUpperCase());sfx.pick();return;
+   case'lose':{const lost=op.items.filter(it=>S.flags[it.k]);lost.forEach((it,i)=>{delete S.flags[it.k];setTimeout(()=>{sfx.thunk();fxEl('cardfx lost',`<div class="k">LOST</div><div class="n"><span>${it.x}</span></div>`,2600)},i*700)});return}
+   case'bell':sfx.slam();tone(98,2.4,'sine',.18);tone(196,1.8,'sine',.06,.05);return;
+   case'qcross':return quickCross();
+   case'itemflash':{const e=fxEl('itemfx',ICON(op.id),1600);sfx.pick();return}
    case'thunk':sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();
      panelEl.innerHTML=`<div style="position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:2%">${['sloane','beck','rafe','tamsin'].map((w,i)=>`<div style="width:22%;background:#e0182d;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);animation:slideL .25s ${i*.06}s both">${por(w)}</div>`).join('')}</div>`;setTimeout(next,1300);return'wait';
    case'slot':return pickSlot(op);
@@ -95,7 +104,20 @@ function caseSvg(){const st=[[30,1],[75,1],[120,0],[30,1],[75,1],[120,2],[30,1],
   return g+`<rect x="10" y="24" width="130" height="118" fill="url(#gGlassI)"/><defs><linearGradient id="gGlassI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs><path d="M75 24 V142" stroke="#4a2c18" stroke-width="3"/><rect x="70" y="128" width="10" height="12" rx="1" fill="#d9b54a"/></svg>`}
 function cutBook(op){return showCut(`<div class="book"><h4>${op.title}</h4><div class="by">${op.by}</div>${op.x}</div>`,{tapAfter:600})}
 function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`,{tapAfter:700})}
-function cutPolaroid(){sfx.pick();return showCut(`<div class="polar2"><img src="art/polaroid.webp" alt=""></div>`,{tapAfter:2600})}
+function cutPolaroid(img){sfx.pick();return showCut(`<div class="polar2"><img src="art/${img||'polaroid'}.webp" alt=""></div>`,{tapAfter:2600})}
+function cutChTitle(op){cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${op.bg||'bg_hall'}.webp)"></div><div class="slash" style="top:36%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(op.n)}</div><div class="slam" style="color:#000;font-size:clamp(26px,calc(var(--vw,1vw)*8),48px)">${slamText(op.title)}</div></div>`;sfx.slam();
+  setTimeout(()=>{const t=document.createElement('div');t.className='tapc';t.textContent='TAP TO CONTINUE';cut.appendChild(t);tap(()=>{cut.hidden=true;cut.innerHTML='';next()})},1600);return'wait'}
+function quickCross(){musicStop();clearBox();panelEl.innerHTML='';cut.hidden=false;sfx.thunk();hum(true);
+  cut.innerHTML=`<div class="cutbg" style="background-image:url(art/x_dooro.webp);animation:qcz 1.5s ease-in both"></div><div class="xw2 go" style="position:absolute;inset:0;animation-delay:1.1s"></div>`;
+  setTimeout(()=>{hum(false);S.flags.monster=true;cut.hidden=true;cut.innerHTML='';next()},1800);return'wait'}
+/* suspicion meter: a bar on the stage, shown only at Saint Gruesome's once it has been introduced */
+const susEl=document.createElement('div');susEl.id='sus';susEl.hidden=true;sw.appendChild(susEl);
+function susUpdate(){const on=!!(S.flags&&S.flags.susOn)&&SGBG.has(curBg);susEl.hidden=!on;if(!on)return;const n=Math.min(SUS_MAX,S.sus||0);susEl.innerHTML=`<b>SUSPICION</b><span>${Array.from({length:SUS_MAX},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`}
+function addSus(n){S.sus=Math.min(SUS_MAX,(S.sus||0)+n);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();toast('sus','SUSPICION +'+n);susUpdate();susEl.classList.remove('hit');void susEl.offsetWidth;susEl.classList.add('hit')}
+function caught(){ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
+  cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
+  const day=store.get('sg_save_day',null);const go=f=>()=>{sfx.pick();cut.hidden=true;cut.innerHTML='';f()};
+  $('#cgD').onclick=go(()=>{if(day)startGame(day);else location.reload()});$('#cgL').onclick=()=>{sfx.pick();loadMenu(caught)};$('#cgM').onclick=go(()=>{mainMenu()});$('#cgQ').onclick=()=>{location.reload()};return'wait'}
 function pickSlot(op){spotsEl.innerHTML='';clearBox();$('#cal').textContent=op.cal;const left=['dunmore','wren','abernathy'].filter(w=>!S.met.includes(w));
   const el=document.createElement('div');el.className='pick';el.innerHTML=`<h2>${op.cal}</h2><p class="hint" style="margin:0">Who do you talk to?</p><div class="cards">${left.map(w=>`<div class="card"><button data-w="${w}" aria-label="${NAMES[w]}"><div class="p">${por(w)}</div>${NAMES[w]}</button></div>`).join('')}</div>`;
   $('#app').appendChild(el);
@@ -151,16 +173,26 @@ ${[['s',30,19,33,0],['b',73,27,29,.25],['r',28,80,30,.45]].map(([k,x,y,h,d])=>`<
   setTimeout(()=>{const x=cut.querySelector('.xs');if(x&&!done)x.addEventListener('click',skip)},700);
   return'wait'}
 function cutRefl(){sfx.slam();return showCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`,{tapAfter:2200})}
-function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe,c=S.clues.length,sc=c+b,g=sc>=15?'S':sc>=12?'A':sc>=9?'B':'C';
+function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),c=S.clues.length,sc=c+b,g=sc>=15?'S':sc>=12?'A':sc>=9?'B':'C';
+  const head=`<h3>CASE REPORT</h3><div class="rgrade"><i>${g}</i><span>RANK<br>${({S:'SHARP AS A TACK',A:'TOP AGENT',B:'SOLID WORK',C:'STILL A ROOKIE'})[g]}</span></div>`;
+  if(CUR===2)return head+`<div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Suspicion</span><b>${S.sus||0} of ${SUS_MAX}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div>`;
   const choice=S.clues.some(x=>/^Photo of a stamp/.test(x))?'Took the Polaroid':S.flags.ink?'Touched the ink':'Watched';
-  return `<h3>CASE REPORT</h3><div class="rgrade"><i>${g}</i><span>RANK<br>${({S:'SHARP AS A TACK',A:'TOP AGENT',B:'SOLID WORK',C:'STILL A ROOKIE'})[g]}</span></div>
-  <div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
-function cutEnd(){ambStop();sfx.slam();const skipped=['dunmore','wren','abernathy'].find(w=>!S.met.includes(w));
-  cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CHAPTER ONE')}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
-  setTimeout(()=>{cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><img class="endhero" src="art/p_gorgon.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText("SAINT GRUESOME'S ACADEMY")}</div>
+  return head+`<div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
+const CHEND={1:{done:'CHAPTER ONE',next:"SAINT GRUESOME'S ACADEMY",hero:'p_gorgon',bg:'bg_hall'},2:{done:'CHAPTER TWO',next:'CHAPTER THREE',hero:'p_gorgon',bg:'bg_piproom'}};
+function cutEnd(){ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
+  if(CUR===1)store.set('sg_ch1_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
+  if(CUR===2)store.set('sg_ch2_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
+  const nextReady=!!CHAPTERS[CUR+1];
+  cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(E.done)}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
+  setTimeout(()=>{cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><img class="endhero" src="art/${E.hero}.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText(E.next)}</div>
     <div class="board" style="position:static;background:rgba(10,9,14,.82);max-width:300px;margin:18px 0 0;text-align:left;padding:12px 14px;box-shadow:6px 6px 0 var(--red)">
     ${report()}<h3>STAMPS EARNED</h3>${stampsHtml()}<h3>LINES UNCOVERED</h3>${meters()}
-    <button class="opt go" id="again" style="margin-top:14px;width:100%">PLAY AGAIN</button><div class="nextch" aria-disabled="true"><button class="opt" disabled>NEXT CHAPTER</button><span class="soon">COMING SOON</span></div></div></div>`;cut.style.overflowY='auto';$('#again').onclick=()=>{try{localStorage.removeItem('sg_save_auto')}catch(e){}location.reload()}},2600);return'wait'}
+    <button class="opt go" id="again" style="margin-top:14px;width:100%">PLAY AGAIN</button>${nextReady?'<button class="opt go" id="nextch" style="margin-top:10px;width:100%">NEXT CHAPTER</button>':'<div class="nextch" aria-disabled="true"><button class="opt" disabled>NEXT CHAPTER</button><span class="soon">COMING SOON</span></div>'}</div></div>`;cut.style.overflowY='auto';
+    $('#again').onclick=()=>{try{localStorage.removeItem('sg_save_auto')}catch(e){}location.reload()};
+    if(nextReady)$('#nextch').onclick=()=>{sfx.pick();beginChapter(CUR+1,JSON.parse(JSON.stringify(S)))}},2600);return'wait'}
+function beginChapter(n,snap){stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
+  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;
+  CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
 
 /* ---------- case board ---------- */
 function meters(){return fileFriends().map(w=>{const n=linesOf(w);return`<div class="lines"><span>${NAMES[w]}</span>${Array.from({length:FILE_LEN},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}).join('')}

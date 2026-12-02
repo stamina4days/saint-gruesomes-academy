@@ -26,6 +26,8 @@ function invItems(){const it=[
   if(S.flags.gotCam||S.item)it.push({id:'Polaroid Camera',n:'Polaroid Camera',d:'In my backpack. Rule five says evidence gets a photo.'});
   if(S.flags.gotLens||S.item)it.push({id:'Magnifying Glass',n:'Magnifying Glass',d:'Older than all of us put together. The handle is taped where it cracked.'});
   if(S.flags.gotSpider||S.item)it.push({id:'spider',n:'Rubber Spider',d:"Purple and squishy, with one eye bigger than the other. Rafe says it's a tradition now."});
+  if(S.flags.schedule)it.push({id:'Schedule',n:'Schedule',d:'Monster Manners, History of Haunting, Defense Against Humans, and LUNCH, underlined twice.'});
+  if(S.clues.some(c=>/^Long Overdue price sticker/.test(c)))it.push({id:'polaroid_sticker',n:'Polaroid',d:'The torn price sticker from under Pip\'s bed.',tag:'EVIDENCE'});
   if(S.flags.ink)it.push({id:'ink',n:'Ink Stain',d:'My fingertip is still faintly purple.'});
   return it}
 let invSel='book';
@@ -88,14 +90,14 @@ const MUSVOLS=[.35,.65,1],TXTSTEP=[1,2,4,999];
 function applySound(){soundMode=OPT.sound;soundOn=soundMode>0;if(!soundOn)ambStop();if(soundMode<2){const w=Mus.want;musicStop();Mus.want=w}else if(Mus.want)musicPlay(Mus.want)}
 function applyMusicVol(){const v=MUSVOLS[OPT.music];try{if(Mus.bus&&AC)Mus.bus.gain.setTargetAtTime((Mus.src?.8:.55)*v,AC.currentTime,.1);if(Mus.audio)Mus.audio.volume=.6*v}catch(e){}}
 soundMode=OPT.sound;soundOn=soundMode>0;
-const LOCS={agency:'The Agency',shop:'Long Overdue Books',shopnight:'Long Overdue Books, after closing',food:'Westhaven Mall',corner:'Westhaven Mall',fountain:'Westhaven Mall',door:'The other side',hall:"Saint Gruesome's Academy",black:'Westhaven Mall'};
+const LOCS={agency:'The Agency',shop:'Long Overdue Books',shopnight:'Long Overdue Books, after closing',food:'Westhaven Mall',corner:'Westhaven Mall',fountain:'Westhaven Mall',door:'The other side',hall:"Saint Gruesome's Academy",dorm:"Saint Gruesome's, east dorm",dorm_dawn:"Saint Gruesome's, east dorm",classroom:"Saint Gruesome's Academy",piproom:"Saint Gruesome's, north tower",comics:'Second Printing Comics',black:'Westhaven Mall'};
 let CP=null,inGame=false;
-function checkpoint(i){if(i===0)return;const seen={};SCRIPT.forEach((o,k)=>{if(o.seen&&o.seen.size)seen[k]=[...o.seen]});
-  CP={v:1,ch:1,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
-function loadCP(cp){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));
-  SCRIPT.forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
+function checkpoint(i){if(i===0)return;const seen={};SC().forEach((o,k)=>{if(o.seen&&o.seen.size)seen[k]=[...o.seen]});
+  CP={v:1,ch:CUR,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
+function loadCP(cp){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
+  SC().forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
   stopTyping();clearBox();dropCard();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
-  stack=[];curBg='';drawBg(cp.bg||'black');$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SCRIPT,i:cp.i});next()}
+  stack=[];curBg='';drawBg(cp.bg||'black');susUpdate();$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SC(),i:cp.i});next()}
 function slotInfo(cp){if(!cp)return'Empty';const d=new Date(cp.t);return `${cp.cal} · ${LOCS[cp.bg]||''}<br>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}
 function flash(t){const f=document.createElement('div');f.className='msaved';f.textContent=t;$('#app').appendChild(f);sfx.thunk();setTimeout(()=>f.remove(),1100)}
 const menuEl=document.createElement('div');menuEl.className='menu';menuEl.hidden=true;
@@ -115,8 +117,8 @@ function mainMenu(){const auto=store.get('sg_save_auto',null);
 function newGameMenu(){const auto=store.get('sg_save_auto',null);if(!auto){closeMenu();startGame(null);return}
   showMenu('CASE FILES','New Game',[{note:'Start the case over from the beginning? Your save slots are kept, but the autosave will be replaced once you play.'},
     {l:'Start New Game',cls:'red',fn:()=>{closeMenu();startGame(null)}}],mainMenu)}
-function chapterMenu(){menuEl.hidden=false;menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button><div style="position:relative"><div class="chc lock" aria-disabled="true" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></div><span class="soon">COMING SOON</span></div><div class="chrow"><b>03</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>04</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>05</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>06</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>07</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>08</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>09</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>10</b><span>???</span><em>LOCKED</em></div></div><button class="mback">BACK</button>`;
-  menuEl.querySelector('#ch1').onclick=()=>{sfx.pick();closeMenu();startGame(null)};menuEl.querySelector('.mback').onclick=()=>{sfx.pick();mainMenu()};menuEl.querySelector('#ch1').focus({preventScroll:true})}
+function chapterMenu(){menuEl.hidden=false;menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${store.get('sg_ch1_end',null)?`<button class="chc" id="ch2" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>`:`<div style="position:relative"><div class="chc lock" aria-disabled="true" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></div><span class="soon">FINISH 01</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>04</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>05</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>06</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>07</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>08</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>09</b><span>???</span><em>LOCKED</em></div><div class="chrow"><b>10</b><span>???</span><em>LOCKED</em></div></div><button class="mback">BACK</button>`;
+  menuEl.querySelector('#ch1').onclick=()=>{sfx.pick();closeMenu();startGame(null)};{const c2=menuEl.querySelector('#ch2'),e=store.get('sg_ch1_end',null);if(c2&&e)c2.onclick=()=>{sfx.pick();closeMenu();startChapter(2,e.S)}}menuEl.querySelector('.mback').onclick=()=>{sfx.pick();mainMenu()};menuEl.querySelector('#ch1').focus({preventScroll:true})}
 function loadMenu(back){const items=['auto',1,2,3].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp)}}});
   showMenu('CASE FILES','Load Game',items,back)}
 function saveMenu(){if(!CP){showMenu('CASE FILES','Save Game',[{note:'There\'s nothing to save yet. Play a little further first.'}],pauseMenu);return}
@@ -136,7 +138,8 @@ function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Load Game',fn:()=>loadMenu(pauseMenu)},
   {l:'Options',fn:()=>optionsMenu(pauseMenu)},
   {l:'Title Screen',fn:()=>{location.reload()}}],closeMenu)}
+function startChapter(n,snap){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();beginChapter(n,JSON.parse(JSON.stringify(snap)))}
 function startGame(cp){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();
-  if(cp)loadCP(cp);else{SCRIPT.forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;drawBg('black');run(SCRIPT)}}
+  if(cp)loadCP(cp);else{CUR=1;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;drawBg('black');run(SC())}}
 $('#app').appendChild(menuEl);$('#app').appendChild(hbk);$('#iv').onclick=()=>{sfx.pick();showInv()};
 $('#go').onclick=e=>{e.stopPropagation();sfx.pick();mainMenu()};
