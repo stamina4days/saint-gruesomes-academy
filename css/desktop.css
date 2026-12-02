@@ -30,7 +30,7 @@ html[data-screen=desktop] #start .go-wrap{width:40%;padding:0 0 44px 56px;text-a
 html[data-screen=desktop] #start .note{margin:12px 0 0}
 html[data-screen=desktop] #start .team{left:47%;right:5%;top:16%;height:84%}
 html[data-screen=desktop] #start .shset{left:47%;right:5%;--vw:4.8px;top:2%}
-html[data-screen=desktop] .duecard{left:30%;top:372px;width:110px}
+html[data-screen=desktop] .duecard{left:90%;top:230px;width:110px}
 html[data-screen=desktop] .sband{top:52%;height:34%}
 
 /* Menus, boards, and the handbook stay a readable width in the middle of the screen. */
@@ -46,7 +46,7 @@ html[data-screen=desktop] .endhero{right:6%;width:34%}
 html[data-screen=desktop] .polar2{width:300px}
 
 /* Title team on computers: the group picture stands on the right, feet at the bottom edge. */
-html[data-screen=desktop] #start .tgroup{left:auto;right:19%;bottom:1%;height:min(86%,640px);width:52%}
+html[data-screen=desktop] #start .tgroup{left:auto;right:21.5%;bottom:1%;height:min(86%,640px);width:52%}
 html[data-screen=desktop] #start .tg{left:auto;right:0;transform:none;filter:drop-shadow(6px 6px 0 #000)}
 html[data-screen=desktop] #start .shset{left:0;right:0;top:0}
-html[data-screen=desktop] #start .tgs{left:64.5%;top:auto;bottom:5%;height:min(86%,640px)}
+html[data-screen=desktop] #start .tgs{left:66%;top:auto;bottom:7%;height:min(86%,640px)}
