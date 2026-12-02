@@ -13,3 +13,14 @@
 /* free-time and sketch pictures show whole on tall screens, over a blurred copy of themselves */
 #cut .cutbg[style*="art/ft_"],#cut .cutbg[style*="art/pip_sketch"]{background-size:contain;background-repeat:no-repeat;animation:none}
 #cut .cutbg[style*="art/ft_"]::before,#cut .cutbg[style*="art/pip_sketch"]::before{content:'';position:absolute;inset:-30px;background:inherit;background-size:cover;filter:blur(16px) brightness(.45);z-index:-1}
+/* title team: one full-body group picture on every screen (human and monster swap with the title flicker),
+   with the other world's group as a glowing silhouette behind it */
+#start .team,#start .sh:not(.tgs){display:none}
+#start .tgroup{display:block;position:absolute;z-index:2;left:0;right:0;bottom:15%;height:60%;pointer-events:none}
+#start .tg{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(5px 5px 0 #000);transition:opacity .12s}
+#start .tg-m,#start.sg .tg-h{opacity:0}
+#start.sg .tg-m{opacity:1}
+#start .tgs{display:block;left:58%;top:22%;height:56%}
+html[data-screen=tablet] #start .mir .fl{font-size:64px}
+html[data-screen=tablet] #start .tgroup{bottom:16%;height:52%}
+html[data-screen=tablet] #start .tgs{top:30%;height:50%}

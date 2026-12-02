@@ -45,13 +45,8 @@ html[data-screen=desktop] .xs{left:50%;right:auto;width:calc(var(--vh,7.2px)*56.
 html[data-screen=desktop] .endhero{right:6%;width:34%}
 html[data-screen=desktop] .polar2{width:300px}
 
-/* Title team on computers: one full-body group picture (human and monster versions swap with the title flicker),
-   with the other world's group as a glowing silhouette behind it. Phones and tablets keep the four portraits. */
-.tgroup,.tgs{display:none}
-html[data-screen=desktop] #start .team,html[data-screen=desktop] #start .sh:not(.tgs){display:none}
-html[data-screen=desktop] #start .tgroup{display:block;position:absolute;z-index:2;right:3%;bottom:-3%;height:100%;width:52%;pointer-events:none}
-html[data-screen=desktop] #start .tg{position:absolute;right:0;bottom:0;height:100%;width:auto;filter:drop-shadow(6px 6px 0 #000);transition:opacity .12s}
-html[data-screen=desktop] #start .tg-m,html[data-screen=desktop] #start.sg .tg-h{opacity:0}
-html[data-screen=desktop] #start.sg .tg-m{opacity:1}
+/* Title team on computers: the group picture stands on the right, feet at the bottom edge. */
+html[data-screen=desktop] #start .tgroup{left:auto;right:3%;bottom:-3%;height:min(100%,760px);width:52%}
+html[data-screen=desktop] #start .tg{left:auto;right:0;transform:none;filter:drop-shadow(6px 6px 0 #000)}
 html[data-screen=desktop] #start .shset{left:0;right:0;top:0}
-html[data-screen=desktop] #start .tgs{display:block;left:66%;top:-1%;height:92%}
+html[data-screen=desktop] #start .tgs{left:66%;top:auto;bottom:6%;height:min(92%,700px)}
