@@ -90,9 +90,9 @@ const SCRIPT2=[
  Sy('pip',"Well, now you do."),
  N("Ottoline wrote something down and walked away, and Pip's glow came back a little brighter than before."),
  {t:'explore',hint:'Tap a sparkle to look around with Pip.',spots:[
-  {id:'lib',l:'Library doors',p:[50,45],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),{t:'set',k:'tLib'}]},
-  {id:'caf',l:'Cafeteria',p:[64,48],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
-  {id:'trophy',l:'Trophy case',p:[22,46],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
+  {id:'lib',l:'Library doors',p:[50,53],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),{t:'set',k:'tLib'}]},
+  {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
+  {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
   {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),{t:'set',k:'tStairs'}]}
  ],exit:{l:'Keep walking',c:()=>S.flags.tLib&&S.flags.tStairs}},
  N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
