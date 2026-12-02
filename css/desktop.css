@@ -44,3 +44,12 @@ html[data-screen=desktop] .pick .card{width:180px;max-width:180px}
 html[data-screen=desktop] .xs{left:50%;right:auto;width:calc(var(--vh,7.2px)*56.25);transform:translateX(-50%)}
 html[data-screen=desktop] .endhero{right:6%;width:34%}
 html[data-screen=desktop] .polar2{width:300px}
+
+/* Title team on computers: the back row (Sloane and Rafe) uses full-body art, so their bodies run down behind the front row
+   and off the bottom of the screen instead of ending in a cut-off edge. The human pair shows only once hx_sloane/hx_rafe exist. */
+.team .fb{display:none}
+html[data-screen=desktop] #start .team.hasfb .t-sl,html[data-screen=desktop] #start .team.hasfb .t-rf{display:none}
+html[data-screen=desktop] #start .team.hasfb .fb{display:block;width:auto;height:118%;top:-6%;bottom:auto;z-index:0}
+html[data-screen=desktop] #start .team.hasfb .t-tm,html[data-screen=desktop] #start .team.hasfb .t-bk{z-index:2}
+html[data-screen=desktop] #start .team .fb-sl{left:0}
+html[data-screen=desktop] #start .team .fb-rf{right:0;left:auto}
