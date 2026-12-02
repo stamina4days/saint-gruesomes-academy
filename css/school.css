@@ -7,3 +7,6 @@
 .itemfx{position:absolute;right:10px;top:10px;z-index:14;width:74px;height:74px;background:#f1e9d4;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:itemfx 1.6s both}.itemfx img{max-width:60px;max-height:60px}
 @keyframes itemfx{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%,80%{transform:scale(1)}100%{opacity:0}}
 @keyframes qcz{from{transform:scale(1)}to{transform:scale(2.6);opacity:.2}}
+/* title screen monster team, sized for the approved portraits */
+.tmo .t-sl{left:-14%;width:52%}.tmo .t-rf{right:-12%;width:46%}.tmo .t-bk{right:3%;width:52%}.tmo .t-tm{left:2%;width:64%}
+.lines{grid-template-columns:84px repeat(8,minmax(0,1fr))}
