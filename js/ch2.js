@@ -7,6 +7,7 @@ const SCRIPT2=[
  Sy('rafe',"You have two sets of ears, too. And one is kind of adorable."),
  N("Beck slapped both hands on top of his head and found them there, tall and pointed and covered in the same sandy fur as his hair."),
  N("Rafe touched the two short horns curling out of his own hair, very carefully, the way you'd press on a bruise to see if it still hurt."),
+ N("A pair of black wings had grown out of the back of Sloane's blazer, and the tips hung almost to her knees."),
  N("Sloane's braid had gone glossy black, with dark feathers woven through it that she hadn't put there, but she didn't reach for them. She was watching the Finder in her palm, and its needle pointed back the way we'd come."),
  Sy('sloane',"We stay together, we don't talk to anybody we don't have to, and we're back through that door by eleven."),
  {t:'choice',o:[
