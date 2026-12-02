@@ -2,12 +2,53 @@
 
 A point-and-click mystery set in Westhaven Mall, from *The After Hours Agency* by P. D. Hubbard.
 
-## Play
+Rare books keep disappearing from Long Overdue Books on the mall's lower level. Tamsin, the agency's newest trainee, joins Sloane, Beck, and Rafe to find out where they're going. The trail leads through a floatation portal in the store's closet to Saint Gruesome's Academy, a boarding school for monsters, where the team has to pass as transfer students while they investigate.
 
-Open `index.html` through a web server (music won't load from a plain file). With GitHub Pages turned on, the game plays at the Pages address.
+**Play it here:** https://stamina4days.github.io/saint-gruesomes-academy/
+
+## Chapters
+
+1. **Long Overdue.** The agency takes the case, interviews the suspects, and makes the first crossing.
+2. **Transfer Students.** Three nights at Saint Gruesome's: the headmistress, the hall prefect, Monster Manners, and a clue in a first-year's room that came from the bookstore.
+
+Chapters 3 through 10 are coming.
+
+## How to play
+
+- Tap to read on. Tap anything that sparkles to look around.
+- Choices shape your bonds with the team, the library card stamps you earn, and the clues you find.
+- At Saint Gruesome's, a suspicion meter fills when you slip up. If it fills all the way, you're caught and can restart the day.
+- Headphones recommended.
+
+## Features
+
+- **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
+- **Saves:** an autosave, three save slots, and a day save for restarting after getting caught.
+- **Chapter Select:** a finished chapter unlocks the next one, and bonds, stamps, clues, and items carry over.
+- **Friend files:** bonding with a friend uncovers lines in their file, up to eight each.
+- **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
+- **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
+- **Case board and inventory:** every clue and item you collect.
+- **Options:** sound, music volume, text speed, text size, and screen size.
+
+## Running it yourself
+
+Open `index.html` through a web server, since music won't load from a plain file. On GitHub, the game plays at the Pages address once Pages is turned on for the `main` branch.
 
 ## Files
 
-- `index.html`: the whole game (story, menus, saves, effects)
-- `art/`: backgrounds, portraits, cutscene art, and item icons
-- `music/`: the six background tracks
+- `index.html`: the page that loads everything else
+- `css/game.css`: the main styles
+- `css/school.css`: Saint Gruesome's styles (suspicion meter, item cards, title team, full-screen pictures)
+- `css/desktop.css`: the widescreen layout for computers
+- `js/display.js`: screen detection and fit
+- `js/core.js`: game state, library cards, friend files, and names
+- `js/sound.js`: sound effects and music
+- `js/art.js`: drawn backgrounds and portrait helpers
+- `js/engine.js`: the script runner, dialogue, cutscenes, suspicion meter, and chapter flow
+- `js/ch1.js`: Chapter One's script, interviews, and deduction
+- `js/school.js`: Saint Gruesome's characters, monster portraits, and chapter list
+- `js/ch2.js`: Chapter Two's script
+- `js/menus.js`: the handbook, inventory, options, saves, and menus
+- `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
+- `music/`: the background tracks
