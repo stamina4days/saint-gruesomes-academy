@@ -46,7 +46,7 @@ html[data-screen=desktop] .endhero{right:6%;width:34%}
 html[data-screen=desktop] .polar2{width:300px}
 
 /* Title team on computers: the group picture stands on the right, feet at the bottom edge. */
-html[data-screen=desktop] #start .tgroup{left:auto;right:3%;bottom:-3%;height:min(100%,760px);width:52%}
+html[data-screen=desktop] #start .tgroup{left:auto;right:19%;bottom:1%;height:min(86%,640px);width:52%}
 html[data-screen=desktop] #start .tg{left:auto;right:0;transform:none;filter:drop-shadow(6px 6px 0 #000)}
 html[data-screen=desktop] #start .shset{left:0;right:0;top:0}
-html[data-screen=desktop] #start .tgs{left:66%;top:auto;bottom:6%;height:min(92%,700px)}
+html[data-screen=desktop] #start .tgs{left:52%;top:auto;bottom:8%;height:min(84%,620px)}
