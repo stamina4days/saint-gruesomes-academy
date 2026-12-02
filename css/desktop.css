@@ -45,11 +45,13 @@ html[data-screen=desktop] .xs{left:50%;right:auto;width:calc(var(--vh,7.2px)*56.
 html[data-screen=desktop] .endhero{right:6%;width:34%}
 html[data-screen=desktop] .polar2{width:300px}
 
-/* Title team on computers: the back row (Sloane and Rafe) uses full-body art, so their bodies run down behind the front row
-   and off the bottom of the screen instead of ending in a cut-off edge. The human pair shows only once hx_sloane/hx_rafe exist. */
-.team .fb{display:none}
-html[data-screen=desktop] #start .team.hasfb .t-sl,html[data-screen=desktop] #start .team.hasfb .t-rf{display:none}
-html[data-screen=desktop] #start .team.hasfb .fb{display:block;width:auto;height:118%;top:-6%;bottom:auto;z-index:0}
-html[data-screen=desktop] #start .team.hasfb .t-tm,html[data-screen=desktop] #start .team.hasfb .t-bk{z-index:2}
-html[data-screen=desktop] #start .team .fb-sl{left:0}
-html[data-screen=desktop] #start .team .fb-rf{right:0;left:auto}
+/* Title team on computers: one full-body group picture (human and monster versions swap with the title flicker),
+   with the other world's group as a glowing silhouette behind it. Phones and tablets keep the four portraits. */
+.tgroup,.tgs{display:none}
+html[data-screen=desktop] #start .team,html[data-screen=desktop] #start .sh:not(.tgs){display:none}
+html[data-screen=desktop] #start .tgroup{display:block;position:absolute;z-index:2;right:3%;bottom:-3%;height:100%;width:52%;pointer-events:none}
+html[data-screen=desktop] #start .tg{position:absolute;right:0;bottom:0;height:100%;width:auto;filter:drop-shadow(6px 6px 0 #000);transition:opacity .12s}
+html[data-screen=desktop] #start .tg-m,html[data-screen=desktop] #start.sg .tg-h{opacity:0}
+html[data-screen=desktop] #start.sg .tg-m{opacity:1}
+html[data-screen=desktop] #start .shset{left:0;right:0;top:0}
+html[data-screen=desktop] #start .tgs{display:block;left:66%;top:-1%;height:92%}
