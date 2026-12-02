@@ -1,4 +1,4 @@
-# Saint Gruesome's Academy: Chapter One
+# Saint Gruesome's Academy
 
 A point-and-click mystery set in Westhaven Mall, from *The After Hours Agency* by P. D. Hubbard.
 
