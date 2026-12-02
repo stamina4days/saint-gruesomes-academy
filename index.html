@@ -235,6 +235,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ftabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 4px}.ftabs button{border:0;background:#2f5a3a;color:#fff;font:800 13px 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:9px 12px;cursor:pointer}.ftabs button.on{background:var(--red)}.ftabs button:disabled{background:#3a3a3a;color:#888}
 .lines{display:grid;grid-template-columns:70px repeat(8,minmax(0,1fr));gap:3px;align-items:center;font:800 16px 'Barlow Condensed',sans-serif;margin-bottom:6px}.lines i{height:10px;background:#333}.lines i.on{background:#e7cd93}
 .stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stamps div{background:#f7efd9;color:#1a1a1a;padding:7px 9px;font:13px 'Courier Prime',monospace;display:flex;justify-content:space-between}
+.line.howto{display:block;background:#000;color:#fff;border:3px solid var(--red)}.line.howto b{display:block;font:400 26px/1 Anton,sans-serif;color:var(--red);letter-spacing:.04em;margin-bottom:8px}.line.howto .txt{font-size:calc(17px*var(--ts,1))}
 .board{position:absolute;inset:0;z-index:30;background:rgba(10,9,14,.97);padding:18px 16px 24px;overflow-y:auto}
 .board h2{font:400 30px/1 Anton,sans-serif;margin:4px 0 14px;text-transform:uppercase}
 .board h3{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--red);margin:18px 0 8px;letter-spacing:.06em}
@@ -437,15 +438,17 @@ const FILES={
  sloane:["Runs the agency. Handles every deal, including the rent with Dax.","Never lets anyone else carry the Finder.","Doesn't talk about her family, so I don't ask."],
  beck:["Writes down everything, even the things nobody said.","Has known Sloane longer than anyone else in the agency.","Thinks every case goes better with snacks, and is usually right."],
  rafe:["Always drawing. His sketches catch things the rest of us miss.","Was the only one who called me by my name when I was still the trainee.","Doesn't say much, so when he does, everybody listens."],
- wren:["Works afternoons and Saturdays, and knows where every book in the shop is shelved."]};
+ wren:["Works afternoons and Saturdays, and knows where every book in the shop is shelved."],
+ dax:["Rents Sloane the back room for twenty dollars a month and never asks what it's for."]};
+const ART={dax:false};(function(){let n=0;['art/d_dax.webp','art/bg_comics.webp'].forEach(u=>{const im=new Image();im.onload=()=>{if(++n===2)ART.dax=true};im.src=u})})();
 const FILE_LEN=8;
 function skillOf(k){const n=(S.skills||{})[k]||0;return{n,lvl:Math.min(5,Math.floor(n/5)+1),inLvl:n>=20?5:n%5}}
-function fileFriends(){const f=['sloane','beck','rafe'];if((S.met||[]).includes('wren'))f.push('wren');return f}
-function linesOf(w){if(w==='wren')return (S.met||[]).includes('wren')?1+Math.floor(((S.bonds||{}).wren||0)/2):0;return Math.min(FILE_LEN,1+Math.floor(((S.bonds||{})[w]||0)/2))}
+function fileFriends(){const f=['sloane','beck','rafe'];if((S.met||[]).includes('wren'))f.push('wren');if((S.flags||{}).metDax)f.push('dax');return f}
+function linesOf(w){if(w==='wren')return (S.met||[]).includes('wren')?1+Math.floor(((S.bonds||{}).wren||0)/2):0;if(w==='dax')return (S.flags||{}).metDax?1+Math.floor(((S.bonds||{}).dax||0)/2):0;return Math.min(FILE_LEN,1+Math.floor(((S.bonds||{})[w]||0)/2))}
 function addStamp(k){S.skills=S.skills||{book:0,read:0,sneak:0,nerve:0,manners:0};S.skills[k]=(S.skills[k]||0)+1;const sk=SKILLS.find(x=>x[0]===k),st=skillOf(k);sfx.bond();
   setTimeout(()=>{sfx.slam();fxEl('cardfx',`<div class="k">STAMP EARNED</div><div class="n"><span>${sk[1]}</span><span class="st">AHA!</span></div><div class="m">${st.inLvl===0?'LEVEL '+st.lvl:st.inLvl+' of 5 stamps'}</div>`,2900)},250)}
-const TAG={tamsin:"THE NEWEST DETECTIVE<br>(THAT'S YOU)",sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
-const NAMES={sloane:'SLOANE',beck:'BECK',rafe:'RAFE',pryce:'MR. PRYCE',dunmore:'MS. DUNMORE',wren:'WREN',abernathy:'MR. ABERNATHY',tamsin:'TAMSIN'};
+const TAG={dax:"THE AGENCY'S LANDLORD",tamsin:"THE NEWEST DETECTIVE<br>(THAT'S YOU)",sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
+const NAMES={dax:'DAX',sloane:'SLOANE',beck:'BECK',rafe:'RAFE',pryce:'MR. PRYCE',dunmore:'MS. DUNMORE',wren:'WREN',abernathy:'MR. ABERNATHY',tamsin:'TAMSIN'};
 
 /* ---------- sound ---------- */
 let AC=null,soundOn=true,amb=[];
@@ -856,7 +859,7 @@ const BG={agency:agencyBG,shop:()=>shopBG(false),shopnight:()=>shopBG(true),food
 
 const por=who=>`<img class="pi" src="art/p_${who}.webp" alt="" draggable="false">`;
 const TEAMW=new Set(['tamsin','sloane','beck','rafe']),sideOf=w=>TEAMW.has(w)?'left':'right';
-const TALK=new Set(['sloanec','tamsin','sloane','beck','rafe','pryce','dunmore','wren','abernathy']);
+const TALK=new Set(['dax','sloanec','tamsin','sloane','beck','rafe','pryce','dunmore','wren','abernathy']);
 const tpor=who=>TALK.has(who)?`<span class="tp" data-w="${who.replace(/c$/,'')}"><img class="pi" src="art/d_${who}.webp" alt="" draggable="false"><img class="pi tm_" src="art/d_${who}_m.webp" alt="" draggable="false"><img class="pi te_" src="art/d_${who}_e.webp" alt="" draggable="false"></span>`:por(who);
 TALK.forEach(w=>['','_m','_e'].forEach(x=>{const i=new Image();i.src=`art/d_${w}${x}.webp`}));
 let flapT=null,flapEnd=null;function flap(on,who,ms){clearTimeout(flapT);clearTimeout(flapEnd);document.querySelectorAll('.tp').forEach(t=>t.classList.remove('talk'));if(!on)return;
@@ -864,7 +867,7 @@ let flapT=null,flapEnd=null;function flap(on,who,ms){clearTimeout(flapT);clearTi
   const step=()=>{o=!o;set(o);flapT=setTimeout(step,o?90+Math.random()*60:70+Math.random()*90)};step();
   flapEnd=setTimeout(()=>{clearTimeout(flapT);set(false)},ms||1500)}
 (function blink(){document.querySelectorAll('.tp').forEach(t=>{t.classList.add('blink');setTimeout(()=>t.classList.remove('blink'),130)});setTimeout(blink,2000+Math.random()*3000)})();
-const IMG={food:'food',door:'door',agency:'agency',shop:'shop',shopnight:'shopnight',corner:'stacks',fountain:'atrium',hall:'hall'};
+const IMG={comics:'comics',food:'food',door:'door',agency:'agency',shop:'shop',shopnight:'shopnight',corner:'stacks',fountain:'atrium',hall:'hall'};
 let curBg='black';
 const CY=(x,d)=>{const yb=485+.049*(x-1175),yf=497+.151*(x-1175);return +(yb+(yf-yb)*d).toFixed(1)};
 const PQ=a=>a.map(([x,d,dy=0])=>`${x},${CY(x,d)+dy}`).join(' ');
@@ -943,6 +946,8 @@ function exec(op,frame){
    case'clue':addClue(op.x);return;
    case'bond':addBond(op.w);return;
    case'stamp':addStamp(op.k);return;
+   case'cutin2':{panelEl.innerHTML=`<div class="cutin left">${tpor(op.l)}</div><div class="cutin right">${tpor(op.r)}</div>`;sfx.slam();return}
+   case'howto':{clearBox();const d=document.createElement('div');d.className='line howto';d.innerHTML=`<b>${op.title}</b><p class="txt">${op.x}</p>`;box.appendChild(d);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},400);return'wait'}
    case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();return;
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
@@ -1069,7 +1074,7 @@ function stampsHtml(){const got=SKILLS.filter(x=>(S.skills||{})[x[0]]);return go
 let ffSel='sloane';
 function openFriends(w){if(w)ffSel=w;const fr=fileFriends();if(!fr.includes(ffSel))ffSel=fr[0];board.hidden=false;const n=linesOf(ffSel),L=FILES[ffSel]||[];
   board.innerHTML=`<h2>Friend files</h2><div class="ftabs">${fr.map(x=>`<button class="${x===ffSel?'on':''}" data-w="${x}">${NAMES[x]}</button>`).join('')}<button disabled>? ? ?</button></div>
-  <div class="ffile"><div class="tab">FILE: ${NAMES[ffSel]}</div><div class="body"><div style="display:flex;gap:14px;align-items:flex-start"><div class="pol">${por(ffSel)}</div><div style="font:13px 'Courier Prime',monospace;padding-top:4px"><div><b>NAME:</b> ${NAMES[ffSel].charAt(0)+NAMES[ffSel].slice(1).toLowerCase()}</div><div style="margin-top:8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#b0263a">${n} OF ${FILE_LEN} LINES UNCOVERED</div></div></div>
+  <div class="ffile"><div class="tab">FILE: ${NAMES[ffSel]}</div><div class="body"><div style="display:flex;gap:14px;align-items:flex-start"><div class="pol"><img class="pi" src="art/d_${ffSel}.webp" alt=""></div><div style="font:13px 'Courier Prime',monospace;padding-top:4px"><div><b>NAME:</b> ${NAMES[ffSel].charAt(0)+NAMES[ffSel].slice(1).toLowerCase()}</div><div style="margin-top:8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#b0263a">${n} OF ${FILE_LEN} LINES UNCOVERED</div></div></div>
   <div style="border-top:2px solid #b0263a;margin:12px 0 2px"></div>${Array.from({length:FILE_LEN},(_,i)=>`<div class="row">${i<n&&L[i]?`<span>${L[i]}</span>`:`<i style="width:${[88,72,94,64,81,76,90,68][i]}%"></i>`}</div>`).join('')}</div></div>
   <button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.ftabs button[data-w]').forEach(b=>b.onclick=()=>{sfx.pick();openFriends(b.dataset.w)});board.querySelector('#cl').onclick=()=>{sfx.pick();board.hidden=true}}
@@ -1144,9 +1149,25 @@ const SCRIPT=[
     {l:'A box of granola bars',ops:[{t:'do',fn:()=>S.item='Granola bars'},Sy('beck',"Finally, somebody who plans ahead."),BD('beck')]},
     {l:'A roll of masking tape',ops:[{t:'do',fn:()=>S.item='Masking tape'},Sy('rafe',"For marking evidence?"),C('Tamsin nods, and Rafe looks pleased.'),BD('rafe')]}]}]}
  ],exit:{l:'Head to the mall',c:()=>!!S.item}},
+ Sy('sloane',"Mr. Pryce isn't expecting us until quarter after four. We'll stop at the food court first."),
+ Sy('beck',"I vote pretzels!"),
  N("Sloane held the door open and waited, and she counted the four of us with her eyes as we walked through it."),
+ IF(()=>ART.dax,[{t:'bg',id:'comics'},{t:'clearp'},
+  N("Dax Johnson was behind the register at Second Printing Comics, sliding new issues into plastic sleeves, and he didn't look up until Beck said hi."),
+  Sy('dax',"Augustine called twice this morning. Be nice to him. He's had a rough few weeks."),
+  Sy('dax',"And somebody left three comics on the floor by the boxes."),
+  {t:'cutin2',l:'beck',r:'rafe'},Sy('beck',"That was Rafe."),Sy('rafe',"That was Beck."),{t:'clearp'},{t:'set',k:'metDax'}]),
+ {t:'calflip',bg:'food',d:'MON',b:'FREE TIME',s:'3:50 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'MON 3:50 PM'},
+ N("The food court was loud with kids just out of school, and Sloane said we had until the clock over the pretzel place hit ten after four."),
+ {t:'howto',title:'FREE TIME',x:"Pick one thing to do. Some choices stamp a library card, and some uncover a line in a friend's file. There's never time for everything."},
+ {t:'choice',o:[
+  {l:'Split a pretzel with Beck',ops:[N("Beck tore the pretzel in half and gave me the half with more salt, which he said was the most generous thing he'd do all week."),BD('beck')]},
+  {l:'Sit with Rafe while he sketches',ops:[N("Rafe drew the whole food court while we sat there, and he left our table empty in the middle of it."),BD('rafe')]},
+  {l:'Go over the case with Sloane',ops:[N("Sloane went over everything Mr. Pryce had told her on the phone, twice, and asked me what I'd ask him first."),BD('sloane')]},
+  {l:'People-watch by the fountain',ops:[N("A man by the fountain checked his watch every time somebody stepped off the escalator, and by ten after I was sure whoever he was waiting for was late."),{t:'stamp',k:'read'}]}]},
+ N("At ten after four, Sloane stood up, and we followed her down the escalator to the lower level."),
  /* Scene 3 */
- {t:'bg',id:'shop'},{t:'cal',x:'MON 4:00 PM'},
+ {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
  N("A tall man in a brown cardigan was waiting for us behind the counter, with his reading glasses hanging from a cord around his neck. He looked at Sloane, then at the rest of us, and then back at Sloane, as if he were checking whether he'd counted right."),
  Sy('pryce',"Dax said you'd be young. He didn't say you'd be this young."),
  Sy('sloane',"We're the After Hours Agency. Our ages are irrelevant."),
