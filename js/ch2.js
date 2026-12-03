@@ -15,6 +15,11 @@ const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the libr
 const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:chClues(2).map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
 /* "That's all for now" only shows once the first question has been asked, so every player leaves with a clue that proves the deduction */
 const PIPASK=lied=>({t:'ask',hint:'Ask Pip.',o:PIPQ(lied),get doneLabel(){return this.asked&&this.asked.has('"When did your glow start going out?"')?"That's all for now":null}});
+/* the recap shown before the chapter title when Chapter Two is started from Chapter Select */
+const RECAP2=[{t:'bg',id:'shopnight'},{t:'cal',x:'MON ???'},
+ N("Somebody had been stealing rare books from Long Overdue Books, and the cheap ones left behind kept turning up stamped with due dates from a library called S.G. Library."),
+ N("Then I watched a purple stamp appear on the road atlas with nobody holding it, and after closing, the Finder led us to the closet door at the back of the shop."),
+ N("We stepped through it and came out on the other side, at Saint Gruesome's Academy.")];
 const SCRIPT2=[
  /* Scene 1: the hallway */
  {t:'monster'},{t:'chtitle',n:'CHAPTER TWO',title:'Transfer Students'},{t:'bg',id:'hall'},{t:'cal',x:'MON ???'},{t:'daystart'},
