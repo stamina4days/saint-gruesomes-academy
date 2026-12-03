@@ -63,7 +63,7 @@ function hbPage(){const T=HB[hbT],pg=T.pages[hbP];const html=typeof pg==='functi
 /* ---------- options, saves, menus ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const OPT=Object.assign({sound:2,music:2,text:1,size:1,shake:RMO?0:1,flash:RMO?0:1,easy:0},store.get('sg_opts',{}));
+const OPT=Object.assign({sound:2,music:2,sfx:2,text:1,size:1,shake:RMO?0:1,flash:RMO?0:1,easy:0,buzz:1},store.get('sg_opts',{}));
 /* comfort options: screen shake, flashes (fast wipes and flickers), and an easier-to-read font */
 function applyComfort(){const h=document.documentElement.classList;h.toggle('noshake',!OPT.shake);h.toggle('noflash',!OPT.flash);h.toggle('easyfont',!!OPT.easy)}applyComfort();
 const TSIZE=[.88,1,1.18];function applyTextSize(){document.documentElement.style.setProperty('--ts',TSIZE[OPT.size]||1)}applyTextSize();
@@ -120,7 +120,36 @@ function chapterMenu(){const open=ch2Open();menuEl.hidden=false;menuEl.innerHTML
 const SLOTS=[1,2,3,4,5];
 function loadMenu(back){const items=['auto',...SLOTS].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp)}}});
   if(SLOTS.some(n=>store.get('sg_save_'+n,null)))items.push({l:'Delete a Save',fn:()=>deleteMenu(back)});
+  items.push({l:'Move Saves',s:'To or from another device',fn:()=>moveMenu(back)});
   showMenu('CASE FILES','Load Game',items,back)}
+/* Move Saves: everything the game keeps on this device (saves, achievements, Scrapbook, options) packed into one code to paste on another device.
+   The code is gzipped where the browser can (SG1.), plain otherwise (SG0.); text history is left out of the saves to keep it short. */
+const MOVE_SKIP=new Set(['sg_read','sg_display']);
+function packSaves(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^sg_/.test(k)||MOVE_SKIP.has(k))continue;let v=store.get(k,null);
+  if(v&&typeof v==='object'){v=JSON.parse(JSON.stringify(v));if(v.S)delete v.S.log}o[k]=v}return o}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function saveCode(){const j=new TextEncoder().encode(JSON.stringify(packSaves()));
+  if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return'SG1.'+b64(z)}return'SG0.'+b64(j)}
+async function readCode(c){c=c.replace(/\s+/g,'');const m=/^SG([01])\.(.+)$/.exec(c);if(!m)throw 0;let u=unb64(m[2]);
+  if(m[1]==='1'){if(!window.DecompressionStream)throw 0;u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+  const o=JSON.parse(new TextDecoder().decode(u));if(!o||typeof o!=='object'||!Object.keys(o).every(k=>/^sg_/.test(k)))throw 0;return o}
+function moveMenu(back){showMenu('CASE FILES','Move Saves',[{note:'Copy your save code here and paste it into the game on another device to bring your saves, achievements, and Scrapbook with you.'},
+  {l:'Copy Save Code',fn:()=>copyMenu(back)},{l:'Paste a Save Code',fn:()=>pasteMenu(back)}],()=>loadMenu(back))}
+async function copyMenu(back){const code=await saveCode();menuEl.hidden=false;
+  menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Your Save Code</h2><div class="mlist"><p class="mnote">Copy the whole code, then paste it on your other device under Load Game, Move Saves.</p><textarea class="scode" id="scode" readonly></textarea><button class="mb red" id="scopy"><span>Copy</span></button></div><button class="mback">BACK</button>`;
+  const ta=$('#scode');ta.value=code;ta.onclick=()=>ta.select();
+  $('#scopy').onclick=async()=>{sfx.pick();try{await navigator.clipboard.writeText(code);flash('COPIED')}catch(e){ta.select();try{document.execCommand('copy');flash('COPIED')}catch(e2){}}};
+  menuEl.querySelector('.mback').onclick=()=>{sfx.pick();moveMenu(back)}}
+function pasteMenu(back){menuEl.hidden=false;
+  menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Paste a Save Code</h2><div class="mlist"><textarea class="scode" id="scode" placeholder="Paste your save code here" spellcheck="false" autocapitalize="off"></textarea><p class="mnote pwbad" id="sbad" hidden>That code didn't work. Make sure you copied the whole thing.</p><button class="mb red" id="sload"><span>Load This Code</span></button></div><button class="mback">BACK</button>`;
+  const ta=$('#scode');ta.addEventListener('keydown',e=>e.stopPropagation());
+  $('#sload').onclick=async()=>{sfx.pick();let o;try{o=await readCode(ta.value)}catch(e){sfx.thunk();$('#sbad').hidden=false;return}
+    showMenu('CASE FILES','Replace This Device?',[{note:'This replaces the saves, achievements, and Scrapbook on this device with the ones in the code.'},
+      {l:'Replace Them',cls:'red',fn:()=>{const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sg_/.test(k)&&!MOVE_SKIP.has(k))keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
+        Object.entries(o).forEach(([k,v])=>store.set(k,v));flash('LOADED');setTimeout(()=>location.reload(),900)}},
+      {l:'Cancel',fn:()=>pasteMenu(back)}],()=>pasteMenu(back))};
+  menuEl.querySelector('.mback').onclick=()=>{sfx.pick();moveMenu(back)}}
 /* deleting asks first; the autosave can't be deleted */
 function deleteMenu(back){const full=SLOTS.filter(n=>store.get('sg_save_'+n,null));if(!full.length){loadMenu(back);return}
   showMenu('CASE FILES','Delete a Save',full.map(n=>({l:'Slot '+n,s:slotInfo(store.get('sg_save_'+n,null)),fn:()=>
@@ -135,13 +164,15 @@ function optionsMenu(back){const save=()=>store.set('sg_opts',OPT);
   showMenu('SETTINGS','Options',[
     {l:'Sound',val:['OFF','EFFECTS','ALL'][OPT.sound],fn:()=>{OPT.sound=(OPT.sound+2)%3;save();applySound();optionsMenu(back)}},
     {l:'Music volume',val:['LOW','MEDIUM','HIGH'][OPT.music],fn:()=>{OPT.music=(OPT.music+1)%3;save();applyMusicVol();optionsMenu(back)}},
+    {l:'Effects volume',val:['LOW','MEDIUM','HIGH'][OPT.sfx],fn:()=>{OPT.sfx=(OPT.sfx+1)%3;save();sfx.pick();optionsMenu(back)}},
+    'vibrate' in navigator?{l:'Vibration',val:OPT.buzz?'ON':'OFF',fn:()=>{OPT.buzz=OPT.buzz?0:1;save();buzz(40);optionsMenu(back)}}:null,
     {l:'Text speed',val:['SLOW','NORMAL','FAST','INSTANT'][OPT.text],fn:()=>{OPT.text=(OPT.text+1)%4;save();optionsMenu(back)}},
     {l:'Text size',val:['SMALL','NORMAL','LARGE'][OPT.size],fn:()=>{OPT.size=(OPT.size+1)%3;save();applyTextSize();optionsMenu(back)}},
     {l:'Easy-read font',val:OPT.easy?'ON':'OFF',fn:()=>{OPT.easy=OPT.easy?0:1;save();applyComfort();optionsMenu(back)}},
     {l:'Screen shake',val:OPT.shake?'ON':'OFF',fn:()=>{OPT.shake=OPT.shake?0:1;save();applyComfort();optionsMenu(back)}},
     {l:'Flashes',val:OPT.flash?'ON':'OFF',fn:()=>{OPT.flash=OPT.flash?0:1;save();applyComfort();optionsMenu(back)}},
     {l:'Auto-detect screen',val:sgDisplay.get().auto===false?'OFF':'ON',fn:()=>{const o=sgDisplay.get();if(o.auto===false){o.auto=true}else{o.auto=false;o.mode=sgDisplay.mode()}sgDisplay.set(o);optionsMenu(back)}},
-    {l:'Screen size',val:sgDisplay.mode().toUpperCase()+(sgDisplay.get().auto===false?'':' (AUTO)'),fn:()=>{const L=['phone','tablet','desktop'],o=sgDisplay.get();o.mode=L[(L.indexOf(sgDisplay.mode())+1)%3];o.auto=false;sgDisplay.set(o);optionsMenu(back)}}],back)}
+    {l:'Screen size',val:sgDisplay.mode().toUpperCase()+(sgDisplay.get().auto===false?'':' (AUTO)'),fn:()=>{const L=['phone','tablet','desktop'],o=sgDisplay.get();o.mode=L[(L.indexOf(sgDisplay.mode())+1)%3];o.auto=false;sgDisplay.set(o);optionsMenu(back)}}].filter(Boolean),back)}
 function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Resume',cls:'red',fn:closeMenu},
   {l:'Save Game',fn:saveMenu},

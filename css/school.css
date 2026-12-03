@@ -105,3 +105,5 @@ html[data-screen=desktop] .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .credits{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
 .credits p{font:600 17px/1.4 Barlow,sans-serif;color:#ddd;margin:0}.credits .cr small{display:block;font:800 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.2em;color:#ff6b7a;margin-bottom:6px}
 .credits .cr b{font:400 28px/1 Anton,sans-serif;color:#fff;letter-spacing:.02em}.credits .thx{font:400 22px/1 Anton,sans-serif;color:#fff;margin-top:10px}
+.scode{display:block;width:100%;box-sizing:border-box;height:150px;resize:none;font:600 12px/1.4 'Courier Prime',monospace;padding:10px;margin:0 0 12px;border:3px solid #fff;background:#0c0b10;color:#fff;word-break:break-all}
+.scode:focus{outline:none;border-color:var(--red)}
