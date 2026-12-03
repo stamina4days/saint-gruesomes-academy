@@ -4,19 +4,35 @@ let stack=[],typing=null,waitTap=null;
 function run(ops){stack.push({ops,i:0});next()}
 function next(){while(stack.length){const f=stack[stack.length-1];if(f.i>=f.ops.length){stack.pop();continue}if(stack.length===1&&f.ops===SC()&&inGame)checkpoint(f.i);const op=f.ops[f.i++];if(exec(op,f)==='wait')return}}
 function clearBox(){if(typeof stage!=='undefined'&&stage.style.height)stage.style.height='';if(typeof flap==='function')flap(false);stopTyping();waitTap=null;box.innerHTML='';spotsEl.innerHTML=''}
-function tap(fn){waitTap=fn}
-function onTap(e){if(e.target.closest('button'))return;if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
+function tap(fn){waitTap=fn;if(skipping)setTimeout(()=>{if(skipping&&waitTap===fn){waitTap=null;fn()}},90)}
+/* ---------- text history and skip ---------- */
+/* the last lines shown are kept in S.log, so saves carry them; lines read on this device are remembered (sg_read) so SKIP knows where to stop */
+const LOGMAX=80;let READ=null,skipping=false;
+const rd=()=>READ||(READ=new Set(store.get('sg_read',[])));
+const rkey=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function seeLine(who,text){S.log=S.log||[];S.log.push([who||'',text]);if(S.log.length>LOGMAX)S.log.splice(0,S.log.length-LOGMAX);
+  const k=rkey(text);if(skipping&&!rd().has(k))setSkip(false);if(!rd().has(k)){READ.add(k);store.set('sg_read',[...READ])}}
+const qbar=document.createElement('div');qbar.className='qbar';qbar.hidden=true;qbar.innerHTML='<button id="qlog">LOG</button><button id="qskip">SKIP</button>';sw.appendChild(qbar);
+function setSkip(on){skipping=on;qbar.querySelector('#qskip').classList.toggle('on',on);if(on&&waitTap){const f=waitTap;waitTap=null;if(typing)typing.finish();else f()}}
+function openLog(){setSkip(false);board.hidden=false;const L=S.log||[];
+  board.innerHTML=`<h2>Text history</h2>${L.length?`<div class="tlog">${L.map(([w])=>`<div class="tl${w?'':' nar'}">${w?'<b></b>':''}<p></p></div>`).join('')}</div>`:'<p class="empty">Nothing yet.</p>'}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
+  board.querySelectorAll('.tl').forEach((el,i)=>{const [w,x]=L[i];if(w)el.querySelector('b').textContent=w.split('+').map(n=>NAMES[n]||n).join(' & ');el.querySelector('p').textContent=x});
+  $('#cl').onclick=()=>{sfx.pick();board.hidden=true};board.scrollTop=board.scrollHeight}
+qbar.querySelector('#qlog').onclick=e=>{e.stopPropagation();sfx.pick();openLog()};
+$('.hud').addEventListener('click',()=>setSkip(false),true);
+qbar.querySelector('#qskip').onclick=e=>{e.stopPropagation();sfx.pick();setSkip(!skipping)};
+function onTap(e){if(e.target.closest('button'))return;if(skipping){setSkip(false);return}if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
 box.addEventListener('click',onTap);stage.addEventListener('click',onTap);cut.addEventListener('click',onTap);
 /* Space and Enter read on, but never while a menu, board, or handbook is open, and never by re-pressing a choice that's still focused under a picture */
 document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(!menuEl.hidden||!board.hidden||!hbk.hidden||document.querySelector('.pick'))return;
   const btn=e.target.closest('button');if(btn&&!(cut.hidden===false&&box.contains(btn)))return;e.preventDefault();if(btn)btn.blur();onTap({target:document.body})});
 function stopTyping(){if(typing){clearTimeout(typing.t);typing=null}}
 function typeInto(el,text,done){stopTyping();let i=0;const n=text.length;const me={t:0,finish(){clearTimeout(me.t);el.textContent=text;if(typing===me)typing=null;done&&done()}};typing=me;
-  const step=()=>{if(typing!==me)return;i=Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)sfx.blip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
+  const step=()=>{if(typing!==me)return;i=skipping?n:Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)sfx.blip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
 function fitLine(d,text){const tx=d.querySelector('.txt');if(!tx)return;stage.style.height='';tx.textContent=text;const need=box.scrollHeight+12,have=box.clientHeight;if(need>have)stage.style.height=Math.max(170,stage.clientHeight-(need-have))+'px';tx.textContent=''}
 function showLine(kind,who,text){clearBox();const d=document.createElement('div');d.className='line '+kind;
   if(kind==='say'){d.innerHTML=`<div class="por">${porT(who)}</div><div class="who">${NAMES[who]}</div><p class="txt"></p>`}else d.innerHTML='<p class="txt"></p>';
-  box.appendChild(d);fitLine(d,text);typeInto(d.querySelector('.txt'),text,()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)});if(kind==='say')flap(true,who,Math.min(7000,Math.max(900,text.length*62)))}
+  box.appendChild(d);qbar.hidden=false;seeLine(who,text);fitLine(d,text);typeInto(d.querySelector('.txt'),text,()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)});if(kind==='say')flap(true,who,Math.min(7000,Math.max(900,text.length*62)))}
 function toast(kind,text){const t=document.createElement('div');t.className='toast '+kind;t.textContent=text;sw.appendChild(t);setTimeout(()=>t.remove(),2700)}
 function fxEl(cls,html,ms){const e=document.createElement('div');e.className=cls;e.innerHTML=html;sw.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
 function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);sfx.thunk();sfx.clue();fxEl('csplash',`<small>CLUE ADDED</small><b>${c}</b>`,2300)}}
@@ -25,7 +41,7 @@ function addBond(w){const before=linesOf(w);S.bonds[w]=(S.bonds[w]||0)+1;sfx.bon
 /* the first time a file line or a stamp appears, a short how-to follows it */
 const TIPS={tipFile:['FRIEND FILES',"You just uncovered a new line in a friend's file. Spending time with someone builds your bond, and stronger bonds uncover more lines. Tap FRIENDS at the top of the screen to read every file you've opened."],tipStamp:['LIBRARY CARDS',"You just earned a stamp. Choices that use a skill stamp its library card, and every five stamps raises that skill a level. Higher levels open choices you couldn't pick before. Tap ITEMS, then OPEN THE HANDBOOK, and turn to CARDS to see them."]};
 function firstTip(k){if(S.flags[k])return;S.flags[k]=true;stack.push({ops:[{t:'howto',title:TIPS[k][0],x:TIPS[k][1]}],i:0})}
-function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350||b.disabled)return;w.querySelectorAll('button').forEach(x=>x.disabled=true);sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
+function opts(list,hint){clearBox();setSkip(false);qbar.hidden=false;if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350||b.disabled)return;w.querySelectorAll('button').forEach(x=>x.disabled=true);sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
 let curCard=null;function showCard(cls,html){curCard=fxEl(cls,html,600000)}
 function dropCard(){if(!curCard)return;const c=curCard;curCard=null;c.classList.add('gone');setTimeout(()=>c.remove(),260)}
@@ -46,11 +62,11 @@ function exec(op,frame){
    case'bond':addBond(op.w);return;
    case'stamp':if(op.k){addStamp(op.k);return}return cutStamp();
    case'cutin2':{panelEl.innerHTML=`<div class="cutin left">${porT(op.l)}</div><div class="cutin right">${porT(op.r)}</div>`;sfx.slam();return}
-   case'howto':{clearBox();const d=document.createElement('div');d.className='line howto';d.innerHTML=`<b>${op.title}</b><p class="txt">${op.x}</p>`;box.appendChild(d);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},400);return'wait'}
+   case'howto':{clearBox();const d=document.createElement('div');d.className='line howto';d.innerHTML=`<b>${op.title}</b><p class="txt">${op.x}</p>`;box.appendChild(d);qbar.hidden=false;seeLine('',op.title+'. '+op.x);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},400);return'wait'}
    case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();susUpdate();return;
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
-   case'say2':{clearBox();const d=document.createElement('div');d.className='line say two';d.innerHTML=[op.a,op.b].map(([w,x])=>`<div class="row"><div class="por">${porT(w)}</div><div class="who">${NAMES[w]}</div><p class="txt">${x}</p></div>`).join('');box.appendChild(d);sfx.slam();flap(true,[op.a[0],op.b[0]],1400);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},350);return'wait'}
+   case'say2':{clearBox();const d=document.createElement('div');d.className='line say two';d.innerHTML=[op.a,op.b].map(([w,x])=>`<div class="row"><div class="por">${porT(w)}</div><div class="who">${NAMES[w]}</div><p class="txt">${x}</p></div>`).join('');box.appendChild(d);qbar.hidden=false;S.log=S.log||[];seeLine(op.a[0]+'+'+op.b[0],op.a[1]);S.log[S.log.length-1][1]=NAMES[op.a[0]]+': '+op.a[1]+'\n'+NAMES[op.b[0]]+': '+op.b[1];sfx.slam();flap(true,[op.a[0],op.b[0]],1400);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},350);return'wait'}
    case'clearp':panelEl.innerHTML='';return;
    case'cutin':{panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)}">${porT(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
    case'lazy':stack.push({ops:op.f(),i:0});return;
@@ -60,7 +76,7 @@ function exec(op,frame){
      const list=op.o.map(o=>({label:o.l,cls:op.asked.has(o.l)?'done':'',fn:()=>{op.asked.add(o.l);frame.i--;run(o.ops)}}));
      if(op.doneLabel)list.push({label:op.doneLabel,cls:'go',fn:()=>{op.asked=null;next()}});
      opts(list,op.hint);return'wait'}
-   case'explore':{clearBox();op.seen=op.seen||new Set();if(op.auto&&!op.spots.some(sp=>!sp.c||sp.c())){op.seen=null;return}
+   case'explore':{clearBox();setSkip(false);qbar.hidden=true;op.seen=op.seen||new Set();if(op.auto&&!op.spots.some(sp=>!sp.c||sp.c())){op.seen=null;return}
      for(const sp of op.spots){if(sp.c&&!sp.c())continue;const b=document.createElement('button');b.className='spot'+(op.seen.has(sp.id)?' seen':'')+(((sp.p?sp.p[0]:sp.x/4))<17?' sl':((sp.p?sp.p[0]:sp.x/4))>83?' sr':'');const px=sp.p?sp.p[0]:sp.x/4,py=sp.p?sp.p[1]:(sp.y-37.5)/2.25;b.style.left=px+'%';b.style.top=py+'%';b.innerHTML=`<i></i><b>${sp.l}</b>`;b.setAttribute('aria-label',sp.l);
        b.onclick=e=>{e.stopPropagation();sfx.pick();op.seen.add(sp.id);spotsEl.innerHTML='';frame.i--;run(sp.ops)};spotsEl.appendChild(b)}
      const ex=op.exit&&(!op.exit.c||op.exit.c());
@@ -108,7 +124,7 @@ function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY
 function capOf(f){const c=[];while(f.ops[f.i]&&f.ops[f.i].t==='n')c.push(f.ops[f.i++].x);return c.length?c:null}
 /* a full-screen picture with the narration typed over it in a caption box */
 function capCut(html,cap,delay){if(!cap)return showCut(html,{tapAfter:delay});cut.hidden=false;cut.innerHTML=html+'<div class="line nar piccap"><p class="txt"></p></div>';const d=cut.querySelector('.piccap'),fin=()=>{cut.hidden=true;cut.innerHTML='';next()};
-  const show=k=>{d.querySelector('.more')?.remove();typeInto(d.querySelector('.txt'),cap[k],()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(k+1<cap.length?()=>show(k+1):fin)})};
+  const show=k=>{d.querySelector('.more')?.remove();seeLine('',cap[k]);typeInto(d.querySelector('.txt'),cap[k],()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(k+1<cap.length?()=>show(k+1):fin)})};
   setTimeout(()=>{if(cut.hidden)return;d.classList.add('in');show(0)},delay);return'wait'}
 function cutPic(img,cap){const i=new Image();i.onload=()=>{sfx.pick();capCut(`<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,cap,cap?500:900)};i.onerror=()=>{if(cap)stack[stack.length-1].i-=cap.length;next()};i.src=`art/${img}.webp`;return'wait'}
 function cutPolaroid(img){sfx.pick();return showCut(`<div class="polar2"><img src="art/${img||'polaroid'}.webp" alt=""></div>`,{tapAfter:2600})}
@@ -121,11 +137,11 @@ function quickCross(){musicStop();clearBox();panelEl.innerHTML='';cut.hidden=fal
 const susEl=document.createElement('div');susEl.id='sus';susEl.hidden=true;sw.appendChild(susEl);
 function susUpdate(){const on=!!(S.flags&&S.flags.susOn)&&SGBG.has(curBg);susEl.hidden=!on;if(!on)return;const n=Math.min(SUS_MAX,S.sus||0);susEl.innerHTML=`<b>SUSPICION</b><span>${Array.from({length:SUS_MAX},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`}
 function addSus(n){S.sus=Math.min(SUS_MAX,(S.sus||0)+n);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();toast('sus','SUSPICION +'+n);susUpdate();susEl.classList.remove('hit');void susEl.offsetWidth;susEl.classList.add('hit')}
-function caught(){ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
+function caught(){setSkip(false);ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
   cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
   const day=store.get('sg_save_day',null);const go=f=>()=>{sfx.pick();cut.hidden=true;cut.innerHTML='';f()};
   $('#cgD').onclick=go(()=>{if(day)startGame(day);else location.reload()});$('#cgL').onclick=()=>{sfx.pick();loadMenu(caught)};$('#cgM').onclick=go(()=>{mainMenu()});$('#cgQ').onclick=()=>{location.reload()};return'wait'}
-function pickSlot(op){spotsEl.innerHTML='';clearBox();$('#cal').textContent=op.cal;const left=['dunmore','wren','abernathy'].filter(w=>!S.met.includes(w));
+function pickSlot(op){spotsEl.innerHTML='';clearBox();setSkip(false);$('#cal').textContent=op.cal;const left=['dunmore','wren','abernathy'].filter(w=>!S.met.includes(w));
   const el=document.createElement('div');el.className='pick';el.innerHTML=`<h2>${op.cal}</h2><p class="hint" style="margin:0">Who do you talk to?</p><div class="cards">${left.map(w=>`<div class="card"><button data-w="${w}" aria-label="${NAMES[w]}"><div class="p">${por(w)}</div>${NAMES[w]}</button></div>`).join('')}</div>`;
   $('#app').appendChild(el);
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.pick();const sus=b.dataset.w;el.innerHTML=`<h2>Who comes along?</h2><div class="cards">${['sloane','beck','rafe'].map(w=>`<div class="card"><button data-w="${w}"><div class="p">${por(w)}</div>${NAMES[w]}</button></div>`).join('')}</div>`;
@@ -177,7 +193,7 @@ ${[['s',30,19,33,0],['b',73,27,29,.25],['r',28,80,30,.45]].map(([k,x,y,h,d])=>`<
   const end=()=>{if(done)return;done=true;timers.forEach(clearTimeout);cut.hidden=true;cut.innerHTML='';next()};
   T(18100,end);
   const skip=()=>{if(done)return;hum(false);end()};
-  setTimeout(()=>{const x=cut.querySelector('.xs');if(x&&!done)x.addEventListener('click',skip)},700);
+  setTimeout(()=>{const x=cut.querySelector('.xs');if(x&&!done)x.addEventListener('click',skip);if(skipping)skip()},700);
   return'wait'}
 function cutRefl(cap){sfx.slam();return capCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`,cap,cap?1400:2200)}
 /* clues each chapter can find, for the X of Y counts */
@@ -193,7 +209,7 @@ function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip|
   const choice=S.clues.some(x=>/^Photo of a stamp/.test(x))?'Took the Polaroid':S.flags.ink?'Touched the ink':'Watched';
   return head+`<div class="rrow"><span>Clues found</span><b>${found}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
 const CHEND={1:{done:'CHAPTER ONE',next:"SAINT GRUESOME'S ACADEMY",hero:'p_gorgon',bg:'bg_hall'},2:{done:'CHAPTER TWO',next:'CHAPTER THREE',hero:'p_gorgon',bg:'bg_piproom'}};
-function cutEnd(){ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
+function cutEnd(){setSkip(false);qbar.hidden=true;ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
   if(CUR===1)store.set('sg_ch1_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
   if(CUR===2)store.set('sg_ch2_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
   const nextIn=!!CHAPTERS[CUR+1],nextReady=nextIn&&(CUR+1!==2||ch2Open());
@@ -207,7 +223,7 @@ function cutEnd(){ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
     if(nextReady)$('#nextch').onclick=()=>{sfx.pick();goNext()};else if(nextIn)$('#nextch').onclick=()=>{sfx.pick();pwMenu(()=>{closeMenu();goNext()},closeMenu)};
     $('#replay').onclick=()=>{sfx.pick();beginChapter(CUR,CUR===1?FRESH():ch2Snap())};
     $('#esave').onclick=()=>{sfx.pick();saveMenu(closeMenu)};$('#eload').onclick=()=>{sfx.pick();loadMenu(closeMenu)};$('#emenu').onclick=()=>{sfx.pick();mainMenu()}},2600);return'wait'}
-function beginChapter(n,snap){stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
+function beginChapter(n,snap){setSkip(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
   Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;
   CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
 

@@ -73,3 +73,15 @@ html[data-screen=desktop] #cut .piccap{left:50%;right:auto;width:min(820px,64%);
 /* questions already asked go gray, as How to Play says; carried-over clues are dimmer */
 .opt.done{opacity:1;background:#3a3a3a;color:#9a9a9a}
 .clue.old{opacity:.6}
+/* LOG and SKIP, in the bottom corner of the scene */
+.qbar{position:absolute;right:8px;bottom:8px;z-index:7;display:flex;gap:6px}.qbar[hidden]{display:none}
+.qbar button{all:unset;cursor:pointer;background:rgba(10,9,14,.82);color:#f4efe1;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;padding:9px 12px;border:2px solid #f4efe1;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.qbar button.on{background:var(--red);border-color:var(--red);color:#fff;animation:qsk .8s infinite alternate}@keyframes qsk{to{opacity:.65}}
+.qbar button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+html[data-screen=desktop] .qbar{right:20px;bottom:22px}
+/* text history */
+.tlog{display:flex;flex-direction:column;gap:8px}
+.tl{background:var(--paper);color:var(--ink);padding:10px 12px;clip-path:polygon(0 0,100% 3%,99% 100%,1% 97%)}
+.tl b{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--red);margin-bottom:5px}
+.tl p{margin:0;font:600 calc(15px*var(--ts,1))/1.4 Barlow,sans-serif;white-space:pre-line}
+.tl.nar{background:#1d1d24;color:#ddd}

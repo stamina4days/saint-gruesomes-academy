@@ -72,7 +72,7 @@ const LOCS={agency:'The Agency',shop:'Long Overdue Books',shopnight:'Long Overdu
 let CP=null,inGame=false;
 function checkpoint(i){if(i===0)return;const seen={};SC().forEach((o,k)=>{if(o.seen&&o.seen.size)seen[k]=[...o.seen]});
   CP={v:1,ch:CUR,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
-function loadCP(cp){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
+function loadCP(cp){setSkip(false);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
   SC().forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
   stopTyping();clearBox();dropCard();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
   stack=[];curBg='';drawBg(cp.bg||'black');susUpdate();$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SC(),i:cp.i});next()}
@@ -111,9 +111,17 @@ function chapterMenu(){const open=ch2Open();menuEl.hidden=false;menuEl.innerHTML
   menuEl.querySelector('#ch1').onclick=()=>{sfx.pick();closeMenu();startGame(null)};menuEl.querySelector('#ch2').onclick=()=>{sfx.pick();if(open){closeMenu();startChapter(2,ch2Snap())}else pwMenu(chapterMenu,chapterMenu)};menuEl.querySelector('.mback').onclick=()=>{sfx.pick();mainMenu()};menuEl.querySelector('#ch1').focus({preventScroll:true})}
 const SLOTS=[1,2,3,4,5];
 function loadMenu(back){const items=['auto',...SLOTS].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp)}}});
+  if(SLOTS.some(n=>store.get('sg_save_'+n,null)))items.push({l:'Delete a Save',fn:()=>deleteMenu(back)});
   showMenu('CASE FILES','Load Game',items,back)}
+/* deleting asks first; the autosave can't be deleted */
+function deleteMenu(back){const full=SLOTS.filter(n=>store.get('sg_save_'+n,null));if(!full.length){loadMenu(back);return}
+  showMenu('CASE FILES','Delete a Save',full.map(n=>({l:'Slot '+n,s:slotInfo(store.get('sg_save_'+n,null)),fn:()=>
+    showMenu('CASE FILES',`Delete Slot ${n}?`,[{note:"This save will be gone for good. Your other saves and the autosave aren't touched."},
+      {l:'Delete It',cls:'red',fn:()=>{try{localStorage.removeItem('sg_save_'+n)}catch(e){}flash('DELETED');deleteMenu(back)}},
+      {l:'Keep It',fn:()=>deleteMenu(back)}],()=>deleteMenu(back))})),()=>loadMenu(back))}
 function saveMenu(back=pauseMenu){if(!CP){showMenu('CASE FILES','Save Game',[{note:'There\'s nothing to save yet. Play a little further first.'}],back);return}
-  const items=SLOTS.map(n=>{const cp=store.get('sg_save_'+n,null);return{l:'Slot '+n,s:slotInfo(cp),fn:()=>{const ok=store.set('sg_save_'+n,Object.assign({},CP,{t:Date.now()}));if(ok){flash('SAVED');saveMenu(back)}else showMenu('CASE FILES','Save Game',[{note:'This browser won\'t let the game save right now.'}],back)}}});
+  const items=SLOTS.map(n=>{const cp=store.get('sg_save_'+n,null);const put=()=>{const ok=store.set('sg_save_'+n,Object.assign({},CP,{t:Date.now()}));if(ok){flash('SAVED');saveMenu(back)}else showMenu('CASE FILES','Save Game',[{note:'This browser won\'t let the game save right now.'}],back)};
+    return{l:'Slot '+n,s:slotInfo(cp),fn:cp?()=>showMenu('CASE FILES',`Save Over Slot ${n}?`,[{note:`Slot ${n} already has a save from ${cp.cal}${LOCS[cp.bg]?', '+LOCS[cp.bg]:''}. Saving here replaces it.`},{l:'Save Over It',cls:'red',fn:put},{l:'Cancel',fn:()=>saveMenu(back)}],()=>saveMenu(back)):put}});
   showMenu('CASE FILES','Save Game',[{note:'Saves keep your place from the start of the current moment, along with your clues, bonds, and items.'},...items],back)}
 function optionsMenu(back){const save=()=>store.set('sg_opts',OPT);
   showMenu('SETTINGS','Options',[
@@ -130,9 +138,12 @@ function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Achievements',s:achCount(),fn:()=>achMenu(pauseMenu)},
   {l:'How to Play',fn:()=>helpMenu(pauseMenu)},
   {l:'Options',fn:()=>optionsMenu(pauseMenu)},
-  {l:'Title Screen',fn:()=>{location.reload()}}],closeMenu)}
+  {l:'Title Screen',fn:()=>showMenu('PAUSED','Return to Title?',[{note:'The game autosaves as you play, so Continue on the main menu brings you back to this moment.'},{l:'Return to Title',cls:'red',fn:()=>{location.reload()}},{l:'Keep Playing',fn:closeMenu}],pauseMenu)}],closeMenu)}
 function startChapter(n,snap){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();beginChapter(n,JSON.parse(JSON.stringify(snap)))}
 function startGame(cp){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();
   if(cp)loadCP(cp);else beginChapter(1,FRESH())}
 $('#app').appendChild(menuEl);$('#app').appendChild(hbk);$('#iv').onclick=()=>{sfx.pick();showInv()};
 $('#go').onclick=e=>{e.stopPropagation();sfx.pick();mainMenu()};
+/* home-screen app: sw.js keeps the game working offline. Every visit saves the code it's running; the full download of pictures and music only happens once the game is installed. */
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(g=>{const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const code=[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e=>e.src||e.href);if(g.active)g.active.postMessage({code,all:app})}).catch(()=>{})});
