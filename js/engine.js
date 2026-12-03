@@ -239,9 +239,9 @@ function cutEnd(){setSkip(false);setAuto(false);qbar.hidden=true;ambStop();sfx.s
     if(nextReady)$('#nextch').onclick=()=>{sfx.pick();goNext()};else if(nextIn)$('#nextch').onclick=()=>{sfx.pick();pwMenu(()=>{closeMenu();goNext()},closeMenu)};
     $('#replay').onclick=()=>{sfx.pick();beginChapter(CUR,CUR===1?FRESH():ch2Snap())};
     $('#esave').onclick=()=>{sfx.pick();saveMenu(closeMenu)};$('#eload').onclick=()=>{sfx.pick();loadMenu(closeMenu)};$('#emenu').onclick=()=>{sfx.pick();mainMenu()}},2600);return'wait'}
-function beginChapter(n,snap){setSkip(false);setAuto(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
+function beginChapter(n,snap,pre){setSkip(false);setAuto(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
   Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;S.bond0=JSON.parse(JSON.stringify(S.bonds));
-  CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
+  CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');if(pre){stack.push({ops:SC(),i:0});run(pre)}else run(SC())}
 
 /* ---------- case board ---------- */
 function meters(){return fileFriends().map(w=>{const n=linesOf(w);return`<div class="lines"><span>${NAMES[w]}</span>${Array.from({length:FILE_LEN},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}).join('')}
