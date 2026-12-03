@@ -117,3 +117,5 @@ html.noflash .spot.nudge i,html.noflash .opt.nudge{animation:none}html.noflash .
 /* the LAST TIME card shown when a save loads */
 .ltime{position:relative;z-index:2;width:min(92%,440px);display:flex;flex-direction:column;gap:8px;text-align:left}
 .ltime .kick{align-self:flex-start;margin-bottom:6px}
+/* name cards sit higher on phones and tablets so they clear the top of each portrait */
+.ncard{top:5%}
