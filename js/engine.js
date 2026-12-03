@@ -19,7 +19,10 @@ function toast(kind,text){const t=document.createElement('div');t.className='toa
 function fxEl(cls,html,ms){const e=document.createElement('div');e.className=cls;e.innerHTML=html;sw.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
 function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);sfx.thunk();sfx.clue();fxEl('csplash',`<small>CLUE ADDED</small><b>${c}</b>`,2300)}}
 function addBond(w){const before=linesOf(w);S.bonds[w]=(S.bonds[w]||0)+1;sfx.bond();const after=linesOf(w);
-  if(after>before){const txt=(FILES[w]||[])[after-1];setTimeout(()=>{sfx.slam();fxEl('cardfx file',`<div class="k">FILE UPDATED</div><div class="n"><span>${NAMES[w]}, line ${after}</span></div>${txt?`<div class="ln">${txt}</div>`:''}`,3200)},350)}else toast('bond','BOND: '+NAMES[w]+' +1')}
+  if(after>before){const txt=(FILES[w]||[])[after-1];setTimeout(()=>{sfx.slam();fxEl('cardfx file',`<div class="k">FILE UPDATED</div><div class="n"><span>${NAMES[w]}, line ${after}</span></div>${txt?`<div class="ln">${txt}</div>`:''}`,3900)},350);firstTip('tipFile')}else toast('bond','BOND: '+NAMES[w]+' +1')}
+/* the first time a file line or a stamp appears, a short how-to follows it */
+const TIPS={tipFile:['FRIEND FILES',"You just uncovered a new line in a friend's file. Spending time with someone builds your bond, and stronger bonds uncover more lines. Tap FRIENDS at the top of the screen to read every file you've opened."],tipStamp:['LIBRARY CARDS',"You just earned a stamp. Choices that use a skill stamp its library card, and every five stamps raises that skill a level. Higher levels open choices you couldn't pick before. Tap ITEMS, then OPEN THE HANDBOOK, and turn to CARDS to see them."]};
+function firstTip(k){if(S.flags[k])return;S.flags[k]=true;stack.push({ops:[{t:'howto',title:TIPS[k][0],x:TIPS[k][1]}],i:0})}
 function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350)return;sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
 let curCard=null;function showCard(cls,html){curCard=fxEl(cls,html,600000)}
@@ -45,6 +48,7 @@ function exec(op,frame){
    case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();susUpdate();return;
    case'do':op.fn();return;
    case'if':if(op.c())stack.push({ops:op.ops,i:0});else if(op.el)stack.push({ops:op.el,i:0});return;
+   case'say2':{clearBox();const d=document.createElement('div');d.className='line say two';d.innerHTML=[op.a,op.b].map(([w,x])=>`<div class="row"><div class="por">${porT(w)}</div><div class="who">${NAMES[w]}</div><p class="txt">${x}</p></div>`).join('');box.appendChild(d);sfx.slam();flap(true,[op.a[0],op.b[0]],1400);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},350);return'wait'}
    case'clearp':panelEl.innerHTML='';return;
    case'cutin':{panelEl.innerHTML=`<div class="cutin ${sideOf(op.w)}">${porT(op.w==='sloane'?'sloanec':op.w)}</div>`;sfx.slam();setTimeout(next,500);return'wait'}
    case'lazy':stack.push({ops:op.f(),i:0});return;
@@ -67,7 +71,7 @@ function exec(op,frame){
    case'book':return cutBook(op);
    case'inset':return showCut(`<div class="inset"><img src="art/bg_case.webp" alt="" style="display:block;width:100%"></div>`,{tapAfter:500});
    case'polaroid':return cutPolaroid(op.img);
-   case'pic':return cutPic(op.img);
+   case'pic':return cutPic(op.img,capOf(frame));
    case'chtitle':return cutChTitle(op);
    case'sus':addSus(op.n||1);if(S.sus>=SUS_MAX)return caught();return;
    case'meter':S.flags.susOn=true;susUpdate();return;
@@ -82,7 +86,7 @@ function exec(op,frame){
      panelEl.innerHTML=`<div style="position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:2%">${['sloane','beck','rafe','tamsin'].map((w,i)=>`<div style="width:22%;background:#e0182d;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);animation:slideL .25s ${i*.06}s both">${por(w)}</div>`).join('')}</div>`;setTimeout(next,1300);return'wait';
    case'slot':return pickSlot(op);
    case'cross':return cutCross();
-   case'refl':return cutRefl();
+   case'refl':return cutRefl(capOf(frame));
    case'end':return cutEnd();
    case'amb':if(op.x==='stop')ambStop();else ambStart(op.x);return;
    case'ink':S.flags.ink=true;return;
@@ -106,7 +110,12 @@ function caseSvg(){const st=[[30,1],[75,1],[120,0],[30,1],[75,1],[120,2],[30,1],
 function cutBook(op){return showCut(`<div class="book"><h4>${op.title}</h4><div class="by">${op.by}</div>${op.x}</div>`,{tapAfter:600})}
 function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`,{tapAfter:700})}
 /* a full-screen picture for a choice's payoff; skipped quietly if the art isn't uploaded yet */
-function cutPic(img){const i=new Image();i.onload=()=>{sfx.pick();showCut(`<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,{tapAfter:900})};i.onerror=()=>next();i.src=`art/${img}.webp`;return'wait'}
+function capOf(f){const c=[];while(f.ops[f.i]&&f.ops[f.i].t==='n')c.push(f.ops[f.i++].x);return c.length?c:null}
+/* a full-screen picture with the narration typed over it in a caption box */
+function capCut(html,cap,delay){if(!cap)return showCut(html,{tapAfter:delay});cut.hidden=false;cut.innerHTML=html+'<div class="line nar piccap"><p class="txt"></p></div>';const d=cut.querySelector('.piccap'),fin=()=>{cut.hidden=true;cut.innerHTML='';next()};
+  const show=k=>{d.querySelector('.more')?.remove();typeInto(d.querySelector('.txt'),cap[k],()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(k+1<cap.length?()=>show(k+1):fin)})};
+  setTimeout(()=>{if(cut.hidden)return;d.classList.add('in');show(0)},delay);return'wait'}
+function cutPic(img,cap){const i=new Image();i.onload=()=>{sfx.pick();capCut(`<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,cap,cap?500:900)};i.onerror=()=>{if(cap)stack[stack.length-1].i-=cap.length;next()};i.src=`art/${img}.webp`;return'wait'}
 function cutPolaroid(img){sfx.pick();return showCut(`<div class="polar2"><img src="art/${img||'polaroid'}.webp" alt=""></div>`,{tapAfter:2600})}
 function cutChTitle(op){cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${op.bg||'bg_hall'}.webp)"></div><div class="slash" style="top:36%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(op.n)}</div><div class="slam" style="color:#000;font-size:clamp(26px,calc(var(--vw,1vw)*8),48px)">${slamText(op.title)}</div></div>`;sfx.slam();
   setTimeout(()=>{const t=document.createElement('div');t.className='tapc';t.textContent='TAP TO CONTINUE';cut.appendChild(t);tap(()=>{cut.hidden=true;cut.innerHTML='';next()})},1600);return'wait'}
@@ -175,7 +184,7 @@ ${[['s',30,19,33,0],['b',73,27,29,.25],['r',28,80,30,.45]].map(([k,x,y,h,d])=>`<
   const skip=()=>{if(done)return;hum(false);end()};
   setTimeout(()=>{const x=cut.querySelector('.xs');if(x&&!done)x.addEventListener('click',skip)},700);
   return'wait'}
-function cutRefl(){sfx.slam();return showCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`,{tapAfter:2200})}
+function cutRefl(cap){sfx.slam();return capCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`,cap,cap?1400:2200)}
 function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),c=S.clues.length,sc=c+b,g=sc>=15?'S':sc>=12?'A':sc>=9?'B':'C';
   const head=`<h3>CASE REPORT</h3><div class="rgrade"><i>${g}</i><span>RANK<br>${({S:'SHARP AS A TACK',A:'TOP AGENT',B:'SOLID WORK',C:'STILL A ROOKIE'})[g]}</span></div>`;
   if(CUR===2)return head+`<div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Suspicion</span><b>${S.sus||0} of ${SUS_MAX}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div>`;

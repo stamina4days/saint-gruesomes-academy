@@ -8,7 +8,7 @@ const SCRIPT2=[
  N("Beck slapped both hands on top of his head and found them there, tall and pointed and covered in the same sandy fur as his hair."),
  N("Rafe touched the two short horns curling out of his own hair, very carefully, the way you'd press on a bruise to see if it still hurt."),
  N("A pair of black wings had grown out of the back of Sloane's blazer, and the tips hung almost to her knees."),
- N("Sloane's braid had gone glossy black, with dark feathers woven through it that she hadn't put there, but she didn't reach for them. She was watching the Finder in her palm, and its needle pointed back the way we'd come."),
+ N("Dark feathers had grown along the back of Sloane's neck and out from under her sleeves, but she didn't reach for them. She was watching the Finder in her palm, and its needle pointed back the way we'd come."),
  Sy('sloane',"We stay together, we don't talk to anybody we don't have to, and we're back through that door by eleven."),
  {t:'choice',o:[
   {l:'"What if somebody asks who we are?"',ops:[Sy('sloane',"Then I'll answer. You just nod and agree."),BD('sloane')]},
@@ -51,9 +51,10 @@ const SCRIPT2=[
  N("Then she left, and her wet footprints dried off the stone one at a time."),
  {t:'explore',auto:true,hint:'Tap a sparkle to look around the dorm.',spots:[
   {id:'beds',l:'Four beds',p:[22,68],c:()=>!S.flags.dBeds,ops:[N("They were already made up with black sheets and a folded towel on every pillow, which meant somebody really had been expecting us."),{t:'set',k:'dBeds'}]},
-  {id:'sched',l:'My schedule',p:[37,80],c:()=>!S.flags.dSched,ops:[N("Monster Manners, History of Haunting, Defense Against Humans, and then just the word LUNCH, underlined twice."),{t:'set',k:'dSched'}]},
+  {id:'sched',l:'Chest',p:[37,80],c:()=>!S.flags.dSched,ops:[N("The only thing on the chest at the end of my bed was a copy of my class schedule: Monster Manners, History of Haunting, Defense Against Humans, and then just the word LUNCH, underlined twice."),{t:'set',k:'dSched'}]},
   {id:'win',l:'The window',p:[56,40],c:()=>!S.flags.dWin,ops:[N("The rain had stopped, and the grounds ran down to a black lake with the moon in it. While I watched, something big turned over under the water and sent slow rings out to the edges."),{t:'set',k:'dWin'}]}
  ],exit:{l:'',c:()=>false}},
+ N("We sat on the ends of our beds to wait for the halls to go quiet, and none of us wanted to be the first to fall asleep at a monster school."),
  {t:'bell'},{t:'bg',id:'dorm_dawn'},
  N("Somewhere below us a bell rang, slow and deep, and the window behind me had started to turn gray. Sloane was already holding the door open, and we ran the whole way back to the closet."),
  {t:'monster',on:false},{t:'cal',x:'MON 10:58 PM'},{t:'bg',id:'shopnight'},
@@ -62,7 +63,7 @@ const SCRIPT2=[
  {t:'lose',items:[{k:'schedule',x:'Schedule'}]},
  /* Scene 3: Tuesday afternoon */
  {t:'calflip',bg:'agency',d:'TUE',b:'FREE TIME',s:'3:40 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'TUE 3:40 PM'},{t:'daystart'},
- N("Beck had drawn a tail on the corner of the case board, and Sloane had already made him erase it twice."),
+ N("Rafe kept pinning drawings to the cork board that had nothing to do with the case, and Sloane had already made him take them down twice."),
  Sy('sloane',"We go back tonight after Mr. Pryce closes. Until then, do whatever you want, as long as it isn't hotdog-related."),
  {t:'choice',o:[
   {l:'Help Beck sort his case notes',ops:[{t:'pic',img:'ft_ch2_beck'},N("Beck had written down every word Ottoline said last night, including the ones she'd mumbled, and he wanted my help deciding which ones were insults."),Sy('beck',"'Runts.' It's the way she says it."),BD('beck')]},
@@ -90,7 +91,7 @@ const SCRIPT2=[
  Sy('pip',"Well, now you do."),
  N("Ottoline wrote something down and walked away, and Pip's glow came back a little brighter than before."),
  {t:'explore',hint:'Tap a sparkle to look around with Pip.',spots:[
-  {id:'lib',l:'Library doors',p:[50,53],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),{t:'set',k:'tLib'}]},
+  {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),{t:'set',k:'tLib'}]},
   {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
   {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
   {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),{t:'set',k:'tStairs'}]}
@@ -100,7 +101,7 @@ const SCRIPT2=[
  Sy('beck',"Doing what?"),
  Sy('pip',"Going out. It started last week. It usually comes back."),
  CL('Pip started fading before we arrived'),
- Sy('pip',"Everybody's saying something's making monsters fade. Bart says it's a curse, but Bart says a lot of things."),
+ Sy('pip',"Everybody's saying something's making monsters fade. Bart says it's a curse, but Bart says a lot of things."),N("Beck tucked his hair behind one of his human ears, and Pip's glow dipped."),Sy('pip',"Sorry. With all that hair, I didn't realize one of you was afflicted."),
  {t:'choice',o:[
   {l:'"Does it hurt?"',ops:[Sy('pip',"No. It's just embarrassing. Wisps are supposed to be the ones who light the way."),BD('pip')]},
   {l:'"Who\'s Bart?"',ops:[Sy('pip',"Second floor. Vampire. You'll hear him before you see him."),BD('pip')]},
@@ -110,7 +111,7 @@ const SCRIPT2=[
  {t:'monster',on:false},{t:'bg',id:'shopnight'},{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
  /* Scene 5: Wednesday */
  {t:'calflip',bg:'agency',d:'WED',s:'3:45 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'WED 3:45 PM'},{t:'daystart'},
- N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),{t:'pic',img:'pip_sketch'},
+ {t:'pic',img:'pip_sketch'},N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),N("The longer I looked at it, the more Pip looked a little like Beck."),
  Sy('beck',"So we're investigating a monster school now."),
  Sy('sloane',"We're investigating a bookstore. The monster school is just where the clues are."),
  {t:'qcross'},{t:'calflip',bg:'piproom',d:'WED',b:'PORTAL NIGHT',s:'AFTER CLASS'},{t:'bg',id:'piproom'},{t:'clearp'},{t:'cal',x:'WED · NIGHT'},
