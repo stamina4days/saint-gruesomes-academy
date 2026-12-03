@@ -11,7 +11,8 @@ const DEDUCE2=()=>[{t:'choice',o:[
   {l:'"Ottoline put it there."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('rafe',"She'd have written it down first."),{t:'lazy',f:DEDUCE2}]},
   {l:'"Pip brought it up here himself."',ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE2}]}]}];
 const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the library after hours']);
-const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:S.clues.map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
+/* only this chapter's clues are offered, so Chapter One's fourteen don't bury them */
+const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:chClues(2).map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
 /* "That's all for now" only shows once the first question has been asked, so every player leaves with a clue that proves the deduction */
 const PIPASK=lied=>({t:'ask',hint:'Ask Pip.',o:PIPQ(lied),get doneLabel(){return this.asked&&this.asked.has('"When did your glow start going out?"')?"That's all for now":null}});
 const SCRIPT2=[
