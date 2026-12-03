@@ -4,24 +4,29 @@ let stack=[],typing=null,waitTap=null;
 function run(ops){stack.push({ops,i:0});next()}
 function next(){while(stack.length){const f=stack[stack.length-1];if(f.i>=f.ops.length){stack.pop();continue}if(stack.length===1&&f.ops===SC()&&inGame)checkpoint(f.i);const op=f.ops[f.i++];if(exec(op,f)==='wait')return}}
 function clearBox(){if(typeof stage!=='undefined'&&stage.style.height)stage.style.height='';if(typeof flap==='function')flap(false);stopTyping();waitTap=null;box.innerHTML='';spotsEl.innerHTML=''}
-function tap(fn){waitTap=fn;if(skipping)setTimeout(()=>{if(skipping&&waitTap===fn){waitTap=null;fn()}},90)}
+function tap(fn){waitTap=fn;if(skipping)setTimeout(()=>{if(skipping&&waitTap===fn){waitTap=null;fn()}},90);else if(autoOn)autoArm(fn)}
 /* ---------- text history and skip ---------- */
 /* the last lines shown are kept in S.log, so saves carry them; lines read on this device are remembered (sg_read) so SKIP knows where to stop */
-const LOGMAX=80;let READ=null,skipping=false;
+const LOGMAX=80;let READ=null,skipping=false,autoOn=false,autoT=0;
 const rd=()=>READ||(READ=new Set(store.get('sg_read',[])));
 const rkey=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
 function seeLine(who,text){S.log=S.log||[];S.log.push([who||'',text]);if(S.log.length>LOGMAX)S.log.splice(0,S.log.length-LOGMAX);
   const k=rkey(text);if(skipping&&!rd().has(k))setSkip(false);if(!rd().has(k)){READ.add(k);store.set('sg_read',[...READ])}}
-const qbar=document.createElement('div');qbar.className='qbar';qbar.hidden=true;qbar.innerHTML='<button id="qlog">LOG</button><button id="qskip">SKIP</button>';sw.appendChild(qbar);
-function setSkip(on){skipping=on;qbar.querySelector('#qskip').classList.toggle('on',on);if(on&&waitTap){const f=waitTap;waitTap=null;if(typing)typing.finish();else f()}}
+const qbar=document.createElement('div');qbar.className='qbar';qbar.hidden=true;qbar.innerHTML='<button id="qlog">LOG</button><button id="qauto">AUTO</button><button id="qskip">SKIP</button>';sw.appendChild(qbar);
+/* AUTO reads on by itself: each finished line waits a moment based on its length, and it waits while a menu, board, or handbook is open */
+function setAuto(on){autoOn=on;clearTimeout(autoT);qbar.querySelector('#qauto').classList.toggle('on',on);if(on){if(skipping)setSkip(false);if(waitTap&&!typing)autoArm(waitTap)}}
+function autoArm(fn){clearTimeout(autoT);const t=(cut.hidden?box:cut).querySelector('.txt'),n=t?t.textContent.length:30;
+  const go=()=>{if(!autoOn||waitTap!==fn)return;if(!menuEl.hidden||!board.hidden||!hbk.hidden){autoT=setTimeout(go,500);return}waitTap=null;fn()};autoT=setTimeout(go,Math.min(7000,1400+n*35))}
+function setSkip(on){if(on&&autoOn)setAuto(false);skipping=on;qbar.querySelector('#qskip').classList.toggle('on',on);if(on&&waitTap){const f=waitTap;waitTap=null;if(typing)typing.finish();else f()}}
 function openLog(){setSkip(false);board.hidden=false;const L=S.log||[];
   board.innerHTML=`<h2>Text history</h2>${L.length?`<div class="tlog">${L.map(([w])=>`<div class="tl${w?'':' nar'}">${w?'<b></b>':''}<p></p></div>`).join('')}</div>`:'<p class="empty">Nothing yet.</p>'}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.tl').forEach((el,i)=>{const [w,x]=L[i];if(w)el.querySelector('b').textContent=w.split('+').map(n=>NAMES[n]||n).join(' & ');el.querySelector('p').textContent=x});
   $('#cl').onclick=()=>{sfx.pick();board.hidden=true};board.scrollTop=board.scrollHeight}
 qbar.querySelector('#qlog').onclick=e=>{e.stopPropagation();sfx.pick();openLog()};
 $('.hud').addEventListener('click',()=>setSkip(false),true);
+qbar.querySelector('#qauto').onclick=e=>{e.stopPropagation();sfx.pick();setAuto(!autoOn)};
 qbar.querySelector('#qskip').onclick=e=>{e.stopPropagation();sfx.pick();setSkip(!skipping)};
-function onTap(e){if(e.target.closest('button'))return;if(skipping){setSkip(false);return}if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
+function onTap(e){if(e.target.closest('button'))return;if(skipping){setSkip(false);return}if(autoOn){setAuto(false);return}if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
 box.addEventListener('click',onTap);stage.addEventListener('click',onTap);cut.addEventListener('click',onTap);
 /* Space and Enter read on, but never while a menu, board, or handbook is open, and never by re-pressing a choice that's still focused under a picture */
 document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(!menuEl.hidden||!board.hidden||!hbk.hidden||document.querySelector('.pick'))return;
@@ -137,7 +142,7 @@ function quickCross(){musicStop();clearBox();panelEl.innerHTML='';cut.hidden=fal
 const susEl=document.createElement('div');susEl.id='sus';susEl.hidden=true;sw.appendChild(susEl);
 function susUpdate(){const on=!!(S.flags&&S.flags.susOn)&&SGBG.has(curBg);susEl.hidden=!on;if(!on)return;const n=Math.min(SUS_MAX,S.sus||0);susEl.innerHTML=`<b>SUSPICION</b><span>${Array.from({length:SUS_MAX},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`}
 function addSus(n){S.sus=Math.min(SUS_MAX,(S.sus||0)+n);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();toast('sus','SUSPICION +'+n);susUpdate();susEl.classList.remove('hit');void susEl.offsetWidth;susEl.classList.add('hit')}
-function caught(){setSkip(false);ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
+function caught(){setSkip(false);setAuto(false);ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
   cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
   const day=store.get('sg_save_day',null);const go=f=>()=>{sfx.pick();cut.hidden=true;cut.innerHTML='';f()};
   $('#cgD').onclick=go(()=>{if(day)startGame(day);else location.reload()});$('#cgL').onclick=()=>{sfx.pick();loadMenu(caught)};$('#cgM').onclick=go(()=>{mainMenu()});$('#cgQ').onclick=()=>{location.reload()};return'wait'}
@@ -212,7 +217,7 @@ function report(){const b=chBonds(),g=rankOf(),found=`${chClues().length} of ${(
   const choice=S.clues.some(x=>/^Photo of a stamp/.test(x))?'Took the Polaroid':S.flags.ink?'Touched the ink':'Watched';
   return head+`<div class="rrow"><span>Clues found</span><b>${found}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
 const CHEND={1:{done:'CHAPTER ONE',next:"SAINT GRUESOME'S ACADEMY",hero:'p_gorgon',bg:'bg_hall'},2:{done:'CHAPTER TWO',next:'CHAPTER THREE',hero:'p_gorgon',bg:'bg_piproom'}};
-function cutEnd(){setSkip(false);qbar.hidden=true;ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
+function cutEnd(){setSkip(false);setAuto(false);qbar.hidden=true;ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
   if(CUR===1)store.set('sg_ch1_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
   if(CUR===2)store.set('sg_ch2_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
   const nextIn=!!CHAPTERS[CUR+1],nextReady=nextIn&&(CUR+1!==2||ch2Open());
@@ -226,7 +231,7 @@ function cutEnd(){setSkip(false);qbar.hidden=true;ambStop();sfx.slam();const E=C
     if(nextReady)$('#nextch').onclick=()=>{sfx.pick();goNext()};else if(nextIn)$('#nextch').onclick=()=>{sfx.pick();pwMenu(()=>{closeMenu();goNext()},closeMenu)};
     $('#replay').onclick=()=>{sfx.pick();beginChapter(CUR,CUR===1?FRESH():ch2Snap())};
     $('#esave').onclick=()=>{sfx.pick();saveMenu(closeMenu)};$('#eload').onclick=()=>{sfx.pick();loadMenu(closeMenu)};$('#emenu').onclick=()=>{sfx.pick();mainMenu()}},2600);return'wait'}
-function beginChapter(n,snap){setSkip(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
+function beginChapter(n,snap){setSkip(false);setAuto(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
   Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;S.bond0=JSON.parse(JSON.stringify(S.bonds));
   CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
 

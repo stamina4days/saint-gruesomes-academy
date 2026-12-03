@@ -62,7 +62,10 @@ function hbPage(){const T=HB[hbT],pg=T.pages[hbP];const html=typeof pg==='functi
 
 /* ---------- options, saves, menus ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const OPT=Object.assign({sound:2,music:2,text:1,size:1},store.get('sg_opts',{}));
+const RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OPT=Object.assign({sound:2,music:2,text:1,size:1,shake:RMO?0:1,flash:RMO?0:1,easy:0},store.get('sg_opts',{}));
+/* comfort options: screen shake, flashes (fast wipes and flickers), and an easier-to-read font */
+function applyComfort(){const h=document.documentElement.classList;h.toggle('noshake',!OPT.shake);h.toggle('noflash',!OPT.flash);h.toggle('easyfont',!!OPT.easy)}applyComfort();
 const TSIZE=[.88,1,1.18];function applyTextSize(){document.documentElement.style.setProperty('--ts',TSIZE[OPT.size]||1)}applyTextSize();
 const MUSVOLS=[.35,.65,1],TXTSTEP=[1,2,4,999];
 function applySound(){soundMode=OPT.sound;soundOn=soundMode>0;if(!soundOn)ambStop();if(soundMode<2){const w=Mus.want;musicStop();Mus.want=w}else if(Mus.want)musicPlay(Mus.want)}
@@ -72,7 +75,7 @@ const LOCS={agency:'The Agency',shop:'Long Overdue Books',shopnight:'Long Overdu
 let CP=null,inGame=false;
 function checkpoint(i){if(i===0)return;const seen={};SC().forEach((o,k)=>{if(o.seen&&o.seen.size)seen[k]=[...o.seen]});
   CP={v:1,ch:CUR,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
-function loadCP(cp){setSkip(false);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
+function loadCP(cp){setSkip(false);setAuto(false);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
   SC().forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
   stopTyping();clearBox();dropCard();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
   stack=[];curBg='';drawBg(cp.bg||'black');susUpdate();$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SC(),i:cp.i});next()}
@@ -92,8 +95,13 @@ function mainMenu(){const auto=store.get('sg_save_auto',null);
     {l:'Chapter Select',fn:chapterMenu},
     {l:'Load Game',fn:()=>loadMenu(mainMenu)},
     {l:'Achievements',s:achCount(),fn:()=>achMenu(mainMenu)},
+    {l:'Scrapbook',s:bookCount(),fn:()=>bookMenu(mainMenu)},
     {l:'How to Play',fn:()=>helpMenu(mainMenu)},
-    {l:'Options',fn:()=>optionsMenu(mainMenu)}].filter(Boolean),closeMenu)}
+    {l:'Options',fn:()=>optionsMenu(mainMenu)},
+    {l:'Credits',fn:()=>creditsMenu(mainMenu)}].filter(Boolean),closeMenu)}
+function creditsMenu(back){menuEl.hidden=false;
+  menuEl.innerHTML=`<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
+  menuEl.querySelector('.mback').onclick=()=>{sfx.pick();back()}}
 function newGameMenu(){const auto=store.get('sg_save_auto',null);if(!auto){closeMenu();startGame(null);return}
   showMenu('CASE FILES','New Game',[{note:'Start the case over from the beginning? Your save slots are kept, but the autosave will be replaced once you play.'},
     {l:'Start New Game',cls:'red',fn:()=>{closeMenu();startGame(null)}}],mainMenu)}
@@ -129,6 +137,9 @@ function optionsMenu(back){const save=()=>store.set('sg_opts',OPT);
     {l:'Music volume',val:['LOW','MEDIUM','HIGH'][OPT.music],fn:()=>{OPT.music=(OPT.music+1)%3;save();applyMusicVol();optionsMenu(back)}},
     {l:'Text speed',val:['SLOW','NORMAL','FAST','INSTANT'][OPT.text],fn:()=>{OPT.text=(OPT.text+1)%4;save();optionsMenu(back)}},
     {l:'Text size',val:['SMALL','NORMAL','LARGE'][OPT.size],fn:()=>{OPT.size=(OPT.size+1)%3;save();applyTextSize();optionsMenu(back)}},
+    {l:'Easy-read font',val:OPT.easy?'ON':'OFF',fn:()=>{OPT.easy=OPT.easy?0:1;save();applyComfort();optionsMenu(back)}},
+    {l:'Screen shake',val:OPT.shake?'ON':'OFF',fn:()=>{OPT.shake=OPT.shake?0:1;save();applyComfort();optionsMenu(back)}},
+    {l:'Flashes',val:OPT.flash?'ON':'OFF',fn:()=>{OPT.flash=OPT.flash?0:1;save();applyComfort();optionsMenu(back)}},
     {l:'Auto-detect screen',val:sgDisplay.get().auto===false?'OFF':'ON',fn:()=>{const o=sgDisplay.get();if(o.auto===false){o.auto=true}else{o.auto=false;o.mode=sgDisplay.mode()}sgDisplay.set(o);optionsMenu(back)}},
     {l:'Screen size',val:sgDisplay.mode().toUpperCase()+(sgDisplay.get().auto===false?'':' (AUTO)'),fn:()=>{const L=['phone','tablet','desktop'],o=sgDisplay.get();o.mode=L[(L.indexOf(sgDisplay.mode())+1)%3];o.auto=false;sgDisplay.set(o);optionsMenu(back)}}],back)}
 function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
@@ -136,6 +147,7 @@ function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Save Game',fn:saveMenu},
   {l:'Load Game',fn:()=>loadMenu(pauseMenu)},
   {l:'Achievements',s:achCount(),fn:()=>achMenu(pauseMenu)},
+  {l:'Scrapbook',s:bookCount(),fn:()=>bookMenu(pauseMenu)},
   {l:'How to Play',fn:()=>helpMenu(pauseMenu)},
   {l:'Options',fn:()=>optionsMenu(pauseMenu)},
   {l:'Title Screen',fn:()=>showMenu('PAUSED','Return to Title?',[{note:'The game autosaves as you play, so Continue on the main menu brings you back to this moment.'},{l:'Return to Title',cls:'red',fn:()=>{location.reload()}},{l:'Keep Playing',fn:closeMenu}],pauseMenu)}],closeMenu)}
