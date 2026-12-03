@@ -11,24 +11,28 @@ Rare books keep disappearing from Long Overdue Books on the mall's lower level. 
 1. **Long Overdue.** The agency takes the case, interviews the suspects, and makes the first crossing.
 2. **Transfer Students.** Three nights at Saint Gruesome's: the headmistress, the hall prefect, Monster Manners, and a clue in a first-year's room that came from the bookstore.
 
-Chapters 3 through 10 are coming.
+Chapter Two is locked for now and opens with a password. Chapters 3 through 10 are coming.
 
 ## How to play
 
 - Tap to read on. Tap anything that sparkles to look around.
 - Choices shape your bonds with the team, the library card stamps you earn, and the clues you find.
 - At Saint Gruesome's, a suspicion meter fills when you slip up. If it fills all the way, you're caught and can restart the day.
+- How to Play, in the main menu and the pause menu, walks through every part of the game with the team.
 - Headphones recommended.
 
 ## Features
 
 - **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
-- **Saves:** an autosave, three save slots, and a day save for restarting after getting caught.
-- **Chapter Select:** a finished chapter unlocks the next one, and bonds, stamps, clues, and items carry over.
+- **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught.
+- **Chapter Select:** bonds, stamps, clues, and items carry from one chapter to the next. Locked chapters open with a password.
+- **End of a chapter:** a case report with your rank and how many clues you found out of the chapter's total, then continue, replay the chapter, save, load, or go to the main menu.
+- **Achievements:** twelve to unlock, two of them secret. A banner pops up when you earn one, and the game remembers your clues and choices across playthroughs.
+- **How to Play:** ten training cards, each coached by a member of the team.
 - **Friend files:** bonding with a friend uncovers lines in their file, up to eight each.
 - **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
-- **Case board and inventory:** every clue and item you collect.
+- **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
 - **Options:** sound, music volume, text speed, text size, and screen size.
 
 ## Running it yourself
@@ -39,7 +43,7 @@ Open `index.html` through a web server, since music won't load from a plain file
 
 - `index.html`: the page that loads everything else
 - `css/game.css`: the main styles
-- `css/school.css`: Saint Gruesome's styles (suspicion meter, item cards, title team, full-screen pictures)
+- `css/school.css`: Saint Gruesome's styles (suspicion meter, item cards, title team, full-screen pictures and captions, achievements, and training cards)
 - `css/desktop.css`: the widescreen layout for computers
 - `js/display.js`: screen detection and fit
 - `js/core.js`: game state, library cards, friend files, and names
@@ -49,6 +53,8 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `js/ch1.js`: Chapter One's script, interviews, and deduction
 - `js/school.js`: Saint Gruesome's characters, monster portraits, and chapter list
 - `js/ch2.js`: Chapter Two's script
-- `js/menus.js`: the handbook, inventory, options, saves, and menus
+- `js/menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
+- `js/help.js`: How to Play
+- `js/achieve.js`: achievements, clue counts, and what the game remembers across playthroughs
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
 - `music/`: the background tracks
