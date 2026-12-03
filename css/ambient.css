@@ -31,3 +31,12 @@ html.noflash #amb .cd,html.noflash .tp[data-w="pip"]{animation:none}
 html.noflash .cutin .tp[data-w="pip"]{animation:breathe 3.8s ease-in-out infinite}
 html.noshake .tp.hop{animation:none}
 @media (prefers-reduced-motion:reduce){#amb i,#amb .fg,.cutin .tp{animation:none!important}#amb i{opacity:.5}}
+/* secret sparkles: smaller and fainter, and the stuck-hint pulse leaves them alone */
+.spot.secret i{transform:scale(.6);opacity:.55}.spot.secret i::before{animation-duration:3.4s;opacity:.6}.spot.secret b{opacity:.75;font-size:10px}
+.spot.secret.nudge i{animation:none}.spot.secret.nudge b{background:rgba(8,8,14,.68);color:#f3eee4}
+.csplash.sec{background:#c79a2b;color:#1a1208}
+/* the secrets list in the Scrapbook */
+.slist{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.sitem{background:#f1e9d4;color:#1a1a1a;padding:10px 12px;box-shadow:4px 4px 0 #000}.sitem b{display:block;font:800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#b0263a;text-transform:uppercase;margin-bottom:6px}
+.sitem p{margin:0;font:600 calc(14px*var(--ts,1))/1.4 Barlow,sans-serif}.sitem.lock{background:#2a2a32}.sitem.lock b{color:#777;margin:0}
+html.easyfont .sitem p{font-family:'Atkinson Hyperlegible',Verdana,sans-serif!important}
