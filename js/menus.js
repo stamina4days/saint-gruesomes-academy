@@ -103,7 +103,7 @@ function mainMenu(){const auto=store.get('sg_save_auto',null);
     {l:'Options',fn:()=>optionsMenu(mainMenu)},
     {l:'Credits',fn:()=>creditsMenu(mainMenu)}].filter(Boolean),closeMenu)}
 function creditsMenu(back){menuEl.hidden=false;
-  menuEl.innerHTML=`<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
+  menuEl.innerHTML=`<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><div class="cr"><small>MUSIC</small><b>From Pixabay</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
   menuEl.querySelector('.mback').onclick=()=>{sfx.pick();back()}}
 function newGameMenu(){const auto=store.get('sg_save_auto',null);if(!auto){closeMenu();startGame(null);return}
   showMenu('CASE FILES','New Game',[{note:'Start the case over from the beginning? Your save slots are kept, but the autosave will be replaced once you play.'},
