@@ -2,9 +2,14 @@
 /* ---------- sound ---------- */
 let AC=null,soundOn=true,amb=[];
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}return AC}
-function tone(f,d,type='sine',v=.08,when=0){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+when;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function tone(f,d,type='sine',v=.08,when=0){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+when;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxOut());o.start(t);o.stop(t+d+.05)}
+/* every sound effect goes through one volume knob (Options, Effects volume) */
+let SFXB=null;const SFXVOLS=[.3,.6,1];function sfxOut(){const a=ac();if(!SFXB){SFXB=a.createGain();SFXB.connect(a.destination)}SFXB.gain.value=SFXVOLS[(typeof OPT!=='undefined'&&OPT.sfx!=null)?OPT.sfx:2];return SFXB}
+/* each character has a voice: the pitch and tone of the sound their words make as they type out */
+const VOICES={nar:[880,'square',.012],tamsin:[880,'square',.012],sloane:[560,'triangle',.03],beck:[740,'square',.011],rafe:[420,'triangle',.032],pip:[1250,'sine',.035],ottoline:[300,'sawtooth',.008],gloam:[210,'sine',.05],linen:[330,'triangle',.016],pryce:[270,'square',.01],dunmore:[460,'triangle',.028],wren:[980,'triangle',.026],abernathy:[240,'sawtooth',.008],dax:[360,'square',.011]};
+let curVoice='nar';function voiceBlip(){const v=VOICES[curVoice]||VOICES.nar;tone(v[0]*(.95+Math.random()*.1),.035,v[1],v[2])}
 function noiseBuf(a){const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-function noise(d,v=.2,freq=800,type='lowpass'){const a=ac();if(!a||!soundOn)return null;const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start();if(d)setTimeout(()=>{try{g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.2);s.stop(a.currentTime+.3)}catch(e){}},d);return{s,g}}
+function noise(d,v=.2,freq=800,type='lowpass'){const a=ac();if(!a||!soundOn)return null;const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(sfxOut());s.start();if(d)setTimeout(()=>{try{g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.2);s.stop(a.currentTime+.3)}catch(e){}},d);return{s,g}}
 const sfx={
   blip:()=>tone(880,.03,'square',.012),
   slam:()=>{tone(70,.35,'sine',.35);noise(140,.18,1200)},
@@ -14,7 +19,7 @@ const sfx={
   pick:()=>tone(440,.06,'square',.03)
 };
 function ambStart(kind){const a=ac();if(!a||!soundOn)return;let n;
-  if(kind==='mall'){const o=a.createOscillator(),g=a.createGain();o.frequency.value=60;g.gain.value=.03;o.connect(g).connect(a.destination);o.start();n=noise(0,.05,500);amb.push({o,g},n,noise(0,.03,160))}
+  if(kind==='mall'){const o=a.createOscillator(),g=a.createGain();o.frequency.value=60;g.gain.value=.03;o.connect(g).connect(sfxOut());o.start();n=noise(0,.05,500);amb.push({o,g},n,noise(0,.03,160))}
   if(kind==='rain'){amb.push(noise(0,.07,4000,'highpass'),noise(0,.04,700))}}
 function ambSwell(){if(!AC)return;for(const x of amb){if(x&&x.g){x.g.gain.linearRampToValueAtTime(x.g.gain.value*4,AC.currentTime+2.4)}}}
 function ambStop(){for(const x of amb){try{if(x.s)x.s.stop();if(x.o)x.o.stop()}catch(e){}}amb=[]}
@@ -132,4 +137,3 @@ function musicStop(keepWant){if(!keepWant)Mus.want=null;if(Mus.timer)clearInterv
   if(Mus.audio){const au=Mus.audio;let v=au.volume;const iv=setInterval(()=>{v=Math.max(0,v-.06);au.volume=v;if(v<=0){clearInterval(iv);au.pause()}},60)}Mus.audio=null;Mus.name=null}
 
 $('#snd').onclick=()=>{sfx.pick();pauseMenu()};
-
