@@ -8,7 +8,7 @@ const HELP=[
  ['Library Cards and Skills',["You have five skills: Book Smarts, Read People, Sneak, Nerve, and Monster Manners.","Choices that use a skill stamp its library card. Every five stamps raises that skill a level, and higher levels open choices you couldn't pick before.","To see your cards, tap ITEMS, then OPEN THE HANDBOOK, and turn to CARDS."]],
  ['Free Time',["Some afternoons give you free time. Pick one thing to do. Some choices stamp a library card, and some uncover a line in a friend's file. There's never time for everything."]],
  ['Suspicion',["At Saint Gruesome's Academy, slipping up fills the suspicion meter in the corner of the screen.","If the meter fills all the way, you're caught, and you can try again from the start of that day."]],
- ['Saving',["The game saves on its own as you play, and Continue on the title screen picks up where you left off.","Tap MENU during the game to save in one of three slots, load an earlier save, or change the options."]]];
+ ['Saving',["The game saves on its own as you play, and Continue on the title screen picks up where you left off.","Tap MENU during the game to save in one of five slots, load an earlier save, or change the options."]]];
 function helpMenu(back){showMenu('HOW TO PLAY','How to Play',HELP.map(([t,ps])=>({l:t,fn:()=>showMenu('HOW TO PLAY',t,ps.map(x=>({note:x})),()=>helpMenu(back))})),back)}
 /* add How to Play above Options in the main menu and the pause menu */
 {const show=showMenu;showMenu=function(kick,title,items,back){if(title==='Main Menu'||title==='Paused'){items=items.slice();const k=items.findIndex(x=>x&&x.l==='Options');items.splice(k<0?items.length:k,0,{l:'How to Play',fn:()=>helpMenu(title==='Main Menu'?mainMenu:pauseMenu)})}return show(kick,title,items,back)}}

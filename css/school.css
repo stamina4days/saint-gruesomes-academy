@@ -35,3 +35,7 @@ html[data-screen=tablet] #start .tgs{bottom:calc(16% + 14px);height:52%}
 #cut .piccap.in{opacity:1;transform:none}
 html[data-screen=desktop] #cut .piccap{left:50%;right:auto;width:min(820px,64%);transform:translate(-50%,12px)}html[data-screen=desktop] #cut .piccap.in{transform:translate(-50%,0)}
 .cardfx.lost{animation-duration:2.8s}
+.pwin{display:block;width:100%;box-sizing:border-box;font:600 20px/1 Barlow,sans-serif;padding:14px 16px;margin:0 0 12px;border:3px solid #fff;background:#0c0b10;color:#fff;letter-spacing:.06em;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%)}
+.pwin:focus{outline:none;border-color:var(--red)}.pwbad{color:#ff6b7a}.pwin.shk{animation:pwshk .35s}@keyframes pwshk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.nextch #nextch:not([disabled]){cursor:pointer}
+#ch2.chc.lock{width:100%;filter:grayscale(1) brightness(.65)}
