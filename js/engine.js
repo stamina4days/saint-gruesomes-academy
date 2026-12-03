@@ -194,14 +194,17 @@ const CHEND={1:{done:'CHAPTER ONE',next:"SAINT GRUESOME'S ACADEMY",hero:'p_gorgo
 function cutEnd(){ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
   if(CUR===1)store.set('sg_ch1_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
   if(CUR===2)store.set('sg_ch2_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
-  const nextReady=!!CHAPTERS[CUR+1];
+  const nextIn=!!CHAPTERS[CUR+1],nextReady=nextIn&&(CUR+1!==2||ch2Open());
   cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(E.done)}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
   setTimeout(()=>{cut.innerHTML=`<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><img class="endhero" src="art/${E.hero}.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText(E.next)}</div>
     <div class="board" style="position:static;background:rgba(10,9,14,.82);max-width:300px;margin:18px 0 0;text-align:left;padding:12px 14px;box-shadow:6px 6px 0 var(--red)">
     ${report()}<h3>STAMPS EARNED</h3>${stampsHtml()}<h3>LINES UNCOVERED</h3>${meters()}
-    <button class="opt go" id="again" style="margin-top:14px;width:100%">PLAY AGAIN</button>${nextReady?'<button class="opt go" id="nextch" style="margin-top:10px;width:100%">NEXT CHAPTER</button>':'<div class="nextch" aria-disabled="true"><button class="opt" disabled>NEXT CHAPTER</button><span class="soon">COMING SOON</span></div>'}</div></div>`;cut.style.overflowY='auto';
-    $('#again').onclick=()=>{try{localStorage.removeItem('sg_save_auto')}catch(e){}location.reload()};
-    if(nextReady)$('#nextch').onclick=()=>{sfx.pick();beginChapter(CUR+1,JSON.parse(JSON.stringify(S)))}},2600);return'wait'}
+    ${nextReady?'<button class="opt go" id="nextch" style="margin-top:14px;width:100%">CONTINUE</button>':`<div class="nextch" style="margin-top:14px"${nextIn?'':' aria-disabled="true"'}><button class="opt" id="nextch"${nextIn?'':' disabled'}>CONTINUE</button><span class="soon">${nextIn?'LOCKED':'COMING SOON'}</span></div>`}
+    <button class="opt" id="replay" style="margin-top:10px;width:100%">REPLAY CHAPTER</button><button class="opt" id="esave" style="margin-top:10px;width:100%">SAVE GAME</button><button class="opt" id="eload" style="margin-top:10px;width:100%">LOAD GAME</button><button class="opt" id="emenu" style="margin-top:10px;width:100%">MAIN MENU</button></div></div>`;cut.style.overflowY='auto';
+    const snap=JSON.parse(JSON.stringify(S)),goNext=()=>beginChapter(CUR+1,snap);
+    if(nextReady)$('#nextch').onclick=()=>{sfx.pick();goNext()};else if(nextIn)$('#nextch').onclick=()=>{sfx.pick();pwMenu(()=>{closeMenu();goNext()},closeMenu)};
+    $('#replay').onclick=()=>{sfx.pick();beginChapter(CUR,CUR===1?FRESH():ch2Snap())};
+    $('#esave').onclick=()=>{sfx.pick();saveMenu(closeMenu)};$('#eload').onclick=()=>{sfx.pick();loadMenu(closeMenu)};$('#emenu').onclick=()=>{sfx.pick();mainMenu()}},2600);return'wait'}
 function beginChapter(n,snap){stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
   Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;
   CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
