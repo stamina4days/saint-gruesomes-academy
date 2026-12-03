@@ -119,3 +119,5 @@ html.noflash .spot.nudge i,html.noflash .opt.nudge{animation:none}html.noflash .
 .ltime .kick{align-self:flex-start;margin-bottom:6px}
 /* name cards sit higher on phones and tablets so they clear the top of each portrait */
 .ncard{top:5%}
+/* the mirror reveal: with a caption, the portrait sits near the top so the caption never covers her face */
+#cut:has(.piccap) .refl{align-self:flex-start;margin-top:4vh;width:auto;height:min(50vh,calc(66vw * 4 / 3))}
