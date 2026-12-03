@@ -199,7 +199,7 @@ function cutRefl(cap){sfx.slam();return capCut(`<div class="refl">${por('gorgon'
 /* clues each chapter can find, for the X of Y counts */
 const CH_CLUES={
  1:['Insurer suspects an insider','Only this shop','First stamp, three weeks ago','Lights on after closing','Abernathy wants the Greaves book','No forced lock','The gate works','Titles from the glass case','Overdue stamps from S.G. Library','Spare key in the register','Stamps in cheap books, thefts in expensive ones','Taped stack untouched','No new stamps on the stack','Photo of a stamp made with no one there'],
- 2:['Pip started fading before we arrived',"Long Overdue price sticker in Pip's room"]};
+ 2:['The school library stamps everything','A student woke up with a shadow','Cold air at the attic stairs','Pip started fading before we arrived',"Long Overdue price sticker in Pip's room","Pip's fading started on library day",'Pip was in the library after hours']};
 const chClues=(ch=CUR)=>(CH_CLUES[ch]||[]).filter(c=>S.clues.includes(c));
 /* rank scores every clue found so far plus bonds */
 function rankOf(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),sc=S.clues.length+b;return sc>=15?'S':sc>=12?'A':sc>=9?'B':'C'}
