@@ -54,7 +54,9 @@ function achMenu(back){const n=ACH.filter(a=>GOT[a.id]).length;menuEl.hidden=fal
   menuEl.querySelector('.mback').onclick=()=>{sfx.pick();back()}}
 const achCount=()=>`${ACH.filter(a=>GOT[a.id]).length} of ${ACH.length}`;
 /* the Scrapbook: every picture seen on this device, to look at again (saves from before the Scrapbook count from their clues) */
-const BOOK=[['ft_ch1_beck','Split a pretzel with Beck',1],['ft_ch1_rafe','Sit with Rafe while he sketches',1],['ft_ch1_sloane','Go over the case with Sloane',1],['ft_ch1_fountain','People-watch by the fountain',1],['polaroid','The wet stamp',1],
+/* save-slot place names for the Chapter One additions (LOCS lives in menus.js) */
+Object.assign(LOCS,{arcade:'The Quarter Moon',lowerlevel:'Westhaven Mall, lower level'});
+const BOOK=[['ft_ch1_beck','Split a pretzel with Beck',1],['ft_ch1_rafe','Sit with Rafe while he sketches',1],['ft_ch1_sloane','Go over the case with Sloane',1],['ft_ch1_fountain','People-watch by the fountain',1],['ft_ch1_arcade','Late games at the Quarter Moon',1],['ft_ch1_deck','Hide-and-seek in the parking deck',1],['ft_ch1_mom','Run home to eat with Mom',1],['polaroid','The wet stamp',1],
  ['ft_ch2_beck','Help Beck sort his case notes',2],['ft_ch2_rafe','Go with Rafe to Second Printing Comics',2],['ft_ch2_sloane','Walk with Sloane to pay the rent',2],['ft_ch2_shop','Help out at Long Overdue Books',2],['pip_sketch',"Rafe's sketch of Pip",2],['polaroid_sticker','The price sticker',2]];
 const seenPic=id=>MEM.pics.includes(id)||MEM.ft.includes(id)||(id==='polaroid'&&MEM.clues.includes('Photo of a stamp made with no one there'))||((id==='polaroid_sticker'||id==='pip_sketch')&&MEM.clues.includes("Long Overdue price sticker in Pip's room"));
 const bookCount=()=>`${BOOK.filter(b=>seenPic(b[0])).length} of ${BOOK.length}`;
