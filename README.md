@@ -52,6 +52,7 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `css/game.css`: the main styles
 - `css/school.css`: Saint Gruesome's styles (suspicion meter, item cards, title team, full-screen pictures and captions, achievements, and training cards)
 - `css/desktop.css`: the widescreen layout for computers
+- `css/ambient.css`: dust, fog, candlelight, and portrait motion
 - `js/display.js`: screen detection and fit
 - `js/core.js`: game state, library cards, friend files, and names
 - `js/sound.js`: sound effects and music
@@ -63,6 +64,7 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `js/menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
 - `js/help.js`: How to Play
 - `js/achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
+- `js/ambient.js`: scene effects and portrait reactions
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
