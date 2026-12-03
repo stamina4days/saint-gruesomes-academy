@@ -2,6 +2,7 @@
    Loads last. It watches the story as it runs (by wrapping exec, cutPic, caught, and cutEnd) instead of changing the chapter scripts. */
 const ACH=[
  {id:'shut',t:'Open and Shut',d:'Find all 14 clues in Chapter One.',img:'i_polaroid'},
+ {id:'extra',t:'Extra Credit',d:'Find all 7 clues in Chapter Two.',img:'i_polaroid_sticker'},
  {id:'interview',t:'Full Interview',d:'Talk to all three: Ms. Dunmore, Wren, and Mr. Abernathy.',img:'i_pen'},
  {id:'packing',t:'Packing Expert',d:'Pack the flashlight, the granola bars, and the masking tape at least once each.',img:'i_Flashlight'},
  {id:'photo',t:'Evidence Gets a Photo',d:'Take a Polaroid of the wet stamp.',img:'i_Polaroid_Camera'},
@@ -33,6 +34,7 @@ function achScan(op){if(!inGame)return;
   Object.keys(S.skills||{}).forEach(k=>{if(S.skills[k]>0)remember('skills',k)});
   fileFriends().forEach(w=>{if(linesOf(w)>0)remember('friends',w)});
   if(hasAll('clues',CH_CLUES[1]))unlock('shut');
+  if(hasAll('clues',CH_CLUES[2]))unlock('extra');
   if(hasAll('met',['dunmore','wren','abernathy']))unlock('interview');
   if(hasAll('items',['Flashlight','Granola bars','Masking tape']))unlock('packing');
   if(S.clues.includes('Photo of a stamp made with no one there'))unlock('photo');

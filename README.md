@@ -24,10 +24,12 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 ## Features
 
 - **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
-- **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught.
+- **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught. Saving over a slot or deleting one asks first.
+- **Text history and skip:** LOG rereads recent lines, and SKIP speeds through lines you've already read, stopping at anything new and at every choice.
+- **Home screen and offline:** add the game to your phone's home screen to play it like an app. Once it's added, it downloads everything it needs to play with no connection.
 - **Chapter Select:** bonds, stamps, clues, and items carry from one chapter to the next. Locked chapters open with a password.
 - **End of a chapter:** a case report with your rank and how many clues you found out of the chapter's total, then continue, replay the chapter, save, load, or go to the main menu.
-- **Achievements:** twelve to unlock, two of them secret. A banner pops up when you earn one, and the game remembers your clues and choices across playthroughs.
+- **Achievements:** thirteen to unlock, two of them secret. A banner pops up when you earn one, and the game remembers your clues and choices across playthroughs.
 - **How to Play:** ten training cards, each coached by a member of the team.
 - **Friend files:** bonding with a friend uncovers lines in their file, up to eight each.
 - **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
@@ -48,13 +50,15 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `js/display.js`: screen detection and fit
 - `js/core.js`: game state, library cards, friend files, and names
 - `js/sound.js`: sound effects and music
-- `js/art.js`: drawn backgrounds and portrait helpers
+- `js/art.js`: backgrounds, portraits, talking frames, and scene overlays
 - `js/engine.js`: the script runner, dialogue, cutscenes, suspicion meter, and chapter flow
 - `js/ch1.js`: Chapter One's script, interviews, and deduction
 - `js/school.js`: Saint Gruesome's characters, monster portraits, and chapter list
 - `js/ch2.js`: Chapter Two's script
 - `js/menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
 - `js/help.js`: How to Play
-- `js/achieve.js`: achievements, clue counts, and what the game remembers across playthroughs
+- `js/achieve.js`: achievements and what the game remembers across playthroughs
+- `sw.js` and `manifest.webmanifest`: home-screen install and offline play
+- `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
 - `music/`: the background tracks
