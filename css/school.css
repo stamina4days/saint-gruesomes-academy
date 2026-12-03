@@ -7,15 +7,12 @@
 .itemfx{position:absolute;right:10px;top:10px;z-index:14;width:74px;height:74px;background:#f1e9d4;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:itemfx 1.6s both}.itemfx img{max-width:60px;max-height:60px}
 @keyframes itemfx{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%,80%{transform:scale(1)}100%{opacity:0}}
 @keyframes qcz{from{transform:scale(1)}to{transform:scale(2.6);opacity:.2}}
-/* title screen monster team, sized for the approved portraits */
-.tmo .t-sl{left:-14%;width:52%}.tmo .t-rf{right:-12%;width:46%}.tmo .t-bk{right:3%;width:52%}.tmo .t-tm{left:2%;width:64%}
 .lines{grid-template-columns:84px repeat(8,minmax(0,1fr))}
 /* free-time and sketch pictures show whole on tall screens, over a blurred copy of themselves */
 #cut .cutbg[style*="art/ft_"],#cut .cutbg[style*="art/pip_sketch"]{background-size:contain;background-repeat:no-repeat;animation:none}
 #cut .cutbg[style*="art/ft_"]::before,#cut .cutbg[style*="art/pip_sketch"]::before{content:'';position:absolute;inset:-30px;background:inherit;background-size:cover;filter:blur(16px) brightness(.45);z-index:-1}
 /* title team: one full-body group picture on every screen (human and monster swap with the title flicker),
    with the other world's group as a glowing silhouette behind it */
-#start .team,#start .sh:not(.tgs){display:none}
 #start .tgroup{display:block;position:absolute;z-index:2;left:0;right:0;bottom:15%;height:min(60%,calc(85% - 252px));pointer-events:none}
 #start .tg{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(5px 5px 0 #000);transition:opacity .12s}
 #start .tg-m,#start.sg .tg-h{opacity:0}
@@ -73,3 +70,6 @@ html[data-screen=desktop] #cut .piccap{left:50%;right:auto;width:min(820px,64%);
 .tmk.slot{background:#1d1d24;color:#fff;padding:10px 14px;font:400 18px/1 Anton,sans-serif}.tmk.slot small{margin:5px 0 0;font:600 12px Barlow,sans-serif;letter-spacing:0;color:#aaa}
 .tmk.ach{display:flex;align-items:center;gap:10px;background:#0d0c12;border:2px solid #fff;border-radius:30px;box-shadow:0 0 0 3px var(--red);padding:6px 16px 6px 6px;color:#fff;font:400 18px/1 Anton,sans-serif}.tmk.ach .ai{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#f1e9d4}.tmk.ach .ai img{width:100%;height:100%;object-fit:cover}.tmk.ach small{color:#ff6b7a}
 .tnav{display:flex;gap:10px;margin-top:14px}.tnav button{all:unset;flex:1;text-align:center;cursor:pointer;background:#f4efe1;color:#000;font:400 18px/1 Anton,sans-serif;padding:12px 0;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}.tnav button[disabled]{background:#333;color:#666;cursor:default}.tnav #tls{background:var(--red);color:#fff}
+/* questions already asked go gray, as How to Play says; carried-over clues are dimmer */
+.opt.done{opacity:1;background:#3a3a3a;color:#9a9a9a}
+.clue.old{opacity:.6}

@@ -1,5 +1,4 @@
 /* Handbook, inventory, options, saves, splash, and main menu. */
-window.__dbg={run:o=>run(o),DEDUCE:()=>DEDUCE,st(){return[curBg,S.item,JSON.stringify(S.bonds),document.getElementById("cal").textContent,document.querySelectorAll(".spot").length,OPT.text]},audio(){return{file:!!Mus.src,state:AC&&AC.state,music:Mus.name,t:AC&&AC.currentTime}},BG,por,S,drawBg,async renderTrack(name,secs){const real=AC;const off=new OfflineAudioContext(1,44100*secs,44100);AC=off;NB=null;const tr=TRACKS[name];const bus=off.createGain();bus.gain.value=.55;bus.connect(off.destination);const pump=off.createGain();pump.connect(bus);PUMP=pump;const sd=60/tr.bpm/(tr.div||4);let st=0;for(let t=0.05;t<secs-0.5;t+=sd,st++){const s=st%tr.spb,bar=Math.floor(st/tr.spb)%tr.bars,loop=Math.floor(st/(tr.spb*tr.bars));tr.fn(bus,t,s,bar,loop,sd,pump)}const buf=await off.startRendering();AC=real;NB=null;const d=buf.getChannelData(0);let pk=0,ss=0;for(const x of d){pk=Math.max(pk,Math.abs(x));ss+=x*x}const o={peak:pk,rms:Math.sqrt(ss/d.length)};if(window.__wav){const n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);const w=(o2,str)=>[...str].forEach((c,i)=>v.setUint8(o2+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*1.4))*32767,true);let bin='';const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));o.wav=btoa(bin)}return o}};
 function unlockAudio(){const a=ac();if(!a)return;if(a.state!=='running'){try{a.resume()}catch(e){}}if(!unlockAudio.done){try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0);unlockAudio.done=true}catch(e){}}}
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
@@ -36,27 +35,6 @@ function showInv(){const it=invItems();if(!it.find(i=>i.id===invSel))invSel='boo
   <div class="ivd"><h4>${cur.n}</h4><p>${cur.d}</p>${cur.open?'<button class="opt go" id="hbo" style="margin-top:10px">OPEN THE HANDBOOK</button>':''}</div><button class="opt go" id="cl" style="margin-top:16px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.iv').forEach(b=>b.onclick=()=>{sfx.pick();invSel=b.dataset.id;showInv()});
   const o=$('#hbo');if(o)o.onclick=()=>{sfx.pick();openHandbook()};$('#cl').onclick=()=>{sfx.pick();board.hidden=true}}
-const CROSS_SVG=`<svg viewBox="0 30 320 270" font-family="'Patrick Hand','Comic Relief',cursive" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round">
-<path d="M160 14V286" stroke-width="1.5"/>
-<path d="M34 196V64h74v132"/><path d="M212 196V64h74v132"/>
-<g stroke="#e0a400"><path d="M52 100l-10-8M71 86V74M90 100l10-8M50 128H38M92 128h12M54 154l-10 8M88 154l10 8"/></g>
-<g transform="rotate(38 71 130)"><circle cx="71" cy="104" r="7"/><path d="M71 111v24M71 118l-10 7M71 118l10 7M71 135l-8 13M71 135l8 13"/></g>
-<path d="M90 176 Q120 286 160 282 Q200 286 230 176" stroke-dasharray="5 6"/>
-<g stroke-width="1.6"><g transform="translate(112 244) rotate(60) scale(.55)"><circle cx="0" cy="-20" r="7"/><path d="M0-13v22M0-6l-9 6M0-6l9 6M0 9l-7 12M0 9l7 12"/></g>
-<g transform="translate(160 262) rotate(180) scale(.55)"><circle cx="0" cy="-20" r="7"/><path d="M0-13v22M0-6l-9 6M0-6l9 6M0 9l-7 12M0 9l7 12"/></g>
-<g transform="translate(208 244) rotate(300) scale(.55)"><circle cx="0" cy="-20" r="7"/><path d="M0-13v22M0-6l-9 6M0-6l9 6M0 9l-7 12M0 9l7 12"/></g></g>
-<path d="M206 196h86" stroke-width="3"/><circle cx="249" cy="148" r="7"/><path d="M249 155v22M249 162l-10 8M249 162l10 8M249 177l-7 17M249 177l7 17"/>
-<path d="M238 130l-4-8M249 128v-9M260 130l4-8"/>
-<text x="160" y="232" text-anchor="middle" font-size="24" fill="#222" stroke="#f4efe1" stroke-width="7" style="paint-order:stroke">FLOATATION PORTAL</text></svg>`;
-const FINDER_SVG=`<svg viewBox="0 0 320 300" font-family="'Patrick Hand','Comic Relief',cursive" stroke-linecap="round">
-<rect x="150" y="34" width="22" height="40" rx="4" fill="none" stroke="#222" stroke-width="2"/>
-<circle cx="160" cy="160" r="86" fill="none" stroke="#222" stroke-width="2.4"/><circle cx="160" cy="160" r="70" fill="#e9e6df" stroke="#222" stroke-width="1.6"/>
-<g stroke="#bbb" stroke-width="1.4" fill="none"><path d="M110 130q20-14 36-6M180 196q22 2 32-14M120 186q10 10 22 8"/></g>
-<path d="M160 160L196 112" stroke="#111" stroke-width="4"/><circle cx="160" cy="160" r="5" fill="#111"/>
-<g fill="none" stroke="#222" stroke-width="1.8"><path d="M244 92Q226 100 200 114"/><path d="M196 114l10-2M196 114l2-9"/>
-<path d="M60 58Q110 50 148 52"/><path d="M148 52l-9-4M148 52l-8 5"/>
-<path d="M58 252Q92 240 116 214"/><path d="M116 214l-9 2M116 214l-1 9"/></g>
-<g fill="#222" font-size="22"><text x="236" y="84">NEEDLE</text><text x="14" y="62">CLIP</text><text x="16" y="270">GLASS</text></g></svg>`;
 const HB=[
  {tab:'RULES',pages:[
   `<h3>RULES</h3><p>1. Don't accept a case where there isn't a floatation portal.</p><p>2. Don't tell anyone about floatation portals. Adults won't believe you, and kids might try to find them without us.</p><p>3. Never reveal the culprit to the town at night.</p><p>4. Over there, nobody goes anywhere alone.</p><p>5. Take Polaroid photos of evidence.</p><p>6. No phones in floatation portals.</p><p class="pen">Nobody knows why. It's only ever been phones. Hopefully.</p><p>7. If you bring back something from a floatation portal, tell the agency immediately.</p>`,
@@ -113,6 +91,8 @@ function mainMenu(){const auto=store.get('sg_save_auto',null);
     {l:'New Game',cls:auto?'':'red',fn:newGameMenu},
     {l:'Chapter Select',fn:chapterMenu},
     {l:'Load Game',fn:()=>loadMenu(mainMenu)},
+    {l:'Achievements',s:achCount(),fn:()=>achMenu(mainMenu)},
+    {l:'How to Play',fn:()=>helpMenu(mainMenu)},
     {l:'Options',fn:()=>optionsMenu(mainMenu)}].filter(Boolean),closeMenu)}
 function newGameMenu(){const auto=store.get('sg_save_auto',null);if(!auto){closeMenu();startGame(null);return}
   showMenu('CASE FILES','New Game',[{note:'Start the case over from the beginning? Your save slots are kept, but the autosave will be replaced once you play.'},
@@ -147,6 +127,8 @@ function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Resume',cls:'red',fn:closeMenu},
   {l:'Save Game',fn:saveMenu},
   {l:'Load Game',fn:()=>loadMenu(pauseMenu)},
+  {l:'Achievements',s:achCount(),fn:()=>achMenu(pauseMenu)},
+  {l:'How to Play',fn:()=>helpMenu(pauseMenu)},
   {l:'Options',fn:()=>optionsMenu(pauseMenu)},
   {l:'Title Screen',fn:()=>{location.reload()}}],closeMenu)}
 function startChapter(n,snap){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();beginChapter(n,JSON.parse(JSON.stringify(snap)))}
