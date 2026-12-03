@@ -7,7 +7,9 @@ function clearBox(){if(typeof stage!=='undefined'&&stage.style.height)stage.styl
 function tap(fn){waitTap=fn}
 function onTap(e){if(e.target.closest('button'))return;if(typing){typing.finish();return}if(waitTap){const f=waitTap;waitTap=null;f()}}
 box.addEventListener('click',onTap);stage.addEventListener('click',onTap);cut.addEventListener('click',onTap);
-document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.target.closest('button')){e.preventDefault();onTap(e)}});
+/* Space and Enter read on, but never while a menu, board, or handbook is open, and never by re-pressing a choice that's still focused under a picture */
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(!menuEl.hidden||!board.hidden||!hbk.hidden||document.querySelector('.pick'))return;
+  const btn=e.target.closest('button');if(btn&&!(cut.hidden===false&&box.contains(btn)))return;e.preventDefault();if(btn)btn.blur();onTap({target:document.body})});
 function stopTyping(){if(typing){clearTimeout(typing.t);typing=null}}
 function typeInto(el,text,done){stopTyping();let i=0;const n=text.length;const me={t:0,finish(){clearTimeout(me.t);el.textContent=text;if(typing===me)typing=null;done&&done()}};typing=me;
   const step=()=>{if(typing!==me)return;i=Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)sfx.blip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
@@ -23,7 +25,7 @@ function addBond(w){const before=linesOf(w);S.bonds[w]=(S.bonds[w]||0)+1;sfx.bon
 /* the first time a file line or a stamp appears, a short how-to follows it */
 const TIPS={tipFile:['FRIEND FILES',"You just uncovered a new line in a friend's file. Spending time with someone builds your bond, and stronger bonds uncover more lines. Tap FRIENDS at the top of the screen to read every file you've opened."],tipStamp:['LIBRARY CARDS',"You just earned a stamp. Choices that use a skill stamp its library card, and every five stamps raises that skill a level. Higher levels open choices you couldn't pick before. Tap ITEMS, then OPEN THE HANDBOOK, and turn to CARDS to see them."]};
 function firstTip(k){if(S.flags[k])return;S.flags[k]=true;stack.push({ops:[{t:'howto',title:TIPS[k][0],x:TIPS[k][1]}],i:0})}
-function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350)return;sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
+function opts(list,hint){clearBox();if(hint){const h=document.createElement('p');h.className='hint';h.textContent=hint;box.appendChild(h)}const w=document.createElement('div');w.className='opts';box.appendChild(w);const t0=Date.now();for(const o of list){const b=document.createElement('button');b.className='opt'+(o.cls?' '+o.cls:'');b.textContent=o.label;b.onclick=()=>{if(Date.now()-t0<350||b.disabled)return;w.querySelectorAll('button').forEach(x=>x.disabled=true);sfx.pick();o.fn()};w.appendChild(b)}w.querySelector('button')?.focus({preventScroll:true})}
 
 let curCard=null;function showCard(cls,html){curCard=fxEl(cls,html,600000)}
 function dropCard(){if(!curCard)return;const c=curCard;curCard=null;c.classList.add('gone');setTimeout(()=>c.remove(),260)}
@@ -61,7 +63,6 @@ function exec(op,frame){
    case'explore':{clearBox();op.seen=op.seen||new Set();if(op.auto&&!op.spots.some(sp=>!sp.c||sp.c())){op.seen=null;return}
      for(const sp of op.spots){if(sp.c&&!sp.c())continue;const b=document.createElement('button');b.className='spot'+(op.seen.has(sp.id)?' seen':'')+(((sp.p?sp.p[0]:sp.x/4))<17?' sl':((sp.p?sp.p[0]:sp.x/4))>83?' sr':'');const px=sp.p?sp.p[0]:sp.x/4,py=sp.p?sp.p[1]:(sp.y-37.5)/2.25;b.style.left=px+'%';b.style.top=py+'%';b.innerHTML=`<i></i><b>${sp.l}</b>`;b.setAttribute('aria-label',sp.l);
        b.onclick=e=>{e.stopPropagation();sfx.pick();op.seen.add(sp.id);spotsEl.innerHTML='';frame.i--;run(sp.ops)};spotsEl.appendChild(b)}
-     requestAnimationFrame(edgeLabels);
      const ex=op.exit&&(!op.exit.c||op.exit.c());
      const h=document.createElement('p');h.className='hint';h.textContent=op.hint||'Tap a sparkle to look closer.';box.appendChild(h);if(world.scrollWidth>stage.clientWidth+20){const pn=$('#pan');pn.hidden=false;clearTimeout(pn.t);pn.t=setTimeout(()=>pn.hidden=true,2600)}
      if(ex){const w=document.createElement('div');w.className='opts';const b=document.createElement('button');b.className='opt go';b.textContent=op.exit.l;b.onclick=()=>{sfx.pick();spotsEl.innerHTML='';op.seen=null;next()};w.appendChild(b);box.appendChild(w)}
@@ -101,12 +102,6 @@ function cutTitle(){cut.hidden=false;cut.innerHTML=`<div class="cutbg" style="ba
   setTimeout(()=>{sfx.slam();cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_shop.webp)"></div><div class="folder"><div class="pol"><div style="background-image:url(art/bg_shop.webp)"></div></div><div class="ftitle">Long<br>Overdue</div><div class="fsub">LONG OVERDUE BOOKS<br>WESTHAVEN MALL, LOWER LEVEL</div><div class="aha">AHA!</div></div>`;
     setTimeout(()=>{const t=document.createElement('div');t.className='tapc';t.textContent='TAP TO CONTINUE';cut.appendChild(t);tap(()=>{cut.hidden=true;next()})},1300)},2200);return'wait'}
 function cutCal(op){sfx.slam();return showCut(`${op.bg?`<div class="cutbg" style="background-image:url(art/bg_${op.bg}.webp)"></div>`:''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b?`<div class="b">${op.b}</div>`:''}${op.s?`<div class="s">${op.s}</div>`:''}${op.cards?`<div class="cards">${op.cards.map(w=>`<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>`:''}</div>`,{tapAfter:1100})}
-function caseSvg(){const st=[[30,1],[75,1],[120,0],[30,1],[75,1],[120,2],[30,1],[75,1],[120,1]];let g=`<svg viewBox="0 0 150 150"><rect width="150" height="150" fill="#4a2c18"/><rect x="10" y="8" width="130" height="12" fill="#24150b"/><text x="75" y="17.5" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="8" fill="#e6c477" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs">RARE &amp; COLLECTIBLE</text><rect x="10" y="24" width="130" height="118" fill="#e9dcc0"/>`;
-  st.forEach(([x,k],i)=>{const r=Math.floor(i/3),yb=58+r*38;g+=`<rect x="10" y="${yb}" width="130" height="3" fill="#cfe4ea"/><path d="M${x-10} ${yb} L${x-4} ${yb-24} M${x+10} ${yb} L${x+4} ${yb-24} M${x-7} ${yb-8} H${x+7}" stroke="#8a5a32" stroke-width="2.2"/>`;
-   if(k===0)g+=`<rect x="${x-12}" y="${yb-30}" width="24" height="28" fill="#2f4d7a" stroke="#1a2a44"/><rect x="${x-9}" y="${yb-25}" width="18" height="3" fill="#d9b54a"/>`;
-   if(k===2)g+=`<rect x="${x-12}" y="${yb-30}" width="24" height="28" fill="#7a2230" stroke="#3a0f16"/><circle cx="${x}" cy="${yb-16}" r="5" fill="none" stroke="#d9b54a" stroke-width="1.2"/>`;
-   g+=`<rect x="${x-9}" y="${yb-5}" width="18" height="5" fill="#fff" stroke="#999" stroke-width=".5"/><text x="${x}" y="${yb-1.3}" font-family="Barlow,Arial,sans-serif" font-size="3.6" fill="#333" text-anchor="middle">$${[300,450,600,380,520,0,900,1200,0][i]||''}</text>`});
-  return g+`<rect x="10" y="24" width="130" height="118" fill="url(#gGlassI)"/><defs><linearGradient id="gGlassI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs><path d="M75 24 V142" stroke="#4a2c18" stroke-width="3"/><rect x="70" y="128" width="10" height="12" rx="1" fill="#d9b54a"/></svg>`}
 function cutBook(op){return showCut(`<div class="book"><h4>${op.title}</h4><div class="by">${op.by}</div>${op.x}</div>`,{tapAfter:600})}
 function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`,{tapAfter:700})}
 /* a full-screen picture for a choice's payoff; skipped quietly if the art isn't uploaded yet */
@@ -136,7 +131,7 @@ function pickSlot(op){spotsEl.innerHTML='';clearBox();$('#cal').textContent=op.c
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.pick();const sus=b.dataset.w;el.innerHTML=`<h2>Who comes along?</h2><div class="cards">${['sloane','beck','rafe'].map(w=>`<div class="card"><button data-w="${w}"><div class="p">${por(w)}</div>${NAMES[w]}</button></div>`).join('')}</div>`;
     el.querySelectorAll('button').forEach(p=>p.onclick=()=>{sfx.pick();el.remove();S.met.push(sus);S.partner=p.dataset.w;run([BD(p.dataset.w),...INTERVIEW[sus](),{t:'lazy',f:()=>RANKBEAT(p.dataset.w)}])})});
   return'wait'}
-['ov_atlas','ov_phones','ch1_card','ch2_card','menu_bg','hb_cover','paper_top','paper_tile','x_s1','x_s2','x_s4','x_b4','x_r4','x_t5','x_b1','x_b2','x_r1','x_r2','x_hand','x_needle','x_doorc','x_dooro','x_t1','x_t2','x_t3','x_t4','x_shoes'].forEach(n=>{const i=new Image();i.src='art/'+n+'.webp'});
+['ov_atlas','ov_phones','ch1_card','ch2_card','menu_bg','hb_cover','paper_top','paper_tile','x_s1','x_s2','x_s4','x_b4','x_r4','x_t5','x_b1','x_b2','x_r1','x_r2','x_hand','x_needle','x_doorc','x_dooro','x_t1','x_t2','x_t4','x_shoes'].forEach(n=>{const i=new Image();i.src='art/'+n+'.webp'});
 let HUM=null;function hum(m){const a=ac();if(!a||!soundOn)return;if(m===true){const g=a.createGain();g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.03,a.currentTime+1);g.connect(a.destination);const os=[60,120,180].map((f,k)=>{const o=a.createOscillator();o.frequency.value=f;const og=a.createGain();og.gain.value=[1,.35,.12][k];o.connect(og).connect(g);o.start();return o});HUM={g,os};return}
   if(!HUM)return;if(m==='swell'){HUM.g.gain.linearRampToValueAtTime(.07,a.currentTime+2.2);return}const h=HUM;HUM=null;h.g.gain.cancelScheduledValues(a.currentTime);h.g.gain.setValueAtTime(h.g.gain.value,a.currentTime);h.g.gain.linearRampToValueAtTime(.0001,a.currentTime+.08);setTimeout(()=>h.os.forEach(o=>{try{o.stop()}catch(e){}}),200)}
 function cutCross(){musicStop();clearBox();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=false;
@@ -185,11 +180,18 @@ ${[['s',30,19,33,0],['b',73,27,29,.25],['r',28,80,30,.45]].map(([k,x,y,h,d])=>`<
   setTimeout(()=>{const x=cut.querySelector('.xs');if(x&&!done)x.addEventListener('click',skip)},700);
   return'wait'}
 function cutRefl(cap){sfx.slam();return capCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`,cap,cap?1400:2200)}
-function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),c=S.clues.length,sc=c+b,g=sc>=15?'S':sc>=12?'A':sc>=9?'B':'C';
+/* clues each chapter can find, for the X of Y counts */
+const CH_CLUES={
+ 1:['Insurer suspects an insider','Only this shop','First stamp, three weeks ago','Lights on after closing','Abernathy wants the Greaves book','No forced lock','The gate works','Titles from the glass case','Overdue stamps from S.G. Library','Spare key in the register','Stamps in cheap books, thefts in expensive ones','Taped stack untouched','No new stamps on the stack','Photo of a stamp made with no one there'],
+ 2:['Pip started fading before we arrived',"Long Overdue price sticker in Pip's room"]};
+const chClues=(ch=CUR)=>(CH_CLUES[ch]||[]).filter(c=>S.clues.includes(c));
+/* rank scores every clue found so far plus bonds */
+function rankOf(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),sc=S.clues.length+b;return sc>=15?'S':sc>=12?'A':sc>=9?'B':'C'}
+function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),g=rankOf(),found=`${chClues().length} of ${(CH_CLUES[CUR]||[]).length}`;
   const head=`<h3>CASE REPORT</h3><div class="rgrade"><i>${g}</i><span>RANK<br>${({S:'SHARP AS A TACK',A:'TOP AGENT',B:'SOLID WORK',C:'STILL A ROOKIE'})[g]}</span></div>`;
-  if(CUR===2)return head+`<div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Suspicion</span><b>${S.sus||0} of ${SUS_MAX}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div>`;
+  if(CUR===2)return head+`<div class="rrow"><span>Clues found</span><b>${found}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Suspicion</span><b>${S.sus||0} of ${SUS_MAX}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div>`;
   const choice=S.clues.some(x=>/^Photo of a stamp/.test(x))?'Took the Polaroid':S.flags.ink?'Touched the ink':'Watched';
-  return head+`<div class="rrow"><span>Clues found</span><b>${c}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
+  return head+`<div class="rrow"><span>Clues found</span><b>${found}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div><div class="rrow"><span>The wet stamp</span><b>${choice}</b></div><div class="rrow"><span>Interviewed</span><b>${S.met.map(w=>NAMES[w]).join(', ')||'Nobody'}</b></div>`}
 const CHEND={1:{done:'CHAPTER ONE',next:"SAINT GRUESOME'S ACADEMY",hero:'p_gorgon',bg:'bg_hall'},2:{done:'CHAPTER TWO',next:'CHAPTER THREE',hero:'p_gorgon',bg:'bg_piproom'}};
 function cutEnd(){ambStop();sfx.slam();const E=CHEND[CUR]||CHEND[1];
   if(CUR===1)store.set('sg_ch1_end',{S:JSON.parse(JSON.stringify(S)),t:Date.now()});
@@ -220,6 +222,7 @@ function openFriends(w){if(w)ffSel=w;const fr=fileFriends();if(!fr.includes(ffSe
   <button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.ftabs button[data-w]').forEach(b=>b.onclick=()=>{sfx.pick();openFriends(b.dataset.w)});board.querySelector('#cl').onclick=()=>{sfx.pick();board.hidden=true}}
 $('#fb').onclick=()=>{sfx.pick();openFriends()};
-$('#bb').onclick=()=>{board.hidden=false;board.innerHTML=`<h2>Case board</h2><h3>CLUES</h3>${S.clues.length?S.clues.map(c=>`<div class="clue">${c}</div>`).join(''):'<p class="empty">Nothing yet.</p>'}<h3>LINES UNCOVERED</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
-  board.querySelectorAll('.clue').forEach((el,i)=>{if(i<S.clues.length)el.textContent=S.clues[i]});$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
-
+/* the case board lists this chapter's clues with its count, then clues carried over from earlier chapters */
+$('#bb').onclick=()=>{sfx.pick();board.hidden=false;const mine=CH_CLUES[CUR]||[],now=S.clues.filter(c=>mine.includes(c)),old=S.clues.filter(c=>!mine.includes(c));
+  board.innerHTML=`<h2>Case board</h2><h3>CLUES <span class="ccount">${now.length} OF ${mine.length} FOUND</span></h3>${now.length?now.map(()=>`<div class="clue"></div>`).join(''):'<p class="empty">Nothing yet.</p>'}${old.length?`<h3>EARLIER CHAPTERS</h3>${old.map(()=>`<div class="clue old"></div>`).join('')}`:''}<h3>LINES UNCOVERED</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
+  board.querySelectorAll('.clue').forEach((el,i)=>{el.textContent=[...now,...old][i]});$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
