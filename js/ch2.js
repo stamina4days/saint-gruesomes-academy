@@ -1,4 +1,10 @@
 /* Chapter Two: Transfer Students. Approved script, word for word. */
+/* questions for Pip in his room; the last one only shows if Tamsin caught him talking to the jars (Read People) */
+const PIPQ=lied=>[
+ {l:'"When did your glow start going out?"',ops:[Sy('pip',"Last Thursday. I remember because it was library day, and I couldn't see the shelves on the way back."),CL("Pip's fading started on library day")]},
+ {l:'"What happens on library day?"',ops:[Sy('pip',"Every first-year gets one book. Madame Ossaline stamps it, and she stamps you if you try to take two."),BD('pip')]},
+ {l:'"Has anybody else been in your room?"',ops:[Sy('pip',"Just Ottoline, for room checks. She never looks under the bed, though. She says it's beneath her.")]},
+ ...(lied?[{l:'"You said you were at dinner. Were you?"',ops:[N("Pip's glow went out and came back."),Sy('pip',"I was in the library. After hours. Don't tell Ottoline."),CL('Pip was in the library after hours'),{t:'stamp',k:'read'}]}]:[])];
 const SCRIPT2=[
  /* Scene 1: the hallway */
  {t:'monster'},{t:'chtitle',n:'CHAPTER TWO',title:'Transfer Students'},{t:'bg',id:'hall'},{t:'cal',x:'MON ???'},{t:'daystart'},
@@ -91,10 +97,10 @@ const SCRIPT2=[
  Sy('pip',"Well, now you do."),
  N("Ottoline wrote something down and walked away, and Pip's glow came back a little brighter than before."),
  {t:'explore',hint:'Tap a sparkle to look around with Pip.',spots:[
-  {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),{t:'set',k:'tLib'}]},
-  {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
+  {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),CL('The school library stamps everything'),{t:'set',k:'tLib'}]},
+  {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),CL('A student woke up with a shadow'),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
   {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
-  {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),{t:'set',k:'tStairs'}]}
+  {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),CL('Cold air at the attic stairs'),{t:'set',k:'tStairs'}]}
  ],exit:{l:'Keep walking',c:()=>S.flags.tLib&&S.flags.tStairs}},
  N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
  Sy('pip',"Sorry. It's been doing that."),
@@ -127,6 +133,7 @@ const SCRIPT2=[
      CL('Long Overdue price sticker in Pip\'s room'),
      Sy('pip',"That? It was just there one night when I got back from dinner. I don't know what it is."),
      IF(()=>((S.skills||{}).read||0)>0,[N("He said it to the jars instead of to me.")]),
+     IF(()=>((S.skills||{}).read||0)>0,[{t:'ask',hint:'Ask Pip.',doneLabel:"That's all for now",o:PIPQ(true)}],[{t:'ask',hint:'Ask Pip.',doneLabel:"That's all for now",o:PIPQ(false)}]),
      {t:'set',k:'scrap'}]}]}]}
  ],exit:{l:'Look at the photo',c:()=>!!S.flags.scrap}},
  {t:'polaroid',img:'polaroid_sticker'},
