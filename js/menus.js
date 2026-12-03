@@ -75,10 +75,13 @@ const LOCS={agency:'The Agency',shop:'Long Overdue Books',shopnight:'Long Overdu
 let CP=null,inGame=false;
 function checkpoint(i){if(i===0)return;const seen={};SC().forEach((o,k)=>{if(o.seen&&o.seen.size)seen[k]=[...o.seen]});
   CP={v:1,ch:CUR,i,S:JSON.parse(JSON.stringify(S)),seen,bg:curBg,cal:$('#cal').textContent,t:Date.now()};store.set('sg_save_auto',CP)}
-function loadCP(cp){setSkip(false);setAuto(false);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
+function loadCP(cp,recap){setSkip(false);setAuto(false);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(cp.S)));if(S.sus==null)S.sus=0;CUR=cp.ch||1;
   SC().forEach((o,k)=>{if(o.t==='explore')o.seen=cp.seen&&cp.seen[k]?new Set(cp.seen[k]):null});
   stopTyping();clearBox();dropCard();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;document.querySelectorAll('.pick').forEach(e=>e.remove());
-  stack=[];curBg='';drawBg(cp.bg||'black');susUpdate();$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SC(),i:cp.i});next()}
+  stack=[];curBg='';drawBg(cp.bg||'black');susUpdate();$('#cal').textContent=cp.cal||'';inGame=true;CP=cp;stack.push({ops:SC(),i:cp.i});if(recap&&lastTime())return;next()}
+/* loading a save opens on the last few lines read, so the player remembers where they were */
+function lastTime(){const L=(S.log||[]).slice(-3);if(!L.length)return false;showCut(`<div class="cutbg" style="background-image:url(art/bg_${curBg}.webp)"></div><div class="ltime"><div class="kick">LAST TIME</div>${L.map(([w])=>`<div class="tl${w?'':' nar'}">${w?'<b></b>':''}<p></p></div>`).join('')}</div>`,{tapAfter:500});
+  cut.querySelectorAll('.tl').forEach((el,i)=>{const [w,x]=L[i];if(w)el.querySelector('b').textContent=w.split('+').map(n=>NAMES[n]||n).join(' & ');el.querySelector('p').textContent=x});return true}
 function slotInfo(cp){if(!cp)return'Empty';const d=new Date(cp.t);return `${cp.cal} · ${LOCS[cp.bg]||''}<br>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}
 function flash(t){const f=document.createElement('div');f.className='msaved';f.textContent=t;$('#app').appendChild(f);sfx.thunk();setTimeout(()=>f.remove(),1100)}
 const menuEl=document.createElement('div');menuEl.className='menu';menuEl.hidden=true;
@@ -90,7 +93,7 @@ function showMenu(kick,title,items,back){menuEl.hidden=false;menuEl.innerHTML=`<
 function closeMenu(){menuEl.hidden=true;menuEl.innerHTML=''}
 function mainMenu(){const auto=store.get('sg_save_auto',null);
   showMenu('THE AFTER HOURS AGENCY','Main Menu',[
-    auto?{l:'Continue',s:auto.cal,cls:'red',fn:()=>{closeMenu();startGame(auto)}}:null,
+    auto?{l:'Continue',s:auto.cal,cls:'red',fn:()=>{closeMenu();startGame(auto,true)}}:null,
     {l:'New Game',cls:auto?'':'red',fn:newGameMenu},
     {l:'Chapter Select',fn:chapterMenu},
     {l:'Load Game',fn:()=>loadMenu(mainMenu)},
@@ -118,7 +121,7 @@ function pwMenu(onOk,back){menuEl.hidden=false;menuEl.innerHTML=`<div class="mk"
 function chapterMenu(){const open=ch2Open();menuEl.hidden=false;menuEl.innerHTML=`<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${open?`<button class="chc" id="ch2" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>`:`<div style="position:relative"><button class="chc lock" id="ch2" style="background-image:url(art/ch2_card.webp);cursor:pointer" aria-label="Chapter Two, locked"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></button><span class="soon">LOCKED</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>04</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>05</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>06</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>07</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>08</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>09</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>10</b><span>???</span><em>COMING SOON</em></div></div><button class="mback">BACK</button>`;
   menuEl.querySelector('#ch1').onclick=()=>{sfx.pick();closeMenu();startGame(null)};menuEl.querySelector('#ch2').onclick=()=>{sfx.pick();if(open){closeMenu();startChapter(2,ch2Snap())}else pwMenu(chapterMenu,chapterMenu)};menuEl.querySelector('.mback').onclick=()=>{sfx.pick();mainMenu()};menuEl.querySelector('#ch1').focus({preventScroll:true})}
 const SLOTS=[1,2,3,4,5];
-function loadMenu(back){const items=['auto',...SLOTS].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp)}}});
+function loadMenu(back){const items=['auto',...SLOTS].map(n=>{const cp=store.get('sg_save_'+n,null);return{l:n==='auto'?'Autosave':'Slot '+n,s:slotInfo(cp),cls:cp?'':'off',off:!cp,fn:()=>{closeMenu();startGame(cp,true)}}});
   if(SLOTS.some(n=>store.get('sg_save_'+n,null)))items.push({l:'Delete a Save',fn:()=>deleteMenu(back)});
   items.push({l:'Move Saves',s:'To or from another device',fn:()=>moveMenu(back)});
   showMenu('CASE FILES','Load Game',items,back)}
@@ -183,8 +186,8 @@ function pauseMenu(){showMenu(($('#cal').textContent||'PAUSED'),'Paused',[
   {l:'Options',fn:()=>optionsMenu(pauseMenu)},
   {l:'Title Screen',fn:()=>showMenu('PAUSED','Return to Title?',[{note:'The game autosaves as you play, so Continue on the main menu brings you back to this moment.'},{l:'Return to Title',cls:'red',fn:()=>{location.reload()}},{l:'Keep Playing',fn:closeMenu}],pauseMenu)}],closeMenu)}
 function startChapter(n,snap){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();beginChapter(n,JSON.parse(JSON.stringify(snap)))}
-function startGame(cp){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();
-  if(cp)loadCP(cp);else beginChapter(1,FRESH())}
+function startGame(cp,recap){ac();if(AC&&AC.state==='suspended')AC.resume();const st=$('#start');if(st)st.remove();
+  if(cp)loadCP(cp,recap);else beginChapter(1,FRESH())}
 $('#app').appendChild(menuEl);$('#app').appendChild(hbk);$('#iv').onclick=()=>{sfx.pick();showInv()};
 $('#go').onclick=e=>{e.stopPropagation();sfx.pick();mainMenu()};
 /* home-screen app: sw.js keeps the game working offline. Every visit saves the code it's running; the full download of pictures and music only happens once the game is installed. */
