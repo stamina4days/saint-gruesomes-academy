@@ -15,7 +15,6 @@ function skillOf(k){const n=(S.skills||{})[k]||0;return{n,lvl:Math.min(5,Math.fl
 function fileFriends(){const f=['sloane','beck','rafe'];if((S.met||[]).includes('wren'))f.push('wren');if((S.flags||{}).metDax)f.push('dax');return f}
 function linesOf(w){if(w==='wren')return (S.met||[]).includes('wren')?1+Math.floor(((S.bonds||{}).wren||0)/2):0;if(w==='dax')return (S.flags||{}).metDax?1+Math.floor(((S.bonds||{}).dax||0)/2):0;return Math.min(FILE_LEN,1+Math.floor(((S.bonds||{})[w]||0)/2))}
 function addStamp(k){S.skills=S.skills||{book:0,read:0,sneak:0,nerve:0,manners:0};S.skills[k]=(S.skills[k]||0)+1;const sk=SKILLS.find(x=>x[0]===k),st=skillOf(k);sfx.bond();
-  setTimeout(()=>{sfx.slam();fxEl('cardfx',`<div class="k">STAMP EARNED</div><div class="n"><span>${sk[1]}</span><span class="st">AHA!</span></div><div class="m">${st.inLvl===0?'LEVEL '+st.lvl:st.inLvl+' of 5 stamps'}</div>`,2900)},250)}
+  setTimeout(()=>{sfx.slam();fxEl('cardfx',`<div class="k">STAMP EARNED</div><div class="n"><span>${sk[1]}</span><span class="st">AHA!</span></div><div class="m">${st.inLvl===0?'LEVEL '+st.lvl:st.inLvl+' of 5 stamps'}</div>`,3900)},250);if(typeof firstTip==='function')firstTip('tipStamp')}
 const TAG={dax:"COMIC BOOK SHOP OWNER<br>THE AGENCY'S LANDLORD",tamsin:"THE NEWEST DETECTIVE<br>(THAT'S YOU)",sloane:'AGENCY LEADER',beck:'KEEPS THE NOTES',rafe:'ALWAYS DRAWING',pryce:'OWNER, LONG OVERDUE BOOKS',dunmore:'INSURANCE INVESTIGATOR',wren:'WORKS AFTERNOONS AND SATURDAYS',abernathy:'RARE BOOK COLLECTOR'};
 const NAMES={dax:'DAX',sloane:'SLOANE',beck:'BECK',rafe:'RAFE',pryce:'MR. PRYCE',dunmore:'MS. DUNMORE',wren:'WREN',abernathy:'MR. ABERNATHY',tamsin:'TAMSIN'};
-

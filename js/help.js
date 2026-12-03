@@ -1,0 +1,14 @@
+/* How to Play: one page for each main part of the game */
+const HELP=[
+ ['The Basics',["Tap anywhere to read on. When a line is finished, a red arrow shows in the corner of the text box. On a computer, you can also press the space bar or Enter.","When you can look around, sparkles appear on the scene. Tap one to look closer. If the scene is wider than your screen, swipe left and right to see all of it."]],
+ ['Choices and Questions',["Some moments give you a list of choices. What you pick can change what people tell you, what you find, and how your friends feel about you.","When you're questioning someone, you can usually ask more than one thing. A question disappears from the list once you've asked it."]],
+ ['Clues and the Case Board',["Anything important you learn becomes a clue, and a purple CLUE ADDED card shows up when you find one.","Tap BOARD at the top of the screen to see every clue you've found so far."]],
+ ['Items and the Handbook',["Tap ITEMS to see what you're carrying.","Your trainee handbook is in there too. Open it to read the agency rules, the how-to pages, your library cards, and your case notes."]],
+ ['Friend Files',["Every friend has a file, and spending time with them uncovers new lines in it. A yellow FILE UPDATED card shows up when you uncover one.","Tap FRIENDS at the top of the screen to read every file you've opened."]],
+ ['Library Cards and Skills',["You have five skills: Book Smarts, Read People, Sneak, Nerve, and Monster Manners.","Choices that use a skill stamp its library card. Every five stamps raises that skill a level, and higher levels open choices you couldn't pick before.","To see your cards, tap ITEMS, then OPEN THE HANDBOOK, and turn to CARDS."]],
+ ['Free Time',["Some afternoons give you free time. Pick one thing to do. Some choices stamp a library card, and some uncover a line in a friend's file. There's never time for everything."]],
+ ['Suspicion',["At Saint Gruesome's Academy, slipping up fills the suspicion meter in the corner of the screen.","If the meter fills all the way, you're caught, and you can try again from the start of that day."]],
+ ['Saving',["The game saves on its own as you play, and Continue on the title screen picks up where you left off.","Tap MENU during the game to save in one of three slots, load an earlier save, or change the options."]]];
+function helpMenu(back){showMenu('HOW TO PLAY','How to Play',HELP.map(([t,ps])=>({l:t,fn:()=>showMenu('HOW TO PLAY',t,ps.map(x=>({note:x})),()=>helpMenu(back))})),back)}
+/* add How to Play above Options in the main menu and the pause menu */
+{const show=showMenu;showMenu=function(kick,title,items,back){if(title==='Main Menu'||title==='Paused'){items=items.slice();const k=items.findIndex(x=>x&&x.l==='Options');items.splice(k<0?items.length:k,0,{l:'How to Play',fn:()=>helpMenu(title==='Main Menu'?mainMenu:pauseMenu)})}return show(kick,title,items,back)}}
