@@ -48,6 +48,11 @@ function achScan(op){if(!inGame)return;
 {const cpo=cutPolaroid;cutPolaroid=function(img){remember('pics',img||'polaroid');return cpo(img)}}
 {const cg=caught;caught=function(){unlock('runt');return cg()}}
 {const ce=cutEnd;cutEnd=function(){if(rankOf()==='S')unlock('rankS');if(CUR===2&&!(S.sus>0))unlock('model');return ce()}}
+/* look-around scenes tucked inside other steps (a choice, a group of steps) start fresh after a load or a new chapter */
+function clearNested(ops,top){(ops||[]).forEach(o=>{if(!o||typeof o!=='object')return;if(o.t==='explore'&&!top)o.seen=null;clearNested(o.ops);clearNested(o.el);(o.o||[]).forEach(x=>clearNested(x.ops));(o.spots||[]).forEach(x=>clearNested(x.ops))})}
+const clearAllNested=()=>Object.values(CHAPTERS).forEach(c=>clearNested(c,true));
+{const bc=beginChapter;beginChapter=function(...a){clearAllNested();return bc(...a)}}
+{const lc=loadCP;loadCP=function(...a){clearAllNested();return lc(...a)}}
 /* the Achievements page */
 function achMenu(back){const n=ACH.filter(a=>GOT[a.id]).length;menuEl.hidden=false;
   menuEl.innerHTML=`<div class="mk">${n} OF ${ACH.length} UNLOCKED</div><h2>Achievements</h2><div class="achs">${ACH.map(a=>{const g=!!GOT[a.id],sec=a.hide&&!g;return`<div class="ach${g?' on':''}"><span class="ai">${sec?'<i>?</i>':`<img src="art/${a.img}.webp" alt="">`}</span><span class="at"><b>${sec?'???':a.t}</b><small>${sec?'Keep playing to find this one.':a.d}</small></span>${g?'<em>UNLOCKED</em>':''}</div>`}).join('')}</div><button class="mback">BACK</button>`;
