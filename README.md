@@ -65,6 +65,7 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `js/help.js`: How to Play
 - `js/achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
 - `js/ambient.js`: scene effects and portrait reactions
+- `js/secrets.js`: the hidden secrets and their page in the Scrapbook
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
