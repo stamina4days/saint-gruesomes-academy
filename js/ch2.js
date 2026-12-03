@@ -5,6 +5,15 @@ const PIPQ=lied=>[
  {l:'"What happens on library day?"',ops:[Sy('pip',"Every first-year gets one book. Madame Ossaline stamps it, and she stamps you if you try to take two."),BD('pip')]},
  {l:'"Has anybody else been in your room?"',ops:[Sy('pip',"Just Ottoline, for room checks. She never looks under the bed, though. She says it's beneath her.")]},
  ...(lied?[{l:'"You said you were at dinner. Were you?"',ops:[N("Pip's glow went out and came back."),Sy('pip',"I was in the library. After hours. Don't tell Ottoline."),CL('Pip was in the library after hours'),{t:'stamp',k:'read'}]}]:[])];
+/* the deduction at the end of the chapter, built like Chapter One's: two wrong answers a teammate rules out, then prove it with a clue */
+const DEDUCE2=()=>[{t:'choice',o:[
+  {l:'"We brought it in on our shoes."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('beck',"It was under his bed before we ever got here."),{t:'lazy',f:DEDUCE2}]},
+  {l:'"Ottoline put it there."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('rafe',"She'd have written it down first."),{t:'lazy',f:DEDUCE2}]},
+  {l:'"Pip brought it up here himself."',ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE2}]}]}];
+const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the library after hours']);
+const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:S.clues.map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
+/* "That's all for now" only shows once the first question has been asked, so every player leaves with a clue that proves the deduction */
+const PIPASK=lied=>({t:'ask',hint:'Ask Pip.',o:PIPQ(lied),get doneLabel(){return this.asked&&this.asked.has('"When did your glow start going out?"')?"That's all for now":null}});
 const SCRIPT2=[
  /* Scene 1: the hallway */
  {t:'monster'},{t:'chtitle',n:'CHAPTER TWO',title:'Transfer Students'},{t:'bg',id:'hall'},{t:'cal',x:'MON ???'},{t:'daystart'},
@@ -133,11 +142,12 @@ const SCRIPT2=[
      CL('Long Overdue price sticker in Pip\'s room'),
      Sy('pip',"That? It was just there one night when I got back from dinner. I don't know what it is."),
      IF(()=>((S.skills||{}).read||0)>0,[N("He said it to the jars instead of to me.")]),
-     IF(()=>((S.skills||{}).read||0)>0,[{t:'ask',hint:'Ask Pip.',doneLabel:"That's all for now",o:PIPQ(true)}],[{t:'ask',hint:'Ask Pip.',doneLabel:"That's all for now",o:PIPQ(false)}]),
+     IF(()=>((S.skills||{}).read||0)>0,[PIPASK(true)],[PIPASK(false)]),
      {t:'set',k:'scrap'}]}]}]}
  ],exit:{l:'Look at the photo',c:()=>!!S.flags.scrap}},
  {t:'polaroid',img:'polaroid_sticker'},
  N("Sloane held the Polaroid up to the lamp while it developed, and the four of us leaned in until our heads were touching. Something from Long Overdue Books had made it all the way to the top of the north tower, and it had gotten here before we did."),
+ Sy('sloane',"So how did a sticker from Long Overdue get under Pip's bed?"),{t:'lazy',f:DEDUCE2},
  {t:'end'}
 ];
 CHAPTERS[2]=SCRIPT2;
