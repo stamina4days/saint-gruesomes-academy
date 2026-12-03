@@ -15,3 +15,6 @@ function helpMenu(back){showMenu('HOW TO PLAY','Training',HELP.map(([t,w],i)=>({
 function helpCard(i,back){const [t,w,ps,mk]=HELP[i];menuEl.hidden=false;
   menuEl.innerHTML=`<div class="mk">TRAINING ${String(i+1).padStart(2,'0')} OF ${HELP.length}</div><h2>${t}</h2><div class="tcard"><div class="tcoach"><img src="art/d_${w}.webp" alt=""><b>${NAMES[w]}</b></div><ul class="tlist">${ps.map(p=>`<li>${p}</li>`).join('')}</ul><div class="tmock">${mk}</div></div><div class="tnav"><button id="tpv" ${i?'':'disabled'}>‹ PREV</button><button id="tls">ALL</button><button id="tnx" ${i<HELP.length-1?'':'disabled'}>NEXT ›</button></div>`;
   $('#tpv').onclick=()=>{sfx.pick();helpCard(i-1,back)};$('#tnx').onclick=()=>{sfx.pick();helpCard(i+1,back)};$('#tls').onclick=()=>{sfx.pick();helpMenu(back)}}
+/* how-to cards that pop up during play: shorter Library Cards text, and the scene shrinks so a long card is never cut off on phones */
+TIPS.tipStamp[1]="You just earned a stamp. Every five stamps in a skill raises it a level and opens new choices. To see your cards, tap ITEMS, then OPEN THE HANDBOOK, then CARDS.";
+{const ex=exec;exec=function(op,frame){const r=ex(op,frame);if(op&&op.t==='howto'){fitOpts();setTimeout(fitOpts,450)}return r}}
