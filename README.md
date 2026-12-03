@@ -25,17 +25,19 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 
 - **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
 - **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught. Saving over a slot or deleting one asks first.
-- **Text history and skip:** LOG rereads recent lines, and SKIP speeds through lines you've already read, stopping at anything new and at every choice.
+- **Text history, auto, and skip:** LOG rereads recent lines, AUTO reads on by itself, and SKIP speeds through lines you've already read, stopping at anything new and at every choice.
 - **Home screen and offline:** add the game to your phone's home screen to play it like an app. Once it's added, it downloads everything it needs to play with no connection.
 - **Chapter Select:** bonds, stamps, clues, and items carry from one chapter to the next. Locked chapters open with a password.
 - **End of a chapter:** a case report with your rank and how many clues you found out of the chapter's total, then continue, replay the chapter, save, load, or go to the main menu.
 - **Achievements:** thirteen to unlock, two of them secret. A banner pops up when you earn one, and the game remembers your clues and choices across playthroughs.
+- **Scrapbook:** every picture you've unlocked, from free-time moments to case Polaroids, kept to look at again.
 - **How to Play:** ten training cards, each coached by a member of the team.
 - **Friend files:** bonding with a friend uncovers lines in their file, up to eight each.
 - **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
 - **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
-- **Options:** sound, music volume, text speed, text size, and screen size.
+- **Options:** sound, music volume, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes.
+- **Credits:** from the main menu.
 
 ## Running it yourself
 
@@ -57,7 +59,7 @@ Open `index.html` through a web server, since music won't load from a plain file
 - `js/ch2.js`: Chapter Two's script
 - `js/menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
 - `js/help.js`: How to Play
-- `js/achieve.js`: achievements and what the game remembers across playthroughs
+- `js/achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
