@@ -26,6 +26,9 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
 - **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught. Saving over a slot or deleting one asks first.
 - **Text history, auto, and skip:** LOG rereads recent lines, AUTO reads on by itself, and SKIP speeds through lines you've already read, stopping at anything new and at every choice.
+- **Keyboard and controller:** the arrow keys or a controller's d-pad move between choices, sparkles, and menus. Enter, Space, or A picks, and Escape or B goes back.
+- **Hints:** if you're stuck in a room, the sparkles you haven't checked yet start to pulse.
+- **Recaps:** loading a save shows the last few lines you read, and starting Chapter Two from Chapter Select opens with a short recap of Chapter One.
 - **Home screen and offline:** add the game to your phone's home screen to play it like an app. Once it's added, it downloads everything it needs to play with no connection.
 - **Chapter Select:** bonds, stamps, clues, and items carry from one chapter to the next. Locked chapters open with a password.
 - **End of a chapter:** a case report with your rank and how many clues you found out of the chapter's total, then continue, replay the chapter, save, load, or go to the main menu.
@@ -36,7 +39,7 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
 - **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
-- **Options:** sound, music volume, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes.
+- **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes.
 - **Credits:** from the main menu.
 
 ## Running it yourself
