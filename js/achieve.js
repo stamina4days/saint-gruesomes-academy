@@ -22,7 +22,7 @@ function remember(k,v){if(!MEM[k].includes(v)){MEM[k].push(v);store.set('sg_mem'
 const hasAll=(k,list)=>list.every(x=>MEM[k].includes(x));
 /* the pop-up: a dark banner slides down from the top, one at a time */
 const achQ=[];let achBusy=false;
-function unlock(id){if(GOT[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;GOT[id]=Date.now();store.set('sg_ach',GOT);achQ.push(a);if(!achBusy)achNext()}
+function unlock(id){if(GOT[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;GOT[id]=Date.now();store.set('sg_ach',GOT);buzz(30);achQ.push(a);if(!achBusy)achNext()}
 function achNext(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;
   const p=document.createElement('div');p.className='achpop';p.innerHTML=`<span class="ai"><img src="art/${a.img}.webp" alt=""></span><span class="at"><small>ACHIEVEMENT UNLOCKED</small><b>${a.t}</b></span>`;
   $('#app').appendChild(p);try{sfx.bond()}catch(e){}setTimeout(()=>p.classList.add('out'),3600);setTimeout(()=>{p.remove();achNext()},4100)}

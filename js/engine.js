@@ -33,14 +33,16 @@ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;i
   const btn=e.target.closest('button');if(btn&&!(cut.hidden===false&&box.contains(btn)))return;e.preventDefault();if(btn)btn.blur();onTap({target:document.body})});
 function stopTyping(){if(typing){clearTimeout(typing.t);typing=null}}
 function typeInto(el,text,done){stopTyping();let i=0;const n=text.length;const me={t:0,finish(){clearTimeout(me.t);el.textContent=text;if(typing===me)typing=null;done&&done()}};typing=me;
-  const step=()=>{if(typing!==me)return;i=skipping?n:Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)sfx.blip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
+  const step=()=>{if(typing!==me)return;i=skipping?n:Math.min(n,i+TXTSTEP[OPT.text]);el.textContent=text.slice(0,i);if(i%6===0)voiceBlip();if(i>=n){typing=null;done&&done()}else me.t=setTimeout(step,16)};step()}
 function fitLine(d,text){const tx=d.querySelector('.txt');if(!tx)return;stage.style.height='';tx.textContent=text;const need=box.scrollHeight+12,have=box.clientHeight;if(need>have)stage.style.height=Math.max(170,stage.clientHeight-(need-have))+'px';tx.textContent=''}
 function showLine(kind,who,text){clearBox();const d=document.createElement('div');d.className='line '+kind;
   if(kind==='say'){d.innerHTML=`<div class="por">${porT(who)}</div><div class="who">${NAMES[who]}</div><p class="txt"></p>`}else d.innerHTML='<p class="txt"></p>';
-  box.appendChild(d);qbar.hidden=false;seeLine(who,text);fitLine(d,text);typeInto(d.querySelector('.txt'),text,()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)});if(kind==='say')flap(true,who,Math.min(7000,Math.max(900,text.length*62)))}
+  box.appendChild(d);qbar.hidden=false;curVoice=kind==='say'?who.replace(/c$/,''):'nar';seeLine(who,text);fitLine(d,text);typeInto(d.querySelector('.txt'),text,()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)});if(kind==='say')flap(true,who,Math.min(7000,Math.max(900,text.length*62)))}
 function toast(kind,text){const t=document.createElement('div');t.className='toast '+kind;t.textContent=text;sw.appendChild(t);setTimeout(()=>t.remove(),2700)}
 function fxEl(cls,html,ms){const e=document.createElement('div');e.className=cls;e.innerHTML=html;sw.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
-function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);sfx.thunk();sfx.clue();fxEl('csplash',`<small>CLUE ADDED</small><b>${c}</b>`,2300)}}
+/* a short buzz on Android phones for big moments (Options, Vibration) */
+function buzz(p){try{if(OPT.buzz&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}}
+function addClue(c){if(!S.clues.includes(c)){S.clues.push(c);buzz([30,40,30]);sfx.thunk();sfx.clue();fxEl('csplash',`<small>CLUE ADDED</small><b>${c}</b>`,2300)}}
 function addBond(w){const before=linesOf(w);S.bonds[w]=(S.bonds[w]||0)+1;sfx.bond();const after=linesOf(w);
   if(after>before){const txt=(FILES[w]||[])[after-1];setTimeout(()=>{sfx.slam();fxEl('cardfx file',`<div class="k">FILE UPDATED</div><div class="n"><span>${NAMES[w]}, line ${after}</span></div>${txt?`<div class="ln">${txt}</div>`:''}`,3900)},350);firstTip('tipFile')}else toast('bond','BOND: '+NAMES[w]+' +1')}
 /* the first time a file line or a stamp appears, a short how-to follows it */
@@ -65,7 +67,7 @@ function exec(op,frame){
    case'cal':{const c=$('#cal');if(c.textContent!==op.x){c.textContent=op.x;c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}return}
    case'clue':addClue(op.x);return;
    case'bond':addBond(op.w);return;
-   case'stamp':if(op.k){addStamp(op.k);return}return cutStamp();
+   case'stamp':if(op.k){addStamp(op.k);buzz(40);return}return cutStamp();
    case'cutin2':{panelEl.innerHTML=`<div class="cutin left">${porT(op.l)}</div><div class="cutin right">${porT(op.r)}</div>`;sfx.slam();return}
    case'howto':{clearBox();const d=document.createElement('div');d.className='line howto';d.innerHTML=`<b>${op.title}</b><p class="txt">${op.x}</p>`;box.appendChild(d);qbar.hidden=false;seeLine('',op.title+'. '+op.x);setTimeout(()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(next)},400);return'wait'}
    case'set':S.flags[op.k]=op.v===undefined?true:op.v;drawBg();susUpdate();return;
@@ -129,7 +131,7 @@ function cutStamp(){sfx.thunk();return showCut(`<div class="stampv">S.G. LIBRARY
 function capOf(f){const c=[];while(f.ops[f.i]&&f.ops[f.i].t==='n')c.push(f.ops[f.i++].x);return c.length?c:null}
 /* a full-screen picture with the narration typed over it in a caption box */
 function capCut(html,cap,delay){if(!cap)return showCut(html,{tapAfter:delay});cut.hidden=false;cut.innerHTML=html+'<div class="line nar piccap"><p class="txt"></p></div>';const d=cut.querySelector('.piccap'),fin=()=>{cut.hidden=true;cut.innerHTML='';next()};
-  const show=k=>{d.querySelector('.more')?.remove();seeLine('',cap[k]);typeInto(d.querySelector('.txt'),cap[k],()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(k+1<cap.length?()=>show(k+1):fin)})};
+  const show=k=>{d.querySelector('.more')?.remove();curVoice='nar';seeLine('',cap[k]);typeInto(d.querySelector('.txt'),cap[k],()=>{const m=document.createElement('i');m.className='more';d.appendChild(m);tap(k+1<cap.length?()=>show(k+1):fin)})};
   setTimeout(()=>{if(cut.hidden)return;d.classList.add('in');show(0)},delay);return'wait'}
 function cutPic(img,cap){const i=new Image();i.onload=()=>{sfx.pick();capCut(`<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,cap,cap?500:900)};i.onerror=()=>{if(cap)stack[stack.length-1].i-=cap.length;next()};i.src=`art/${img}.webp`;return'wait'}
 function cutPolaroid(img){sfx.pick();return showCut(`<div class="polar2"><img src="art/${img||'polaroid'}.webp" alt=""></div>`,{tapAfter:2600})}
@@ -141,8 +143,8 @@ function quickCross(){musicStop();clearBox();panelEl.innerHTML='';cut.hidden=fal
 /* suspicion meter: a bar on the stage, shown only at Saint Gruesome's once it has been introduced */
 const susEl=document.createElement('div');susEl.id='sus';susEl.hidden=true;sw.appendChild(susEl);
 function susUpdate(){const on=!!(S.flags&&S.flags.susOn)&&SGBG.has(curBg);susEl.hidden=!on;if(!on)return;const n=Math.min(SUS_MAX,S.sus||0);susEl.innerHTML=`<b>SUSPICION</b><span>${Array.from({length:SUS_MAX},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`}
-function addSus(n){S.sus=Math.min(SUS_MAX,(S.sus||0)+n);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();toast('sus','SUSPICION +'+n);susUpdate();susEl.classList.remove('hit');void susEl.offsetWidth;susEl.classList.add('hit')}
-function caught(){setSkip(false);setAuto(false);ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
+function addSus(n){S.sus=Math.min(SUS_MAX,(S.sus||0)+n);buzz(60);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake');sfx.thunk();toast('sus','SUSPICION +'+n);susUpdate();susEl.classList.remove('hit');void susEl.offsetWidth;susEl.classList.add('hit')}
+function caught(){setSkip(false);setAuto(false);buzz([80,60,160]);ambStop();musicStop();sfx.slam();clearBox();cut.hidden=false;
   cut.innerHTML=`<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
   const day=store.get('sg_save_day',null);const go=f=>()=>{sfx.pick();cut.hidden=true;cut.innerHTML='';f()};
   $('#cgD').onclick=go(()=>{if(day)startGame(day);else location.reload()});$('#cgL').onclick=()=>{sfx.pick();loadMenu(caught)};$('#cgM').onclick=go(()=>{mainMenu()});$('#cgQ').onclick=()=>{location.reload()};return'wait'}
@@ -153,7 +155,7 @@ function pickSlot(op){spotsEl.innerHTML='';clearBox();setSkip(false);$('#cal').t
     el.querySelectorAll('button').forEach(p=>p.onclick=()=>{sfx.pick();el.remove();S.met.push(sus);S.partner=p.dataset.w;run([BD(p.dataset.w),...INTERVIEW[sus](),{t:'lazy',f:()=>RANKBEAT(p.dataset.w)}])})});
   return'wait'}
 ['ov_atlas','ov_phones','ch1_card','ch2_card','menu_bg','hb_cover','paper_top','paper_tile','x_s1','x_s2','x_s4','x_b4','x_r4','x_t5','x_b1','x_b2','x_r1','x_r2','x_hand','x_needle','x_doorc','x_dooro','x_t1','x_t2','x_t4','x_shoes'].forEach(n=>{const i=new Image();i.src='art/'+n+'.webp'});
-let HUM=null;function hum(m){const a=ac();if(!a||!soundOn)return;if(m===true){const g=a.createGain();g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.03,a.currentTime+1);g.connect(a.destination);const os=[60,120,180].map((f,k)=>{const o=a.createOscillator();o.frequency.value=f;const og=a.createGain();og.gain.value=[1,.35,.12][k];o.connect(og).connect(g);o.start();return o});HUM={g,os};return}
+let HUM=null;function hum(m){const a=ac();if(!a||!soundOn)return;if(m===true){const g=a.createGain();g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.03,a.currentTime+1);g.connect(sfxOut());const os=[60,120,180].map((f,k)=>{const o=a.createOscillator();o.frequency.value=f;const og=a.createGain();og.gain.value=[1,.35,.12][k];o.connect(og).connect(g);o.start();return o});HUM={g,os};return}
   if(!HUM)return;if(m==='swell'){HUM.g.gain.linearRampToValueAtTime(.07,a.currentTime+2.2);return}const h=HUM;HUM=null;h.g.gain.cancelScheduledValues(a.currentTime);h.g.gain.setValueAtTime(h.g.gain.value,a.currentTime);h.g.gain.linearRampToValueAtTime(.0001,a.currentTime+.08);setTimeout(()=>h.os.forEach(o=>{try{o.stop()}catch(e){}}),200)}
 function cutCross(){musicStop();clearBox();spotsEl.innerHTML='';panelEl.innerHTML='';cut.hidden=false;
   cut.innerHTML=`<div class="xs"><div class="xm" id="xm"></div>
