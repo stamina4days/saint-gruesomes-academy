@@ -28,8 +28,6 @@ html[data-screen=desktop] #start .logo{width:46%;padding:40px 0 0 56px}
 html[data-screen=desktop] #start .mir .fl{font-size:84px}
 html[data-screen=desktop] #start .go-wrap{width:40%;padding:0 0 44px 56px;text-align:left}
 html[data-screen=desktop] #start .note{margin:12px 0 0}
-html[data-screen=desktop] #start .team{left:47%;right:5%;top:16%;height:84%}
-html[data-screen=desktop] #start .shset{left:47%;right:5%;--vw:4.8px;top:2%}
 html[data-screen=desktop] .duecard{left:84%;top:250px;width:110px}
 html[data-screen=desktop] .sband{top:52%;height:34%}
 

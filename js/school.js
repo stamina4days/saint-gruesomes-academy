@@ -19,8 +19,3 @@ function fileFriends(){const f=['sloane','beck','rafe'];if((S.met||[]).includes(
 function linesOf(w){const F=S.flags||{},B=S.bonds||{};if(w==='pip')return F.metPip?Math.min(FILE_LEN,1+Math.floor((B.pip||0)/2)):0;if(w==='ottoline')return F.metOtto?(skillOf('manners').lvl>=3?Math.min(FILE_LEN,1+Math.floor((B.ottoline||0)/2)):1):0;if(w==='wren')return (S.met||[]).includes('wren')?1+Math.floor(((S.bonds||{}).wren||0)/2):0;if(w==='dax')return (S.flags||{}).metDax?1+Math.floor(((S.bonds||{}).dax||0)/2):0;return Math.min(FILE_LEN,1+Math.floor(((S.bonds||{})[w]||0)/2))}
 /* free-time payoff pictures for Chapter One's food court (art/ft_ch1_*.webp; skipped until uploaded) */
 {const FT1={'Split a pretzel with Beck':'ft_ch1_beck','Sit with Rafe while he sketches':'ft_ch1_rafe','Go over the case with Sloane':'ft_ch1_sloane','People-watch by the fountain':'ft_ch1_fountain'};SCRIPT.forEach(o=>{if(o.t==='choice')o.o.forEach(c=>{if(FT1[c.l])c.ops.unshift({t:'pic',img:FT1[c.l]})})})}
-/* talking frames can animate more than one speaker at once (two people talking over each other) */
-flap=function(on,who,ms){clearTimeout(flapT);clearTimeout(flapEnd);document.querySelectorAll('.tp').forEach(t=>t.classList.remove('talk'));if(!on)return;
-  const sel='.line .tp'+(who?[].concat(who).map(w=>`,.cutin .tp[data-w="${w}"]`).join(''):''),set=v=>document.querySelectorAll(sel).forEach(t=>t.classList.toggle('talk',v));let o=false;
-  const step=()=>{o=!o;set(o);flapT=setTimeout(step,o?90+Math.random()*60:70+Math.random()*90)};step();
-  flapEnd=setTimeout(()=>{clearTimeout(flapT);set(false)},ms||1500)};
