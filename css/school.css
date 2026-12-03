@@ -107,3 +107,13 @@ html[data-screen=desktop] .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .credits .cr b{font:400 28px/1 Anton,sans-serif;color:#fff;letter-spacing:.02em}.credits .thx{font:400 22px/1 Anton,sans-serif;color:#fff;margin-top:10px}
 .scode{display:block;width:100%;box-sizing:border-box;height:150px;resize:none;font:600 12px/1.4 'Courier Prime',monospace;padding:10px;margin:0 0 12px;border:3px solid #fff;background:#0c0b10;color:#fff;word-break:break-all}
 .scode:focus{outline:none;border-color:var(--red)}
+/* LOG stays reachable while exploring; AUTO and SKIP don't apply there */
+.qbar.exp #qauto,.qbar.exp #qskip{display:none}
+/* hint when stuck */
+.spot.nudge i{animation:nudge .7s ease-in-out infinite alternate}.spot.nudge b{background:var(--red);color:#fff}
+.opt.nudge{animation:nudgeo .7s ease-in-out infinite alternate}
+@keyframes nudge{to{transform:scale(1.9)}}@keyframes nudgeo{to{box-shadow:0 0 0 4px var(--red),0 0 18px 4px rgba(224,24,45,.7)}}
+html.noflash .spot.nudge i,html.noflash .opt.nudge{animation:none}html.noflash .opt.nudge{box-shadow:0 0 0 4px var(--red)}
+/* the LAST TIME card shown when a save loads */
+.ltime{position:relative;z-index:2;width:min(92%,440px);display:flex;flex-direction:column;gap:8px;text-align:left}
+.ltime .kick{align-self:flex-start;margin-bottom:6px}

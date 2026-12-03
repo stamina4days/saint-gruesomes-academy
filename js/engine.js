@@ -3,11 +3,15 @@
 let stack=[],typing=null,waitTap=null;
 function run(ops){stack.push({ops,i:0});next()}
 function next(){while(stack.length){const f=stack[stack.length-1];if(f.i>=f.ops.length){stack.pop();continue}if(stack.length===1&&f.ops===SC()&&inGame)checkpoint(f.i);const op=f.ops[f.i++];if(exec(op,f)==='wait')return}}
-function clearBox(){if(typeof stage!=='undefined'&&stage.style.height)stage.style.height='';if(typeof flap==='function')flap(false);stopTyping();waitTap=null;box.innerHTML='';spotsEl.innerHTML=''}
+function clearBox(){clearTimeout(nudgeT);qbar.classList.remove('exp');if(typeof stage!=='undefined'&&stage.style.height)stage.style.height='';if(typeof flap==='function')flap(false);stopTyping();waitTap=null;box.innerHTML='';spotsEl.innerHTML=''}
 function tap(fn){waitTap=fn;if(skipping)setTimeout(()=>{if(skipping&&waitTap===fn){waitTap=null;fn()}},90);else if(autoOn)autoArm(fn)}
 /* ---------- text history and skip ---------- */
 /* the last lines shown are kept in S.log, so saves carry them; lines read on this device are remembered (sg_read) so SKIP knows where to stop */
-const LOGMAX=80;let READ=null,skipping=false,autoOn=false,autoT=0;
+const LOGMAX=80;let READ=null,skipping=false,autoOn=false,autoT=0,nudgeT=0;
+/* hint when stuck: after 30 seconds in a room without a tap, the sparkles still unseen pulse; if every one is seen, the way out pulses instead */
+let NUDGE_MS=30000;
+function armNudge(){clearTimeout(nudgeT);nudgeT=setTimeout(function go(){if(!menuEl.hidden||!board.hidden||!hbk.hidden){nudgeT=setTimeout(go,2000);return}
+  const left=spotsEl.querySelectorAll('.spot:not(.seen)'),out=box.querySelector('.opt.go');if(left.length&&!out)left.forEach(s=>s.classList.add('nudge'));else if(out)out.classList.add('nudge')},NUDGE_MS)}
 const rd=()=>READ||(READ=new Set(store.get('sg_read',[])));
 const rkey=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
 function seeLine(who,text){S.log=S.log||[];S.log.push([who||'',text]);if(S.log.length>LOGMAX)S.log.splice(0,S.log.length-LOGMAX);
@@ -85,13 +89,13 @@ function exec(op,frame){
      const list=op.o.map(o=>({label:o.l,cls:op.asked.has(o.l)?'done':'',fn:()=>{op.asked.add(o.l);frame.i--;run(o.ops)}}));
      if(op.doneLabel)list.push({label:op.doneLabel,cls:'go',fn:()=>{op.asked=null;next()}});
      opts(list,op.hint);return'wait'}
-   case'explore':{clearBox();setSkip(false);qbar.hidden=true;op.seen=op.seen||new Set();if(op.auto&&!op.spots.some(sp=>!sp.c||sp.c())){op.seen=null;return}
+   case'explore':{clearBox();setSkip(false);qbar.hidden=false;qbar.classList.add('exp');op.seen=op.seen||new Set();if(op.auto&&!op.spots.some(sp=>!sp.c||sp.c())){op.seen=null;return}
      for(const sp of op.spots){if(sp.c&&!sp.c())continue;const b=document.createElement('button');b.className='spot'+(op.seen.has(sp.id)?' seen':'')+(((sp.p?sp.p[0]:sp.x/4))<17?' sl':((sp.p?sp.p[0]:sp.x/4))>83?' sr':'');const px=sp.p?sp.p[0]:sp.x/4,py=sp.p?sp.p[1]:(sp.y-37.5)/2.25;b.style.left=px+'%';b.style.top=py+'%';b.innerHTML=`<i></i><b>${sp.l}</b>`;b.setAttribute('aria-label',sp.l);
        b.onclick=e=>{e.stopPropagation();sfx.pick();op.seen.add(sp.id);spotsEl.innerHTML='';frame.i--;run(sp.ops)};spotsEl.appendChild(b)}
      const ex=op.exit&&(!op.exit.c||op.exit.c());
      const h=document.createElement('p');h.className='hint';h.textContent=op.hint||'Tap a sparkle to look closer.';box.appendChild(h);if(world.scrollWidth>stage.clientWidth+20){const pn=$('#pan');pn.hidden=false;clearTimeout(pn.t);pn.t=setTimeout(()=>pn.hidden=true,2600)}
      if(ex){const w=document.createElement('div');w.className='opts';const b=document.createElement('button');b.className='opt go';b.textContent=op.exit.l;b.onclick=()=>{sfx.pick();spotsEl.innerHTML='';op.seen=null;next()};w.appendChild(b);box.appendChild(w)}
-     return'wait'}
+     armNudge();return'wait'}
    case'title':return cutTitle();
    case'calflip':return cutCal(op);
    case'book':return cutBook(op);
@@ -254,3 +258,26 @@ $('#fb').onclick=()=>{sfx.pick();openFriends()};
 $('#bb').onclick=()=>{sfx.pick();board.hidden=false;const mine=CH_CLUES[CUR]||[],now=S.clues.filter(c=>mine.includes(c)),old=S.clues.filter(c=>!mine.includes(c));
   board.innerHTML=`<h2>Case board</h2><h3>CLUES <span class="ccount">${now.length} OF ${mine.length} FOUND</span></h3>${now.length?now.map(()=>`<div class="clue"></div>`).join(''):'<p class="empty">Nothing yet.</p>'}${old.length?`<h3>EARLIER CHAPTERS</h3>${old.map(()=>`<div class="clue old"></div>`).join('')}`:''}<h3>LINES UNCOVERED</h3>${meters()}<button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.clue').forEach((el,i)=>{el.textContent=[...now,...old][i]});$('#cl').onclick=()=>{board.hidden=true};$('#cl').focus()};
+
+/* ---------- keyboard and controller ---------- */
+/* arrow keys (or a controller's d-pad and left stick) move between the buttons on top; Escape (or B) goes back or opens the menu; A taps */
+function navLayer(){if(!menuEl.hidden)return[menuEl];if(!hbk.hidden)return[hbk];if(!board.hidden)return[board];const p=document.querySelector('.pick');if(p)return[p];
+  const st=$('#start');if(st&&document.body.contains(st))return[st];if(!cut.hidden&&cut.querySelector('button'))return[cut];return[spotsEl,box,qbar]}
+function navItems(){return navLayer().flatMap(l=>[...l.querySelectorAll('button,input,textarea,[tabindex="0"]')]).filter(b=>!b.disabled&&b.offsetParent!==null&&!b.closest('[hidden]'))}
+function navMove(d){const L=navItems();if(!L.length)return;const i=L.indexOf(document.activeElement);const n=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;L[n].focus({preventScroll:false});L[n].scrollIntoView({block:'nearest'})}
+function navBack(){if(!menuEl.hidden){const b=menuEl.querySelector('.mback');if(b)b.click();else if(inGame)closeMenu();return}
+  if(!hbk.hidden){hbk.querySelector('.x')?.click();return}if(!board.hidden){board.querySelector('#cl')?.click();return}
+  if(inGame&&!document.querySelector('.pick')&&cut.hidden)$('#snd').click()}
+function navPress(){const a=document.activeElement;if(a&&a!==document.body&&navItems().includes(a)){a.click();return}
+  const sp=$('#splash');if(sp){sp.click();return}if(menuEl.hidden&&board.hidden&&hbk.hidden)onTap({target:document.body})}
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&e.key!=='Escape')return;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();navMove(1)}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();navMove(-1)}else if(e.key==='Escape'){e.preventDefault();navBack()}});
+let padOn=false;const padPrev={};
+function padLoop(){const P=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);if(!P.length){padOn=false;return}
+  for(const g of P){const b=k=>!!(g.buttons[k]&&g.buttons[k].pressed),ay=g.axes[1]||0,ax=g.axes[0]||0;
+    const now={up:b(12)||ay<-.6,down:b(13)||ay>.6,left:b(14)||ax<-.6,right:b(15)||ax>.6,a:b(0),bk:b(1),st:b(9)},was=padPrev[g.index]||{};
+    if(now.up&&!was.up||now.left&&!was.left)navMove(-1);if(now.down&&!was.down||now.right&&!was.right)navMove(1);
+    if(now.a&&!was.a)navPress();if(now.bk&&!was.bk)navBack();if(now.st&&!was.st){if(menuEl.hidden&&inGame)$('#snd').click();else navBack()}
+    padPrev[g.index]=now}
+  requestAnimationFrame(padLoop)}
+addEventListener('gamepadconnected',()=>{if(!padOn){padOn=true;requestAnimationFrame(padLoop)}});
