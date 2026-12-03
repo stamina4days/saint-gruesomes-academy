@@ -85,3 +85,23 @@ html[data-screen=desktop] .qbar{right:20px;bottom:22px}
 .tl b{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--red);margin-bottom:5px}
 .tl p{margin:0;font:600 calc(15px*var(--ts,1))/1.4 Barlow,sans-serif;white-space:pre-line}
 .tl.nar{background:#1d1d24;color:#ddd}
+/* comfort options */
+html.noshake .shake,html.noshake .xsh.shake,html.noshake #splash .sp-stage,html.noshake #sus.hit,html.noshake .pwin.shk{animation:none!important}
+html.noflash .wipe,html.noflash .xw2{display:none!important}
+html.noflash #start.swg .shset,html.noflash .mir.gl .fl,html.noflash .pt-flick,html.noflash .pt-glow,html.noflash .qbar button.on{animation:none!important}
+html.easyfont .txt,html.easyfont .opt,html.easyfont .tl p,html.easyfont .tlist li,html.easyfont .mnote,html.easyfont .hint,html.easyfont .ivd p,html.easyfont .ach small,html.easyfont .credits p{font-family:'Atkinson Hyperlegible',Verdana,sans-serif!important;letter-spacing:0}
+/* scrapbook */
+.sbook{overflow-y:auto;overflow-x:hidden;flex:1;padding:4px 8px 10px}.sbook h3{font:800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#ff6b7a;margin:6px 0 10px}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+html[data-screen=desktop] .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spic{all:unset;box-sizing:border-box;display:flex;flex-direction:column;background:#f1e9d4;padding:6px 6px 8px;box-shadow:4px 4px 0 #000;cursor:pointer;transform:rotate(-1.5deg)}
+.spic:nth-child(even){transform:rotate(1.5deg)}
+.spic img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#222}
+.spic span{font:700 13px/1.2 'Courier Prime',monospace;color:#1a1a1a;margin-top:6px}
+.spic.lock{cursor:default;background:#2a2a32}.spic.lock i{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;font:400 40px Anton,sans-serif;color:#555;font-style:normal;background:#1d1d24}.spic.lock span{color:#777}
+.spic:focus-visible{outline:3px solid var(--red)}
+.sview{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}.sview img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:6px 6px 0 #000}
+/* credits */
+.credits{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.credits p{font:600 17px/1.4 Barlow,sans-serif;color:#ddd;margin:0}.credits .cr small{display:block;font:800 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.2em;color:#ff6b7a;margin-bottom:6px}
+.credits .cr b{font:400 28px/1 Anton,sans-serif;color:#fff;letter-spacing:.02em}.credits .thx{font:400 22px/1 Anton,sans-serif;color:#fff;margin-top:10px}
