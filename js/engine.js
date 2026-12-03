@@ -201,9 +201,12 @@ const CH_CLUES={
  1:['Insurer suspects an insider','Only this shop','First stamp, three weeks ago','Lights on after closing','Abernathy wants the Greaves book','No forced lock','The gate works','Titles from the glass case','Overdue stamps from S.G. Library','Spare key in the register','Stamps in cheap books, thefts in expensive ones','Taped stack untouched','No new stamps on the stack','Photo of a stamp made with no one there'],
  2:['The school library stamps everything','A student woke up with a shadow','Cold air at the attic stairs','Pip started fading before we arrived',"Long Overdue price sticker in Pip's room","Pip's fading started on library day",'Pip was in the library after hours']};
 const chClues=(ch=CUR)=>(CH_CLUES[ch]||[]).filter(c=>S.clues.includes(c));
-/* rank scores every clue found so far plus bonds */
-function rankOf(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),sc=S.clues.length+b;return sc>=15?'S':sc>=12?'A':sc>=9?'B':'C'}
-function report(){const b=S.bonds.sloane+S.bonds.beck+S.bonds.rafe+(S.bonds.pip||0),g=rankOf(),found=`${chClues().length} of ${(CH_CLUES[CUR]||[]).length}`;
+/* each chapter is ranked on its own clues plus the bonds earned during it (S.bond0 holds the bonds at the chapter's start) */
+const RANKS={1:[15,12,9],2:[10,8,6]};
+const bondSum=o=>['sloane','beck','rafe','pip'].reduce((n,w)=>n+((o||{})[w]||0),0);
+function chBonds(){const z=S.bond0||(CUR>1&&(store.get('sg_ch'+(CUR-1)+'_end',null)||{}).S||{}).bonds;return bondSum(S.bonds)-bondSum(z)}
+function rankOf(){const sc=chClues().length+chBonds(),[s,a,b]=RANKS[CUR]||RANKS[1];return sc>=s?'S':sc>=a?'A':sc>=b?'B':'C'}
+function report(){const b=chBonds(),g=rankOf(),found=`${chClues().length} of ${(CH_CLUES[CUR]||[]).length}`;
   const head=`<h3>CASE REPORT</h3><div class="rgrade"><i>${g}</i><span>RANK<br>${({S:'SHARP AS A TACK',A:'TOP AGENT',B:'SOLID WORK',C:'STILL A ROOKIE'})[g]}</span></div>`;
   if(CUR===2)return head+`<div class="rrow"><span>Clues found</span><b>${found}</b></div><div class="rrow"><span>Bonds earned</span><b>${b}</b></div><div class="rrow"><span>Suspicion</span><b>${S.sus||0} of ${SUS_MAX}</b></div><div class="rrow"><span>Packed</span><b>${S.item||'Nothing'}</b></div>`;
   const choice=S.clues.some(x=>/^Photo of a stamp/.test(x))?'Took the Polaroid':S.flags.ink?'Touched the ink':'Watched';
@@ -224,7 +227,7 @@ function cutEnd(){setSkip(false);qbar.hidden=true;ambStop();sfx.slam();const E=C
     $('#replay').onclick=()=>{sfx.pick();beginChapter(CUR,CUR===1?FRESH():ch2Snap())};
     $('#esave').onclick=()=>{sfx.pick();saveMenu(closeMenu)};$('#eload').onclick=()=>{sfx.pick();loadMenu(closeMenu)};$('#emenu').onclick=()=>{sfx.pick();mainMenu()}},2600);return'wait'}
 function beginChapter(n,snap){setSkip(false);stopTyping();clearBox();dropCard();stack=[];cut.hidden=true;cut.innerHTML='';cut.style.overflowY='';board.hidden=true;panelEl.innerHTML='';spotsEl.innerHTML='';
-  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;
+  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,snap);S.bonds=S.bonds||{};S.flags=S.flags||{};if(S.sus==null)S.sus=0;S.bond0=JSON.parse(JSON.stringify(S.bonds));
   CUR=n;SC().forEach(o=>{if(o.t==='explore')o.seen=null});inGame=true;curBg='';drawBg('black');run(SC())}
 
 /* ---------- case board ---------- */
