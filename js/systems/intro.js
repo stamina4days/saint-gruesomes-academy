@@ -269,12 +269,33 @@ function shotOpenDoor() {
   /* the song dips on its seventh beat: everything goes dark for a beat before the title */
   introT(3 * BEAT, () => introShot('', 'iblack'));
 }
+/* the title card: the gorgon's grin behind red and black shards, the three words slammed down one per half beat
+   like ransom-note cutouts, and a library stamp, LONG OVERDUE, thumped across them on the third beat */
 function shotTitle() {
-  introShot(
-    `<div class="slash" style="top:34%"></div><div class="ititle"><div class="slam">${slamText("SAINT GRUESOME'S")}</div><div class="slam iacad">${slamText('ACADEMY')}</div></div>`,
-    'icenter'
+  const d = ms => `animation-delay:${ms}ms`;
+  const s = introShot(
+    `${ibg('op_mirror5', 'transform-origin:62% 28%;background-position:60% 10%')}<div class="ithalf"></div>` +
+      `<div class="itshard itk" style="${d(0)}"></div><div class="itshard itr" style="${d(80)}"></div>` +
+      `<div class="itkick" style="${d(1200)}">THE AFTER HOURS AGENCY</div>` +
+      `<div class="itwords">` +
+      `<div class="itw itw1" style="${d(0)}"><span>SAINT</span></div>` +
+      `<div class="itw itw2" style="${d(BEAT / 2)}"><span>GRUESOME'S</span></div>` +
+      `<div class="itw itw3" style="${d(BEAT)}"><span>ACADEMY</span></div>` +
+      `</div>` +
+      `<div class="itstamp" style="${d(2 * BEAT)}"><span>LONG OVERDUE</span></div>`,
+    'ititle2'
   );
+  s.querySelector('.ibg').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1.1)' }], { duration: 4 * BEAT, easing: 'ease-out', fill: 'forwards' });
   sfx.slam();
+  introT(BEAT / 2, () => sfx.slam());
+  introT(BEAT, () => {
+    sfx.slam();
+    introGlitch();
+  });
+  introT(2 * BEAT, () => {
+    sfx.thunk();
+    if (OPT.shake) s.animate([{ transform: 'translate(0,6px)' }, { transform: 'translate(0,-3px)' }, { transform: 'none' }], { duration: 220 });
+  });
 }
 
 /* ---------- playing and skipping ---------- */

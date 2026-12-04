@@ -191,3 +191,147 @@ html[data-screen='desktop'] .intro.iglitch .ishot {
   color: #fff;
   text-shadow: 0 0 10px var(--red);
 }
+
+/* ---------- the title card ---------- */
+.ititle2 .ibg {
+  filter: brightness(0.78) saturate(1.2) contrast(1.1);
+}
+/* halftone dots and a red wash over the grin */
+.ithalf {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.55) 1.2px, transparent 1.6px) 0 0 / 6px 6px,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(224, 24, 45, 0.2) 45%, rgba(0, 0, 0, 0.85) 85%);
+}
+.itshard {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  transform-origin: left center;
+  animation: itshard 0.35s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.itk {
+  top: 53%;
+  height: 25%;
+  background: rgba(0, 0, 0, 0.88);
+  --rot: -14deg;
+  box-shadow: 0 0 0 3px var(--red);
+}
+.itr {
+  top: 81%;
+  height: 2.5%;
+  background: var(--red);
+  --rot: -14deg;
+}
+@keyframes itshard {
+  from {
+    transform: rotate(var(--rot)) scaleX(0);
+  }
+  to {
+    transform: rotate(var(--rot)) scaleX(1);
+  }
+}
+.itkick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(8% + env(safe-area-inset-top));
+  text-align: center;
+  font:
+    800 clamp(13px, calc(var(--vw, 1vw) * 3.6), 20px) 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.4em;
+  color: #fff;
+  text-shadow: 0 0 12px var(--red);
+  animation: fadeIn 0.6s both;
+}
+.itwords {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 51%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: rotate(-8deg);
+}
+.itw {
+  animation: itslam 0.26s cubic-bezier(0.2, 0.9, 0.2, 1.2) both;
+}
+.itw span {
+  display: inline-block;
+  font:
+    400 clamp(40px, calc(var(--vw, 1vw) * 13), 92px)/0.95 Anton,
+    sans-serif;
+  letter-spacing: 0.02em;
+  padding: 4px 14px 2px;
+}
+.itw1 {
+  align-self: flex-start;
+}
+.itw1 span {
+  background: #fff;
+  color: #000;
+  transform: rotate(-3deg);
+  box-shadow: 6px 6px 0 var(--red);
+}
+.itw2 {
+  align-self: center;
+}
+.itw2 span {
+  font-size: clamp(46px, calc(var(--vw, 1vw) * 14.5), 110px);
+  color: #fff;
+  background: transparent;
+  text-shadow:
+    4px 4px 0 var(--red),
+    8px 8px 0 #000;
+  padding: 0 4px;
+}
+.itw3 {
+  align-self: flex-end;
+}
+.itw3 span {
+  background: var(--red);
+  color: #fff;
+  transform: rotate(2deg);
+  box-shadow: -6px 6px 0 #000;
+}
+@keyframes itslam {
+  from {
+    transform: scale(2.4) rotate(6deg);
+    opacity: 0;
+  }
+}
+/* the library's due-date stamp, thumped on at an angle */
+.itstamp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 88%;
+  text-align: center;
+  animation: itstamp 0.22s cubic-bezier(0.3, 0, 0.3, 1.4) both;
+}
+.itstamp span {
+  display: inline-block;
+  transform: rotate(9deg);
+  font:
+    400 clamp(22px, calc(var(--vw, 1vw) * 7.5), 50px)/1 Anton,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  padding: 6px 18px;
+  border: 5px solid var(--red);
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  mix-blend-mode: screen;
+  filter: url(#spInk);
+}
+@keyframes itstamp {
+  from {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
