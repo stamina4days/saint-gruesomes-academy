@@ -121,3 +121,6 @@ html.noflash .spot.nudge i,html.noflash .opt.nudge{animation:none}html.noflash .
 .ncard{top:5%}
 /* the mirror reveal: with a caption, the portrait sits near the top so the caption never covers her face */
 #cut:has(.piccap) .refl{align-self:flex-start;margin-top:4vh;width:auto;height:min(50vh,calc(66vw * 4 / 3))}
+/* SWIPE TO LOOK AROUND sits above the LOG, AUTO, and SKIP buttons; an earlier pop-up card fades when the next one arrives */
+.pan{bottom:52px}
+.fxgone{opacity:0!important;transition:opacity .25s}
