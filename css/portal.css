@@ -194,6 +194,14 @@ html[data-screen='desktop'] .px.pglitch .pshot {
   background: radial-gradient(ellipse at 30% 50%, rgba(90, 170, 255, 0.75), transparent 70%);
 }
 
+/* the Finder glowing in Sloane's hand on the way home */
+.pfglow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 60% 47%, rgba(90, 160, 255, 0.55), transparent 32%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
 /* the light coming up through the carpet as it splits */
 .pcrack {
   position: absolute;

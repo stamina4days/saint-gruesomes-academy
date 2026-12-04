@@ -79,7 +79,8 @@ function flap(on, who, ms) {
 const IMG = {
   comics: 'comics',
   food: 'food',
-  door: 'door',
+  /* the old door screen is gone; a save made there opens on the hallway behind it */
+  door: 'hall',
   agency: 'agency',
   shop: 'shop',
   shopnight: 'shopnight',
