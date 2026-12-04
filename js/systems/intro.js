@@ -1,7 +1,7 @@
 /* The opening: a 33-second motion comic over the title music, like an anime opening.
    Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
-   Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
+   The only sound is the title music. Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
@@ -70,22 +70,17 @@ function introDuo(base, alt, flashes) {
 function shotStamp() {
   const s = introShot(ibg('op_stamp'));
   s.querySelector('.ibg').animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
-  sfx.thunk();
 }
 /* the Finder: Sloane's hand in the dark shop, flashing to her feathered hand on the other side */
 function shotFinder() {
   const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1, 2]);
   introT(30, () => s.querySelector('.xh').classList.add('on'));
-  introT(BEAT / 2, () => {
-    for (let i = 0; i < 10; i++) tone(2400, 0.02, 'square', 0.02, i * 0.09);
-  });
 }
 /* the door: the closet door's line of light, flashing to the arched door opening */
 function shotLine() {
   const s = introDuo(ibg('cx_line') + '<div class="iglow"></div>', 'rt_open', [1]);
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }], { duration: 2 * BEAT, easing: 'ease-in', fill: 'forwards' });
   s.querySelector('.iglow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2 * BEAT, fill: 'forwards' });
-  tone(880, 1.2, 'sine', 0.03);
 }
 /* stepping into the light: the doorway's glow rises softly over them (no flash to white) */
 function shotStep() {
@@ -134,7 +129,6 @@ function shotChar([w, name, wide]) {
   m.animate(steps.map(([a, b, o]) => ({ clipPath: icut(a, b), offset: o })), { duration: d, fill: 'forwards', easing: 'ease-out' });
   band.animate(steps.map(([a, b, o]) => ({ clipPath: iband(a, b), offset: o })), { duration: d, fill: 'forwards', easing: 'ease-out' });
   [h, m].forEach(l => l.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: d, fill: 'forwards', easing: 'ease-out' }));
-  sfx.slam();
   introT(d * 0.75, introGlitch);
 }
 /* the four beats before the window: the carpet splits and falls on both sides, the shadow, the lake, and the fall */
@@ -146,7 +140,6 @@ function shotFlash(i) {
       introT((k * BEAT) / 4, () => {
         const s = introShot(ibg(n), 'iflash');
         s.querySelector('.ibg').animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: BEAT / 4, fill: 'forwards' });
-        if (k === 0) sfx.thunk();
         if (k === 2) introGlitch();
       })
     );
@@ -172,10 +165,9 @@ function shotFlash(i) {
 function shotWindow() {
   const s = introShot(ibg('ch1_mirror', 'transform-origin:72% 52%') + '<div class="rain"></div>', 'imirror');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(2.4)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
-  tone(98, 1.4, 'sine', 0.1);
 }
 /* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
-   op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin (a hiss).
+   op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin.
    On the drop, one lightning strike lights that same look cold white, then the light dies down to almost nothing.
    The grin is saved for after the dark: the screen goes black, and two beats later the lights come back on
    the fanged grin with every snake turned toward Tamsin (op_mirror5).
@@ -202,14 +194,11 @@ function shotMirror() {
   /* the break: her eyes slide toward Tamsin */
   introT(BEAT, () => {
     frames[1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' });
-    noise(520, 0.07, 5200, 'highpass');
   });
   /* the drop: one strike of lightning, and the light dies */
   introT(2 * BEAT, () => {
     frames[1].getAnimations().forEach(x => x.cancel());
     show(OPT.flash ? 'strike' : 'slide');
-    sfx.slam();
-    noise(1600, 0.28, 160);
     introGlitch();
     w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
   });
@@ -223,7 +212,6 @@ function shotMirror() {
     show('grin');
     black.getAnimations().forEach(x => x.cancel());
     black.style.opacity = 0;
-    sfx.slam();
     introGlitch();
     w.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1.18)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   });
@@ -250,7 +238,6 @@ function shotTeam() {
 function shotArrive() {
   const s = introDuo(ibg('cx_door1'), 'rt_walk', [1]);
   s.querySelector('.ibg').animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
-  sfx.slam();
 }
 /* no flash to the trip-home grab here: that's the other side of the same door, so its handle is on the left */
 function shotReach() {
@@ -259,13 +246,11 @@ function shotReach() {
 }
 function shotGrab() {
   introShot(ibg('cx_door4'));
-  sfx.thunk();
 }
 function shotOpenDoor() {
   const s = introShot(ibg('cx_door5', 'transform-origin:80% 45%') + '<div class="iwhite iblue"></div>');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }], { duration: 3 * BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
   s.querySelector('.iblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 0.45 }], { duration: 3 * BEAT, fill: 'forwards' });
-  tone(880, 1.4, 'sine', 0.03);
   /* the song dips on its seventh beat: everything goes dark for a beat before the title */
   introT(3 * BEAT, () => introShot('', 'iblack'));
 }
@@ -286,14 +271,8 @@ function shotTitle() {
     'ititle2'
   );
   s.querySelector('.ibg').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1.1)' }], { duration: 4 * BEAT, easing: 'ease-out', fill: 'forwards' });
-  sfx.slam();
-  introT(BEAT / 2, () => sfx.slam());
-  introT(BEAT, () => {
-    sfx.slam();
-    introGlitch();
-  });
+  introT(BEAT, introGlitch);
   introT(2 * BEAT, () => {
-    sfx.thunk();
     if (OPT.shake) s.animate([{ transform: 'translate(0,6px)' }, { transform: 'translate(0,-3px)' }, { transform: 'none' }], { duration: 220 });
   });
 }
