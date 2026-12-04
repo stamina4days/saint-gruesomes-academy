@@ -1,4 +1,5 @@
-/* The opening: a 28-second motion comic over the title music, like an anime opening.
+/* The opening: a 27-second motion comic over the title music, like an anime opening.
+   Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
    It plays once, the first time the splash is tapped on a device (sg_intro), and again from Extras, Replay Intro.
    Tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
@@ -20,8 +21,9 @@ const INTRO_CAST = [
   ['rafe', 'RAFE', 1],
   ['tamsin', 'TAMSIN']
 ];
-const INTRO_CHAR_MS = 2300,
-  INTRO_FLASH_MS = 600;
+const BEAT = 625,
+  INTRO_CHAR_MS = 4 * BEAT,
+  INTRO_FLASH_MS = BEAT;
 let introOn = null;
 
 /* ---------- shots ---------- */
@@ -53,13 +55,13 @@ function shotStamp() {
 function shotMall() {
   const s = introShot(ibg('bg_lowerlevel', 'background-position:0% 50%') + '<div class="idark"></div>');
   s.querySelector('.ibg').animate([{ backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' }], {
-    duration: 2800,
+    duration: 4 * BEAT,
     easing: 'ease-in-out',
     fill: 'forwards'
   });
   s.querySelector('.idark').animate(
     [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 0.25, offset: 0.31 }, { opacity: 0.25, offset: 0.55 }, { opacity: 0.5, offset: 0.56 }, { opacity: 0.5, offset: 0.8 }, { opacity: 0.78, offset: 0.81 }, { opacity: 0.78 }],
-    { duration: 2800, fill: 'forwards' }
+    { duration: 4 * BEAT, fill: 'forwards' }
   );
 }
 function shotChar([w, name, wide]) {
@@ -71,18 +73,20 @@ function shotChar([w, name, wide]) {
   const [h, m] = s.querySelectorAll('.ibg'),
     band = s.querySelector('.iband'),
     d = INTRO_CHAR_MS;
+  /* the human picture alone for the first beat, the slash sweeps in, then snaps mostly monster on the fourth beat */
   const steps = [
     [135, 115, 0],
-    [62, 38, 0.22],
-    [62, 38, 0.58],
-    [34, 10, 0.6],
+    [135, 115, 0.25],
+    [62, 38, 0.42],
+    [62, 38, 0.74],
+    [34, 10, 0.76],
     [34, 10, 1]
   ];
   m.animate(steps.map(([a, b, o]) => ({ clipPath: icut(a, b), offset: o })), { duration: d, fill: 'forwards', easing: 'ease-out' });
   band.animate(steps.map(([a, b, o]) => ({ clipPath: iband(a, b), offset: o })), { duration: d, fill: 'forwards', easing: 'ease-out' });
   [h, m].forEach(l => l.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: d, fill: 'forwards', easing: 'ease-out' }));
   sfx.slam();
-  introT(d * 0.6, introGlitch);
+  introT(d * 0.75, introGlitch);
 }
 const FLASHES = [
   () => ibg('bg_piproom', 'filter:brightness(.35)') + '<img class="ipip" src="art/d_pip.webp" alt="">',
@@ -107,20 +111,37 @@ function shotFlash(i) {
     );
   introGlitch();
 }
+/* the last beat before the team: Tamsin and the gorgon in the window (op_mirror), held through the music's break,
+   with a push in on the drop two beats later. Until that picture is uploaded, the mirror from Chapter One stands in. */
+let mirrorArt = false;
 function shotMirror() {
-  introShot(ibg('bg_hall', 'filter:brightness(.3)') + `<div class="refl">${por('gorgon')}<div class="rain"></div></div>`, 'icenter');
+  if (!mirrorArt) {
+    introShot(ibg('bg_hall', 'filter:brightness(.3)') + `<div class="refl">${por('gorgon')}<div class="rain"></div></div>`, 'icenter');
+    return;
+  }
+  const s = introShot(ibg('op_mirror') + '<div class="rain"></div>', 'imirror');
+  const bg = s.querySelector('.ibg');
+  bg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
+  introT(2 * BEAT, () => {
+    bg.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.16)' }], { duration: 4 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+    sfx.slam();
+    introGlitch();
+  });
 }
 function shotTeam() {
   const s = introShot(
     `<div class="iwrap"><img class="iteam" src="art/tg_human.webp" alt=""><img class="iteam im" src="art/tg_monster.webp" alt=""></div>`,
     'iteamshot'
   );
-  s.querySelector('.iwrap').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }], { duration: 3000, easing: 'ease-in', fill: 'forwards' });
-  const mon = s.querySelector('.im');
-  [500, 1100, 1550, 1900, 2150, 2350, 2500, 2620, 2720, 2800].forEach((t, k) =>
+  s.querySelector('.iwrap').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
+  /* one picture shows at a time, so nothing from the human picture shows around the monster one */
+  const [hum, mon] = s.querySelectorAll('.iteam');
+  [1, 2, 2.5, 3, 3.25, 3.5, 3.75, 3.875].map(b => b * BEAT).forEach((t, k) =>
     introT(t, () => {
-      mon.style.opacity = k % 2 ? 0 : 1;
-      if (k % 2 === 0) introGlitch();
+      const m = k % 2 === 0;
+      mon.style.opacity = m ? 1 : 0;
+      hum.style.opacity = m ? 0 : 1;
+      if (m) introGlitch();
     })
   );
 }
@@ -141,11 +162,15 @@ function introT(ms, fn) {
     }, ms)
   );
 }
-const introLoad = () =>
+const introLoad = () => {
   INTRO_ART.forEach(n => {
     const i = new Image();
     i.src = 'art/' + n + '.webp';
   });
+  const m = new Image();
+  m.onload = () => (mirrorArt = true);
+  m.src = 'art/op_mirror.webp';
+};
 function playIntro(onDone) {
   if (introOn) return;
   introLoad();
@@ -155,26 +180,26 @@ function playIntro(onDone) {
   $('#app').appendChild(el);
   introOn = { el, timers: [], onDone };
   el.addEventListener('click', () => endIntro());
-  let t = 0;
-  introT(t, shotStamp);
-  t += 2600;
-  introT(t, shotMall);
-  t += 2800;
-  INTRO_CAST.forEach(c => {
-    introT(t, () => shotChar(c));
-    t += INTRO_CHAR_MS;
-  });
-  FLASHES.forEach((_, i) => {
-    introT(t, () => shotFlash(i));
-    t += INTRO_FLASH_MS;
-  });
-  introT(t, shotMirror);
-  t += 3800;
-  introT(t, shotTeam);
-  t += 3000;
-  introT(t, shotTitle);
-  t += 2600;
-  introT(t, () => endIntro());
+  /* start on the song's first beat: wait for the title track to begin playing (up to 3 seconds, or right away with music off) */
+  const me = introOn,
+    t0 = Date.now();
+  (function wait() {
+    if (introOn !== me) return;
+    if (Mus.src || soundMode < 2 || Date.now() - t0 > 3000) introRun();
+    else setTimeout(wait, 15);
+  })();
+}
+/* the shots, in beats: stamp 0, mall 4, cast 8 to 24, flashes 24 to 30, the window 30 to 36 (through the break), team 36, title 40, fade 44 */
+function introRun() {
+  const at = (b, fn) => introT(b * BEAT, fn);
+  at(0, shotStamp);
+  at(4, shotMall);
+  INTRO_CAST.forEach((c, i) => at(8 + 4 * i, () => shotChar(c)));
+  FLASHES.forEach((_, i) => at(24 + i, () => shotFlash(i)));
+  at(30, shotMirror);
+  at(36, shotTeam);
+  at(40, shotTitle);
+  at(44, () => endIntro());
 }
 function endIntro() {
   const o = introOn;
@@ -212,7 +237,8 @@ function endIntro() {
     b.onclick = () => {
       sfx.pick();
       const prev = Mus.want;
-      if (prev !== 'title') musicPlay('title');
+      musicStop();
+      musicPlay('title');
       playIntro(() => {
         if (prev && prev !== 'title') musicPlay(prev);
         me();

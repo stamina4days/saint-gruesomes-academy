@@ -105,6 +105,11 @@
   transform: translateX(-50%);
 }
 
+/* the window shot: a little rain over the picture */
+.imirror .rain {
+  opacity: 0.6;
+}
+
 /* ---------- the team ---------- */
 .iteamshot {
   background: radial-gradient(ellipse at 50% 60%, #3a0a10, #000 70%);
