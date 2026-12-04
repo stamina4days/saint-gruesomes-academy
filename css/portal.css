@@ -178,3 +178,18 @@ html[data-screen='desktop'] .px.pglitch .pshot {
   color: #fff;
   text-shadow: 0 0 10px var(--red);
 }
+
+/* ---------- the trip home ---------- */
+.pdoor-r {
+  left: 34%;
+  top: 2%;
+  width: 32%;
+}
+/* the light spilling out of the opening door, on its left edge */
+.pglow-l {
+  left: -10%;
+  right: 55%;
+  top: 10%;
+  height: 80%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(90, 170, 255, 0.75), transparent 70%);
+}

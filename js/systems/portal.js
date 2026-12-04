@@ -10,7 +10,8 @@
      art
      sound
      shots
-     the crossing */
+     the crossing
+     the trip home */
 
 /* ---------- art ---------- */
 const PORTAL_ART = [
@@ -356,3 +357,270 @@ cutCross = function () {
   }, 700);
   return 'wait';
 };
+
+/* ---------- the trip home ---------- */
+/* Going home they fall again, not in reverse: the team walks to the school door at dawn, the player opens it,
+   and they step into the light and fall head over heels under the arched door. The school's rain grows until
+   total silence, then the bookstore's hum fades back in while each of them changes back, right side up.
+   They land in front of the closet door in Long Overdue Books as the light under it goes out.
+   The first trip home plays in full; later ones play a short cut (about 7 seconds, no door to open).
+   It plays at every trip home in Chapter Two; until its pictures are uploaded, nothing changes. */
+const HOME_ART = ['rt_walk', 'rt_walk2', 'rt_grab', 'rt_open', 'rt_light', 'rt_fall', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe', 'cx_line'];
+const HOME_FALL = [
+  ['sloane', 52, 36, 44, 4, [-5, 4]],
+  ['tamsin', 6, 40, 34, -8, [5, 3]],
+  ['beck', 10, 62, 33, 12, [4, -4]],
+  ['rafe', 58, 60, 29, -6, [-4, 5]]
+];
+const HOME_CHANGE = [['sloane', 1], ['beck'], ['rafe', 1], ['tamsin']];
+let homeReady = false;
+HOME_ART.forEach(n => {
+  const i = new Image();
+  if (n === 'rt_light') i.onload = () => (homeReady = true);
+  i.src = 'art/' + n + '.webp';
+});
+function portalHome() {
+  if (!homeReady) return;
+  const full = !S.flags.homeOnce;
+  S.flags.homeOnce = true;
+  musicStop();
+  clearBox();
+  spotsEl.innerHTML = '';
+  panelEl.innerHTML = '';
+  cut.hidden = false;
+  cut.innerHTML = '<div class="px"><div class="xm" id="pxm"></div><div class="pxskip">' + SKIP_LABEL + '</div></div>';
+  const root = cut.querySelector('.px'),
+    stars = root.querySelector('#pxm'),
+    skipTag = root.querySelector('.pxskip'),
+    timers = [];
+  let done = false,
+    waiting = false,
+    opened = false,
+    school = null,
+    mall = null;
+  const T = (ms, f) =>
+    timers.push(
+      setTimeout(() => {
+        if (!done) f();
+      }, ms)
+    );
+  const shot = (html, cls = '') => {
+    const s = document.createElement('div');
+    s.className = 'pshot ' + cls;
+    s.innerHTML = html;
+    root.querySelectorAll('.pshot').forEach(o => o.remove());
+    root.insertBefore(s, skipTag);
+    return s;
+  };
+  const glitch = () => {
+    if (!OPT.flash) return;
+    root.classList.remove('pglitch');
+    void root.offsetWidth;
+    root.classList.add('pglitch');
+  };
+  const flash = (color, ms) => {
+    const f = document.createElement('div');
+    f.className = 'pflash';
+    f.style.background = color;
+    root.appendChild(f);
+    f.animate([{ opacity: OPT.flash ? 1 : 0.4 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => f.remove(), ms + 60);
+  };
+  const shake = (px, ms) => {
+    if (!OPT.shake) return;
+    root.animate(
+      [0, 1, 2, 3, 4, 5].map(k => ({ transform: k === 5 ? 'none' : `translate(${(k % 2 ? -1 : 1) * px}px, ${(k % 3 - 1) * px}px)` })),
+      { duration: ms }
+    );
+  };
+  const push = (el, from, to, ms, easing = 'ease-out') =>
+    el.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: ms, easing, fill: 'forwards' });
+  const sp = full ? 1 : 0.6;
+
+  /* the school's sounds: rain on the windows and a low hum, rising until the silence */
+  school = portalBed([
+    ['noise', 4000, 0.08, 'highpass'],
+    ['noise', 700, 0.05],
+    ['hum', 55, 0.15]
+  ]);
+  if (school) school.to(0.6, 0.8);
+
+  /* 1. down the hall to the door */
+  const walk = () => {
+    const s = shot(pbg('rt_walk', 'transform-origin:50% 40%'));
+    push(s.querySelector('.ibg'), 1, 1.12, 2300, 'ease-in-out');
+  };
+  const walk2 = () => {
+    const s = shot(pbg('rt_walk2', 'transform-origin:50% 40%'));
+    push(s.querySelector('.ibg'), 1.02, 1.12, 1700 * sp, 'ease-in-out');
+  };
+  /* 2. her hand on the handle: the player opens it */
+  const grab = () => {
+    const s = shot(pbg('rt_grab') + '<div class="pring"></div><div class="phint">Open the door.</div>');
+    push(s.querySelector('.ibg'), 1.05, 1, 900);
+    const r = s.getBoundingClientRect(),
+      sc = Math.max(r.width / 788, r.height / 1400),
+      ring = s.querySelector('.pring');
+    ring.style.left = (r.width - 788 * sc) / 2 + 0.14 * 788 * sc + 'px';
+    ring.style.top = (r.height - 1400 * sc) / 2 + 0.44 * 1400 * sc + 'px';
+    waiting = true;
+    skipTag.style.opacity = 0;
+    if (skipping) T(300, open);
+  };
+  /* 3. the door opens onto the light, and they step in */
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    waiting = false;
+    skipTag.style.opacity = '';
+    const s = shot(pbg('rt_open') + '<div class="pglow pglow-l"></div>');
+    sfx.thunk();
+    push(s.querySelector('.ibg'), 1, 1.04, 700);
+    s.querySelector('.pglow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
+    tone(880, 1.2, 'sine', 0.03);
+    T(700, light);
+    T(2300, fall);
+    T(4100, tumble);
+  };
+  const light = () => {
+    const s = shot(pbg('rt_light', 'transform-origin:45% 55%') + '<div class="pwhite"></div>');
+    push(s.querySelector('.ibg'), 1, 1.6, 1600 * sp, 'cubic-bezier(.5,0,.8,.4)');
+    s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 1600 * sp, fill: 'forwards' });
+    hum(true);
+    T(400, () => hum('swell'));
+    if (school) school.to(1, 1.6 * sp);
+  };
+  /* 4. the hall carpet tears away under her school shoes */
+  const fall = () => {
+    const s = shot(pbg('rt_fall'));
+    flash('#fff', 450);
+    s.querySelector('.ibg').animate(
+      [{ transform: 'scale(1.14) translateY(-2%)' }, { transform: 'scale(1) translateY(1%)' }],
+      { duration: 1800, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }
+    );
+    shake(6, 380);
+    tone(55, 1.4, 'sine', 0.14);
+    sfx.thunk();
+    if (school) school.to(1.3, 1.5);
+  };
+  /* 5. falling again, head over heels under the arched door; total silence partway down */
+  const tumble = () => {
+    const d = full ? 3600 : 2200;
+    const s = shot(
+      `<div class="pwrap"><div class="pdoor pdoor-r"><img src="art/rt_s_door.webp" alt=""></div>` +
+        HOME_FALL.map(([w, x, y, wd]) => `<div class="pspr" style="left:${x}%;top:${y}%;width:${wd}%"><img src="art/rt_s_${w}.webp" alt=""></div>`).join('') +
+        '</div>',
+      'ptumble'
+    );
+    if (!full) flash('#fff', 350);
+    stars.classList.add('far');
+    s.querySelector('.pdoor').animate(
+      [{ transform: 'translateY(0) scale(1)', filter: 'brightness(1.1)' }, { transform: 'translateY(-20%) scale(.5)', filter: 'brightness(.5)' }],
+      { duration: d + 1500, easing: 'ease-in', fill: 'forwards' }
+    );
+    s.querySelectorAll('.pspr').forEach((el, k) => {
+      const [, , , , a0, [dx, dy]] = HOME_FALL[k];
+      el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}%, ${dy}%)` }], { duration: d + 1500, easing: 'ease-in-out', fill: 'forwards' });
+      el.querySelector('img').animate([{ transform: `rotate(${a0}deg)` }, { transform: `rotate(${a0 + (full ? 240 : 150)}deg)` }], {
+        duration: d + 1500,
+        easing: 'linear',
+        fill: 'forwards'
+      });
+    });
+    push(s.querySelector('.pwrap'), 1.06, 1, d);
+    T(full ? 1400 : 800, () => {
+      if (school) school.stop();
+      school = null;
+      hum(false);
+    });
+    HOME_CHANGE.forEach((c, k) => T(d + k * (full ? 700 : 450), () => change(c, k)));
+    T(d + HOME_CHANGE.length * (full ? 700 : 450), land);
+  };
+  /* 6. each of them changes back, right side up: the slash wipes from monster to human */
+  const change = ([w, wide], k) => {
+    const ms = full ? 700 : 450;
+    const fit = wide ? 'background-size:118% auto;background-color:#000' : '';
+    const s = shot(`<div class="pflip">${pbg('op_' + w + '_m', fit)}${pbg('op_' + w + '_h', fit)}<div class="iband pband"></div></div>`, 'pchange');
+    const fl = s.querySelector('.pflip'),
+      [, h] = fl.querySelectorAll('.ibg'),
+      band = fl.querySelector('.pband'),
+      dir = k % 2 ? -1 : 1;
+    fl.animate([{ transform: `rotate(${-12 * dir}deg) scale(1.12)` }, { transform: `rotate(${6 * dir}deg) scale(1)` }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+    const st = [
+      [135, 115, 0],
+      [135, 115, 0.2],
+      [34, 10, 0.55],
+      [34, 10, 1]
+    ];
+    h.animate(st.map(([a, b, o]) => ({ clipPath: icut(a, b), offset: o })), { duration: ms, fill: 'forwards', easing: 'ease-out' });
+    band.animate(st.map(([a, b, o]) => ({ clipPath: iband(a, b), offset: o })), { duration: ms, fill: 'forwards', easing: 'ease-out' });
+    noise(220, 0.1, 900, 'bandpass');
+    T(ms * 0.55, glitch);
+    if (k === 0) {
+      mall = portalBed([
+        ['noise', 450, 0.6],
+        ['noise', 160, 0.5],
+        ['hum', 60, 0.2]
+      ]);
+      if (mall) mall.to(0.12, 2.5);
+    }
+  };
+  /* 7. back in Long Overdue Books: they land in front of the closet door, and the light under it goes out */
+  const land = () => {
+    const s = shot(pbg('cx_line') + '<div class="pglow"></div>');
+    flash('#9fd4ff', 380);
+    shake(8, 420);
+    sfx.thunk();
+    tone(49, 1.4, 'sine', 0.14);
+    push(s.querySelector('.ibg'), 1.1, 1, 1500, 'cubic-bezier(.2,.9,.25,1)');
+    s.querySelector('.pglow').animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 1800, fill: 'forwards' });
+    s.querySelector('.ibg').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1)', offset: 0.5 }, { filter: 'brightness(.6)' }], { duration: 1800, fill: 'forwards' });
+    stars.classList.remove('far');
+    T(2100, end);
+  };
+  const end = () => {
+    if (done) return;
+    done = true;
+    timers.forEach(clearTimeout);
+    if (school) school.stop();
+    if (mall) mall.stop();
+    hum(false);
+    cut.hidden = true;
+    cut.innerHTML = '';
+    next();
+  };
+
+  if (full) {
+    walk();
+    T(2300, walk2);
+    T(4000, grab);
+  } else {
+    walk2();
+    T(1000, () => {
+      opened = true;
+      light();
+    });
+    T(2000, tumble);
+  }
+  setTimeout(() => {
+    if (done) return;
+    const skipTap = dblSkip(skipTag, end);
+    root.addEventListener('click', () => {
+      if (waiting) open();
+      else skipTap();
+    });
+    if (skipping) end();
+  }, 700);
+  return 'wait';
+}
+/* it plays whenever the team turns back into themselves ({t:'monster',on:false} while they're still monsters) */
+{
+  const _exec = exec;
+  exec = function (op, frame) {
+    if (op.t === 'monster' && op.on === false && S.flags.monster) {
+      _exec(op, frame);
+      return portalHome();
+    }
+    return _exec(op, frame);
+  };
+}
