@@ -231,3 +231,21 @@ html.noshake .tp.hop {
   background: #c79a2b;
   color: #1a1208;
 }
+/* two cut-ins at once (two people talking over each other): the left card stays red, the right card is ink black,
+   a white slash runs down the edge between them, and the right one slides in a beat later, so they read as two cards */
+.cutin.left + .cutin.right {
+  z-index: 1;
+  background: #15121b;
+  animation-delay: 0.12s;
+}
+.cutin.left + .cutin.right::after {
+  background: repeating-linear-gradient(-35deg, transparent 0 10px, rgba(224, 24, 45, 0.16) 10px 12px);
+}
+.cutin.left + .cutin.right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  clip-path: polygon(18% 0, 21.5% 0, 3.5% 100%, 0 100%);
+}
