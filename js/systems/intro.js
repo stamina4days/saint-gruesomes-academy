@@ -12,7 +12,7 @@
 const INTRO_ART = [
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'op_shadow', 'op_lake', 'op_stamp', 'op_stairs', 'bg_lowerlevel', 'bg_piproom', 'bg_hall', 'd_pip', 'd_ottoline',
-  'p_gorgon', 'tg_human', 'tg_monster', 'op_mirror2', 'op_mirror3'
+  'p_gorgon', 'tg_human', 'tg_monster', 'op_mirror2', 'op_mirror3', 'op_mirror4', 'op_mirror5'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -112,9 +112,10 @@ function shotFlash(i) {
   introGlitch();
 }
 /* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
-   op_mirror stares out at the viewer, op_mirror2 turns her eyes to Tamsin on the break (with a hiss),
-   and op_mirror3 grins at her on the drop. Until op_mirror is uploaded, the mirror from Chapter One stands in;
-   until the other two are, the first picture holds. */
+   op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin (a hiss).
+   On the drop, lightning strobes the grin (op_mirror3) and knocks the lights out (op_mirror4, only her eyes and teeth),
+   the screen goes black, and the lights snap back on two beats later with every snake turned toward Tamsin (op_mirror5).
+   Until op_mirror is uploaded, the mirror from Chapter One stands in; a missing later picture just lets the one under it show. */
 let mirrorArt = false;
 function shotMirror() {
   if (!mirrorArt) {
@@ -122,24 +123,46 @@ function shotMirror() {
     return;
   }
   const s = introShot(
-    `<div class="ibg imw">${ibg('op_mirror')}${ibg('op_mirror2', 'opacity:0')}${ibg('op_mirror3', 'opacity:0')}</div><div class="rain"></div>`,
+    `<div class="ibg imw">${ibg('op_mirror')}${[2, 3, 4, 5].map(n => ibg('op_mirror' + n, 'opacity:0')).join('')}</div><div class="rain"></div>` +
+      `<div class="ibg" style="background:#000;opacity:0;z-index:4"></div><div class="ibg" style="background:#fff;opacity:0;z-index:5"></div>`,
     'imirror'
   );
   const w = s.querySelector('.imw'),
-    [, f2, f3] = w.querySelectorAll('.ibg');
+    [, f2, f3, f4, f5] = w.querySelectorAll('.ibg'),
+    [black, white] = [...s.children].slice(-2),
+    show = f => [f2, f3, f4, f5].forEach(x => (x.style.opacity = x === f || [f2, f3, f4, f5].indexOf(x) < [f2, f3, f4, f5].indexOf(f) ? 1 : 0)),
+    zap = () => OPT.flash && white.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 140, easing: 'ease-out' });
   w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
   /* the break: her eyes slide toward Tamsin */
   introT(BEAT, () => {
     f2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' });
     noise(520, 0.07, 5200, 'highpass');
   });
-  /* the drop: the grin */
+  /* the drop: lightning strobes the grin, then the lights die */
   introT(2 * BEAT, () => {
-    f3.style.opacity = 1;
-    w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.16)' }], { duration: 4 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
-    if (OPT.flash) w.animate([{ filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
+    show(f3);
+    zap();
+    sfx.slam();
+    noise(1600, 0.28, 160);
+    introGlitch();
+    w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
+  });
+  if (OPT.flash) {
+    introT(2 * BEAT + 90, () => show(f4));
+    introT(2 * BEAT + 150, () => (show(f3), zap()));
+  }
+  introT(2 * BEAT + 230, () => show(f4));
+  /* only her eyes in the dark, then nothing */
+  introT(2.9 * BEAT, () => black.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.6 * BEAT, easing: 'ease-in', fill: 'forwards' }));
+  /* the lights come back on: every snake is looking at Tamsin */
+  introT(4 * BEAT, () => {
+    show(f5);
+    black.getAnimations().forEach(a => a.cancel());
+    black.style.opacity = 0;
+    zap();
     sfx.slam();
     introGlitch();
+    w.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1.18)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   });
 }
 function shotTeam() {
