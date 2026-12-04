@@ -10,7 +10,7 @@
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
-  'cx_line', 'cx_step', 'cx_fall', 'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe',
+  'cx_line', 'cx_step', 'cx_fall0', 'cx_fall', 'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'op_shadow', 'op_lake', 'ch1_mirror', 'bg_hall', 'p_gorgon', 'op_mirror2', 'op_mirror3', 'op_mirror4', 'op_mirror5',
   'tg_human', 'tg_monster', 'rt_walk', 'rt_open', 'rt_light', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe'
@@ -113,6 +113,17 @@ const FLASHES = [
   'fall'
 ];
 function shotFlash(i) {
+  /* the carpet splits on the beat, and drops away half a beat later */
+  if (i === 0) {
+    introShot(ibg('cx_fall0'), 'iflash');
+    sfx.thunk();
+    introT(BEAT / 2, () => {
+      const s = introShot(ibg('cx_fall'), 'iflash');
+      s.querySelector('.ibg').animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: BEAT / 2, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+      introGlitch();
+    });
+    return;
+  }
   if (FLASHES[i] === 'fall') {
     introFall('cx', INTRO_FLASH_MS, 70);
     introGlitch();

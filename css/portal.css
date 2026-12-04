@@ -193,3 +193,12 @@ html[data-screen='desktop'] .px.pglitch .pshot {
   height: 80%;
   background: radial-gradient(ellipse at 30% 50%, rgba(90, 170, 255, 0.75), transparent 70%);
 }
+
+/* the light coming up through the carpet as it splits */
+.pcrack {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(70, 140, 255, 0.75), transparent 60%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
