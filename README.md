@@ -40,7 +40,7 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
 - **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
 - **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes. Delete All Data at the bottom erases everything the game keeps on the device for a fresh start.
-- **Credits:** from the main menu.
+- **Extras:** Achievements, the Scrapbook, and Credits, from the main menu and the pause menu.
 
 ## Running it yourself
 
