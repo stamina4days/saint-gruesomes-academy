@@ -132,13 +132,13 @@ const SCRIPT=[
  Sy('rafe',"And the gate by the door?"),
  Sy('pryce',"Every book in this store has a tag in its spine. If one leaves without being paid for, that gate shrieks loud enough to bring security running. It hasn't made a sound."),
  {t:'explore',spots:[
-  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
-  {id:'lock',l:'Case lock',p:[73.9,45.7],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
-  {id:'pillars',l:'Security pillars',p:[7.8,82.9],ops:[N("Beck walked between the pillars twice, and they stayed quiet."),{t:'do',fn:()=>{sfx.alarm();buzz([200,80,200,80,200])}},N("The third time he had a paperback in his hand, and they shrieked so loud that Rafe covered his ears."),Sy('beck',"It works."),Sy('pryce',"A man from the alarm company tested it Thursday. Now stop playing with it and put that book back."),CL('The gate works')]},
-  {id:'rare',l:'Ask to see the books',p:[79.5,36.1],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
+  {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
+  {id:'lock',l:'Case lock',p:[73.6,44.5],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
+  {id:'pillars',l:'Security pillars',p:[10.5,55],ops:[N("Beck walked between the pillars twice, and they stayed quiet."),{t:'do',fn:()=>{sfx.alarm();buzz([200,80,200,80,200])}},N("The third time he had a paperback in his hand, and they shrieked so loud that Rafe covered his ears."),Sy('beck',"It works."),Sy('pryce',"A man from the alarm company tested it Thursday. Now stop playing with it and put that book back."),CL('The gate works')]},
+  {id:'rare',l:'Ask to see the books',p:[79.5,38],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
     {l:'Ghosts I Have Known and Mostly Liked',ops:[{t:'book',title:'Ghosts I Have Known and Mostly Liked',by:'HESTER GREAVES, 1932',x:'"Most ghosts are not frightening. They are simply late, and they know it, and the knowing makes them restless."'}]},
     {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case'),{t:'stamp',k:'book'}]},
-  {id:'stack',l:'Register stack',p:[87.3,55.8],c:()=>!S.flags.stamps,ops:[
+  {id:'stack',l:'Register stack',p:[78,50.5],c:()=>!S.flags.stamps,ops:[
     Sy('pryce',"And then there's this."),
     N("He took a paperback from the stack by the register and opened it to the inside cover. Somebody had stamped it in purple ink, with a library's due date in neat square letters: S.G. LIBRARY. DUE BACK 3 NOV 2126."),{t:'stamp'},
     Sy('rafe',"That's a hundred years from now."),
@@ -150,7 +150,7 @@ const SCRIPT=[
      {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]},
      {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),C('Rafe writes something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
      {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for twenty-five years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
-  {id:'tape',l:'Tape the stamped books',p:[87.3,55.8],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},C('You tape the inside cover of every stamped book on the stack. Rafe counts them out loud: nine.')]}
+  {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},C('You tape the inside cover of every stamped book on the stack. Rafe counts them out loud: nine.')]}
  ],exit:{l:'Talk to Mr. Pryce',c:()=>!!S.flags.stamps}},
  {t:'cutin',w:'sloane',side:'left'},
  Sy('sloane',"Once we take your case, consider it solved. You're just waiting for a result and an invoice."),
@@ -186,8 +186,8 @@ const SCRIPT=[
   IF(cqHas,[N("Rafe laid our clues out on the carpet as index cards, one clue to a card, and then everybody took a turn asking me a question the cards could answer."),
    {t:'howto',title:'CARD QUESTIONS',x:"A friend asks a question about the case. Pick the card that answers it. A right answer raises your bond with that friend. A wrong card is taken away, and you get one more try."},{t:'lazy',f:()=>CQ(0)}])]),
  {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
-  {id:'case',l:'Glass case',p:[78.6,23.9],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and both keys were somewhere we couldn't reach.")]},
-  {id:'stack',l:'Register stack',p:[87.3,55.8],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
+  {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and both keys were somewhere we couldn't reach.")]},
+  {id:'stack',l:'Register stack',p:[78,50.5],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]}
  ],exit:{l:'Keep waiting'}},
  {t:'cal',x:'MON 10:12 PM'},{t:'set',k:'atlas'},{t:'thunk'},{t:'clearp'},
