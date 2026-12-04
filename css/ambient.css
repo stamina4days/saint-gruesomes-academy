@@ -253,28 +253,28 @@ html.noshake .tp.hop {
   clip-path: polygon(18% 0, 21.5% 0, 3.5% 100%, 0 100%);
 }
 /* each of the team has a color of their own behind their cut-ins, portraits, and cards (everyone else stays red):
-   Tamsin green, Sloane purple, Beck blue, Rafe orange */
+   matching their clothes: Tamsin slate blue, Sloane green, Beck mustard, Rafe navy */
 .cutin:has([data-w='tamsin'], img[src*='_tamsin']),
 .por:has([data-w='tamsin'], img[src*='_tamsin']),
 .card .p:has([data-w='tamsin'], img[src*='_tamsin']),
 .ffile .pol img[src*='_tamsin'] {
-  background: #13a35e;
+  background: #6a80ab;
 }
 .cutin:has([data-w='sloane'], img[src*='_sloane']),
 .por:has([data-w='sloane'], img[src*='_sloane']),
 .card .p:has([data-w='sloane'], img[src*='_sloane']),
 .ffile .pol img[src*='_sloane'] {
-  background: #7a3cc8;
+  background: #1f7a4a;
 }
 .cutin:has([data-w='beck'], img[src*='_beck']),
 .por:has([data-w='beck'], img[src*='_beck']),
 .card .p:has([data-w='beck'], img[src*='_beck']),
 .ffile .pol img[src*='_beck'] {
-  background: #1f6fe0;
+  background: #e0a21c;
 }
 .cutin:has([data-w='rafe'], img[src*='_rafe']),
 .por:has([data-w='rafe'], img[src*='_rafe']),
 .card .p:has([data-w='rafe'], img[src*='_rafe']),
 .ffile .pol img[src*='_rafe'] {
-  background: #f07a16;
+  background: #24306e;
 }
