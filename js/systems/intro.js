@@ -14,7 +14,7 @@ const INTRO_ART = [
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow', 'op_lake',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
-  'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror_strike', 'op_mirror3', 'op_mirror_half', 'op_mirror4', 'op_mirror5',
+  'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'rt_grab', 'cx_door4', 'cx_door5'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
@@ -176,20 +176,28 @@ function shotWindow() {
 }
 /* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
    op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin (a hiss).
-   On the drop, one lightning strike: the grin lit cold white (op_mirror_strike), then the grin (op_mirror3), dimming
-   (op_mirror_half) to only her eyes and teeth (op_mirror4). The screen goes black, and two beats later the lights come
-   back with every snake turned toward Tamsin (op_mirror5). */
-const MIRROR = ['op_mirror', 'op_mirror2', 'op_mirror_strike', 'op_mirror3', 'op_mirror_half', 'op_mirror4', 'op_mirror5'];
+   On the drop, one lightning strike lights that same look cold white, then the light dies down to almost nothing.
+   The grin is saved for after the dark: the screen goes black, and two beats later the lights come back on
+   the fanged grin with every snake turned toward Tamsin (op_mirror5).
+   Each frame is [name, picture, filter]; the strike, half-lit, and dark frames are op_mirror2 with the light changed. */
+const MIRROR = [
+  ['stare', 'op_mirror', ''],
+  ['slide', 'op_mirror2', ''],
+  ['strike', 'op_mirror2', 'grayscale(.75) brightness(1.35) contrast(1.25)'],
+  ['half', 'op_mirror2', 'grayscale(.5) brightness(.55)'],
+  ['dark', 'op_mirror2', 'brightness(.13)'],
+  ['grin', 'op_mirror5', '']
+];
 function shotMirror() {
   const s = introShot(
-    `<div class="ibg imw">${MIRROR.map((n, k) => ibg(n, k ? 'opacity:0' : '')).join('')}</div><div class="rain"></div>` +
+    `<div class="ibg imw">${MIRROR.map(([, n, f], k) => ibg(n, (k ? 'opacity:0' : '') + (f ? `;filter:${f}` : ''))).join('')}</div><div class="rain"></div>` +
       `<div class="ibg" style="background:#000;opacity:0;z-index:4"></div>`,
     'imirror'
   );
   const w = s.querySelector('.imw'),
     frames = [...w.querySelectorAll('.ibg')],
     black = s.lastElementChild,
-    show = n => frames.forEach((f, k) => (f.style.opacity = MIRROR[k] === n ? 1 : 0));
+    show = n => frames.forEach((f, k) => (f.style.opacity = MIRROR[k][0] === n ? 1 : 0));
   w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
   /* the break: her eyes slide toward Tamsin */
   introT(BEAT, () => {
@@ -199,20 +207,20 @@ function shotMirror() {
   /* the drop: one strike of lightning, and the light dies */
   introT(2 * BEAT, () => {
     frames[1].getAnimations().forEach(x => x.cancel());
-    show(OPT.flash ? 'op_mirror_strike' : 'op_mirror3');
+    show(OPT.flash ? 'strike' : 'slide');
     sfx.slam();
     noise(1600, 0.28, 160);
     introGlitch();
     w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
   });
-  introT(2 * BEAT + 140, () => show('op_mirror3'));
-  introT(2 * BEAT + 320, () => show('op_mirror_half'));
-  introT(2 * BEAT + 500, () => show('op_mirror4'));
-  /* only her eyes in the dark, then nothing */
+  introT(2 * BEAT + 140, () => show('slide'));
+  introT(2 * BEAT + 320, () => show('half'));
+  introT(2 * BEAT + 500, () => show('dark'));
+  /* the light dies, then nothing */
   introT(2.9 * BEAT, () => black.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.6 * BEAT, easing: 'ease-in', fill: 'forwards' }));
   /* the lights come back on: every snake is looking at Tamsin */
   introT(4 * BEAT, () => {
-    show('op_mirror5');
+    show('grin');
     black.getAnimations().forEach(x => x.cancel());
     black.style.opacity = 0;
     sfx.slam();
