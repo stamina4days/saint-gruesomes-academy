@@ -24,7 +24,7 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 ## Features
 
 - **Screen fit:** the game detects phones, tablets, and computers. Phones and tablets get a tall layout; computers get a widescreen layout. Both can be changed in Options.
-- **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught. Saving over a slot or deleting one asks first.
+- **Saves:** an autosave at every step, five save slots, and a day save for restarting after getting caught. Saving over a slot or deleting one asks first. Move Saves can download a save file to keep in Files or Drive, so progress survives clearing the browser, or make a save code to move to another device.
 - **Text history, auto, and skip:** LOG rereads recent lines, AUTO reads on by itself, and SKIP speeds through lines you've already read, stopping at anything new and at every choice.
 - **Keyboard and controller:** the arrow keys or a controller's d-pad move between choices, sparkles, and menus. Enter, Space, or A picks, and Escape or B goes back.
 - **Hints:** if you're stuck in a room, the sparkles you haven't checked yet start to pulse.
@@ -80,9 +80,11 @@ Menus and extras (`js/systems/`)
 - `secrets.js`: the hidden secrets and their page in the Scrapbook
 - `intro.js`: the opening motion comic (styles in `css/intro.css`)
 - `portal.js`: the floatation portal crossing and the trip home (styles in `css/portal.css`)
+- `sounds.js`: the recorded sound effects and background sound, with the coded sounds as a backup for any file that isn't there
 
 Everything else
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
 - `music/`: the background tracks
+- `sfx/`: the sound effects (MP3s named in `js/systems/sounds.js`)
