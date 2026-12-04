@@ -102,7 +102,7 @@ const HELP = [
     [
       'An achievement pops up at the top of the screen when you unlock it.',
       "The game remembers what you've done across playthroughs, so clues and choices from earlier games still count.",
-      'See them all in Achievements on the main menu.'
+      'See them all under Extras, then Achievements, in the main menu or the pause menu.'
     ],
     `<span class="tmk ach"><span class="ai"><img src="art/i_ink.webp" alt=""></span><span><small>ACHIEVEMENT UNLOCKED</small>???</span></span>`
   ]
