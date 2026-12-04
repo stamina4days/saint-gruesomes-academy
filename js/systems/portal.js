@@ -15,7 +15,7 @@
 
 /* ---------- art ---------- */
 const PORTAL_ART = [
-  'cx_line', 'cx_step', 'cx_fall', 'cx_door1', 'cx_door2', 'cx_door3', 'cx_door4', 'cx_door5',
+  'cx_line', 'cx_step', 'cx_fall0', 'cx_fall', 'cx_door1', 'cx_door2', 'cx_door3', 'cx_door4', 'cx_door5',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'x_hand', 'x_needle', 'bg_shopnight'
 ];
 /* the four falling, placed like Prince's tumble picture: sprite, left %, top %, width %, starting angle, drift */
@@ -149,6 +149,14 @@ cutCross = function () {
   };
   const push = (el, from, to, ms, easing = 'ease-out') =>
     el.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: ms, easing, fill: 'forwards' });
+  /* the floor starts to give: the carpet splits and the light under it brightens */
+  const crack = img => {
+    const s = shot(pbg(img) + '<div class="pcrack"></div>');
+    s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+    s.querySelector('.pcrack').animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+    noise(180, 0.12, 2500, 'bandpass');
+    shake(3, 300);
+  };
 
   /* 1. the Finder (0 to 2.3s): the needle swings and holds, and the bookstore's sounds start rising */
   const finder = () => {
@@ -188,7 +196,7 @@ cutCross = function () {
     T(600, () => hum('swell'));
     if (oldWorld) oldWorld.to(0.2, 2.2);
   };
-  /* 4. the floor falls away (6.7 to 8.5s): the loudest the bookstore gets */
+  /* 4. the floor gives (6.7s), then falls away (7.4 to 8.5s): the loudest the bookstore gets */
   const fall = () => {
     const s = shot(pbg('cx_fall'));
     flash('#fff', 450);
@@ -338,7 +346,8 @@ cutCross = function () {
   finder();
   T(2300, line);
   T(4500, step);
-  T(6700, fall);
+  T(6700, () => crack('cx_fall0'));
+  T(7400, fall);
   T(8500, tumble);
   PORTAL_CHANGE.forEach((c, k) => T(11200 + k * 800, () => change(c, k)));
   T(13600, her);
@@ -365,7 +374,7 @@ cutCross = function () {
    They land in front of the closet door in Long Overdue Books as the light under it goes out.
    The first trip home plays in full; later ones play a short cut (about 7 seconds, no door to open).
    It plays at every trip home in Chapter Two; until its pictures are uploaded, nothing changes. */
-const HOME_ART = ['rt_walk', 'rt_walk2', 'rt_grab', 'rt_open', 'rt_light', 'rt_fall', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe', 'cx_line'];
+const HOME_ART = ['rt_walk', 'rt_walk2', 'rt_grab', 'rt_open', 'rt_light', 'rt_fall0', 'rt_fall', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe', 'cx_line'];
 const HOME_FALL = [
   ['sloane', 52, 36, 44, 4, [-5, 4]],
   ['tamsin', 6, 40, 34, -8, [5, 3]],
@@ -435,6 +444,14 @@ function portalHome() {
   };
   const push = (el, from, to, ms, easing = 'ease-out') =>
     el.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: ms, easing, fill: 'forwards' });
+  /* the floor starts to give: the carpet splits and the light under it brightens */
+  const crack = img => {
+    const s = shot(pbg(img) + '<div class="pcrack"></div>');
+    s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+    s.querySelector('.pcrack').animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+    noise(180, 0.12, 2500, 'bandpass');
+    shake(3, 300);
+  };
   const sp = full ? 1 : 0.6;
 
   /* the school's sounds: rain on the windows and a low hum, rising until the silence */
@@ -479,7 +496,8 @@ function portalHome() {
     s.querySelector('.pglow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
     tone(880, 1.2, 'sine', 0.03);
     T(700, light);
-    T(2300, fall);
+    T(2300, () => crack('rt_fall0'));
+    T(3000, fall);
     T(4100, tumble);
   };
   const light = () => {
