@@ -4,7 +4,7 @@
      inventory and handbook
      options and saving
      menu pages: main menu, extras, credits, new game, chapters, password
-     save codes (Move Saves)
+     save codes and save files (Move Saves)
      save, load, and delete
      Options page: Sound, Reading, and Screen pages, and Delete All Data
      pause menu and starting a chapter
@@ -239,7 +239,7 @@ function openHandbook() {
     hbk.hidden = true;
   };
   hbk.querySelector('.hopen').onclick = () => {
-    sfx.thunk();
+    sfx.bookOpen();
     hbT = 0;
     hbP = 0;
     hbPage();
@@ -272,7 +272,7 @@ function hbPage() {
   const go = d => {
     const n = flat[k + d];
     if (!n) return;
-    sfx.pick();
+    sfx.page();
     [hbT, hbP] = n;
     hbPage();
   };
@@ -439,7 +439,7 @@ function flash(t) {
   f.className = 'msaved';
   f.textContent = t;
   $('#app').appendChild(f);
-  sfx.thunk();
+  sfx.confirm();
   setTimeout(() => f.remove(), 1100);
 }
 /* ---------- menu pages: main menu, credits, new game, chapters, password ---------- */
@@ -524,7 +524,7 @@ function extrasMenu(back) {
 }
 function creditsMenu(back) {
   menuEl.hidden = false;
-  menuEl.innerHTML = `<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><div class="cr"><small>MUSIC</small><b>From Pixabay</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
+  menuEl.innerHTML = `<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><div class="cr"><small>MUSIC AND SOUND EFFECTS</small><b>From Pixabay</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
   menuEl.querySelector('.mback').onclick = () => {
     sfx.pick();
     back();
@@ -592,6 +592,28 @@ function ch2Snap() {
   s.item = 'Flashlight';
   return s;
 }
+/* Chapter Two shows COMING SOON. Five quick taps on it (all within two seconds) open the password box;
+   each tap before that gives it a small shake. */
+function secretTaps(onOpen) {
+  let n = 0,
+    t0 = 0;
+  return el => {
+    const now = Date.now();
+    if (now - t0 > 2000) n = 0;
+    if (!n) t0 = now;
+    if (++n >= 5) {
+      n = 0;
+      sfx.pick();
+      onOpen();
+      return;
+    }
+    if (el) {
+      el.classList.remove('tapnudge');
+      void el.offsetWidth;
+      el.classList.add('tapnudge');
+    }
+  };
+}
 function pwMenu(onOk, back) {
   menuEl.hidden = false;
   menuEl.innerHTML = `<div class="mk">CHAPTER 02</div><h2>Locked</h2><div class="mlist"><p class="mnote">Enter the secret password to unlock Chapter Two.</p><input class="pwin" id="pwin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password" aria-label="Password"><p class="mnote pwbad" id="pwbad" hidden>That's not the password.</p><button class="mb red" id="pwgo"><span>Unlock</span></button></div><button class="mback">BACK</button>`;
@@ -603,7 +625,7 @@ function pwMenu(onOk, back) {
         flash('UNLOCKED');
         onOk();
       } else {
-        sfx.thunk();
+        sfx.error();
         bad.hidden = false;
         inp.classList.remove('shk');
         void inp.offsetWidth;
@@ -628,18 +650,20 @@ function pwMenu(onOk, back) {
 function chapterMenu() {
   const open = ch2Open();
   menuEl.hidden = false;
-  menuEl.innerHTML = `<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${open ? `<button class="chc" id="ch2" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>` : `<div style="position:relative"><button class="chc lock" id="ch2" style="background-image:url(art/ch2_card.webp);cursor:pointer" aria-label="Chapter Two, locked"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></button><span class="soon">LOCKED</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>04</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>05</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>06</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>07</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>08</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>09</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>10</b><span>???</span><em>COMING SOON</em></div></div><button class="mback">BACK</button>`;
+  menuEl.innerHTML = `<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${open ? `<button class="chc" id="ch2" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>` : `<div style="position:relative"><button class="chc lock" id="ch2" style="background-image:url(art/ch2_card.webp);cursor:pointer" aria-label="Chapter Two, coming soon"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></button><span class="soon">COMING SOON</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>04</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>05</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>06</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>07</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>08</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>09</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>10</b><span>???</span><em>COMING SOON</em></div></div><button class="mback">BACK</button>`;
   menuEl.querySelector('#ch1').onclick = () => {
     sfx.pick();
     closeMenu();
     startGame(null);
   };
-  menuEl.querySelector('#ch2').onclick = () => {
-    sfx.pick();
+  const tap = secretTaps(() => pwMenu(chapterMenu, chapterMenu)),
+    c2 = menuEl.querySelector('#ch2');
+  c2.onclick = () => {
     if (open) {
+      sfx.pick();
       closeMenu();
       startChapter(2, ch2Snap(), RECAP2);
-    } else pwMenu(chapterMenu, chapterMenu);
+    } else tap(c2);
   };
   menuEl.querySelector('.mback').onclick = () => {
     sfx.pick();
@@ -664,11 +688,12 @@ function loadMenu(back) {
   });
   if (SLOTS.some(n => store.get('sg_save_' + n, null)))
     items.push({ l: 'Delete a Save', fn: () => deleteMenu(back) });
-  items.push({ l: 'Move Saves', s: 'To or from another device', fn: () => moveMenu(back) });
+  items.push({ l: 'Move Saves', s: 'Back up your saves, or move them to another device', fn: () => moveMenu(back) });
   showMenu('CASE FILES', 'Load Game', items, back);
 }
 /* ---------- save codes (Move Saves) ---------- */
-/* Move Saves: everything the game keeps on this device (saves, achievements, Scrapbook, options) packed into one code to paste on another device.
+/* Move Saves: everything the game keeps on this device (saves, achievements, Scrapbook, options) packed into one code,
+   either downloaded as a save file (kept in Files or Drive, so clearing the browser loses nothing) or copied to paste on another device.
    The code is gzipped where the browser can (SG1.), plain otherwise (SG0.); text history is left out of the saves to keep it short. */
 const MOVE_SKIP = new Set(['sg_read', 'sg_display']);
 function packSaves() {
@@ -722,8 +747,10 @@ function moveMenu(back) {
     'Move Saves',
     [
       {
-        note: 'Copy your save code here and paste it into the game on another device to bring your saves, achievements, and Scrapbook with you.'
+        note: 'Download a save file to keep your saves, achievements, and Scrapbook safe, even if this browser is cleared, or use a save code to move them to another device.'
       },
+      { l: 'Download Save File', s: 'Keep it in Files or Drive', fn: downloadSave },
+      { l: 'Load Save File', fn: () => loadSaveFile(back) },
       { l: 'Copy Save Code', fn: () => copyMenu(back) },
       { l: 'Paste a Save Code', fn: () => pasteMenu(back) }
     ],
@@ -755,6 +782,77 @@ async function copyMenu(back) {
     moveMenu(back);
   };
 }
+/* the save code as a file: shared to Files or Drive where the phone allows it, downloaded otherwise */
+async function downloadSave() {
+  const code = await saveCode(),
+    d = new Date(),
+    name = `SaintGruesomes-save-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`,
+    file = new File([code], name, { type: 'text/plain' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Saint Gruesome's save" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  flash('DOWNLOADED');
+}
+function loadSaveFile(back) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.txt,text/plain';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    let o;
+    try {
+      o = await readCode(await f.text());
+    } catch (e) {
+      sfx.error();
+      showMenu('CASE FILES', "That File Didn't Work", [{ note: "That isn't a Saint Gruesome's save file. Pick the file you downloaded from Move Saves." }], () => moveMenu(back));
+      return;
+    }
+    replaceMenu(o, () => moveMenu(back));
+  };
+  inp.click();
+}
+/* replacing everything on this device with a save code or save file, after asking */
+function replaceMenu(o, cancel) {
+  showMenu(
+    'CASE FILES',
+    'Replace This Device?',
+    [
+      {
+        note: 'This replaces the saves, achievements, and Scrapbook on this device with the ones you loaded.'
+      },
+      {
+        l: 'Replace Them',
+        cls: 'red',
+        fn: () => {
+          const keep = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (/^sg_/.test(k) && !MOVE_SKIP.has(k)) keep.push(k);
+          }
+          keep.forEach(k => localStorage.removeItem(k));
+          Object.entries(o).forEach(([k, v]) => store.set(k, v));
+          flash('LOADED');
+          setTimeout(() => location.reload(), 900);
+        }
+      },
+      { l: 'Cancel', fn: cancel }
+    ],
+    cancel
+  );
+}
 function pasteMenu(back) {
   menuEl.hidden = false;
   menuEl.innerHTML = `<div class="mk">CASE FILES</div><h2>Paste a Save Code</h2><div class="mlist"><textarea class="scode" id="scode" placeholder="Paste your save code here" spellcheck="false" autocapitalize="off"></textarea><p class="mnote pwbad" id="sbad" hidden>That code didn't work. Make sure you copied the whole thing.</p><button class="mb red" id="sload"><span>Load This Code</span></button></div><button class="mback">BACK</button>`;
@@ -766,36 +864,11 @@ function pasteMenu(back) {
     try {
       o = await readCode(ta.value);
     } catch (e) {
-      sfx.thunk();
+      sfx.error();
       $('#sbad').hidden = false;
       return;
     }
-    showMenu(
-      'CASE FILES',
-      'Replace This Device?',
-      [
-        {
-          note: 'This replaces the saves, achievements, and Scrapbook on this device with the ones in the code.'
-        },
-        {
-          l: 'Replace Them',
-          cls: 'red',
-          fn: () => {
-            const keep = [];
-            for (let i = 0; i < localStorage.length; i++) {
-              const k = localStorage.key(i);
-              if (/^sg_/.test(k) && !MOVE_SKIP.has(k)) keep.push(k);
-            }
-            keep.forEach(k => localStorage.removeItem(k));
-            Object.entries(o).forEach(([k, v]) => store.set(k, v));
-            flash('LOADED');
-            setTimeout(() => location.reload(), 900);
-          }
-        },
-        { l: 'Cancel', fn: () => pasteMenu(back) }
-      ],
-      () => pasteMenu(back)
-    );
+    replaceMenu(o, () => pasteMenu(back));
   };
   menuEl.querySelector('.mback').onclick = () => {
     sfx.pick();
