@@ -4,7 +4,7 @@
    halfway through, then the rain on the other side fades in. Sloane, Beck, and Rafe change mid-spin; Tamsin only
    catches a green shimmer, so the window still shows her for the first time. They land upright in front of a closed
    door, and the player opens it.
-   This replaces cutCross from engine.js (the {t:'cross'} step), once its pictures have loaded. Styles are in css/portal.css.
+   This is the {t:'cross'} step (cutCross). Styles are in css/portal.css.
    Double tap to skip, except at the door, where one tap opens it. With Flashes off in Options, there are no white flashes or glitches.
    CONTENTS (search for the dashed headings)
      art
@@ -31,11 +31,9 @@ const PORTAL_CHANGE = [
   ['beck'],
   ['rafe', 1]
 ];
-let portalReady = false;
 const portalLoad = () => {
   PORTAL_ART.forEach(n => {
     const i = new Image();
-    if (n === 'cx_door3') i.onload = () => (portalReady = true);
     i.src = 'art/' + n + '.webp';
   });
 };
@@ -91,11 +89,8 @@ function portalBed(parts) {
 const pbg = (img, extra = '') => `<div class="ibg" style="background-image:url(art/${img}.webp)${extra ? ';' + extra : ''}"></div>`;
 
 /* ---------- the crossing ---------- */
-/* until the new pictures are uploaded, the old crossing from engine.js plays */
-const cutCrossOld = cutCross;
 portalLoad();
-cutCross = function () {
-  if (!portalReady) return cutCrossOld();
+function cutCross() {
   musicStop();
   clearBox();
   spotsEl.innerHTML = '';
@@ -365,16 +360,16 @@ cutCross = function () {
     if (skipping) end();
   }, 700);
   return 'wait';
-};
+}
 
 /* ---------- the trip home ---------- */
-/* Going home they fall again, not in reverse: the team walks to the school door at dawn, the player opens it,
+/* Going home they fall again, not in reverse: the team walks to the school door at dawn, Sloane's Finder finds it, the player opens it,
    and they step into the light and fall head over heels under the arched door. The school's rain grows until
    total silence, then the bookstore's hum fades back in while each of them changes back, right side up.
    They land in front of the closet door in Long Overdue Books as the light under it goes out.
    The first trip home plays in full; later ones play a short cut (about 7 seconds, no door to open).
-   It plays at every trip home in Chapter Two; until its pictures are uploaded, nothing changes. */
-const HOME_ART = ['rt_walk', 'rt_walk2', 'rt_grab', 'rt_open', 'rt_light', 'rt_fall0', 'rt_fall', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe', 'cx_line'];
+   It plays at every trip home in Chapter Two. */
+const HOME_ART = ['rt_walk', 'rt_walk2', 'rt_finder', 'rt_grab', 'rt_open', 'rt_light', 'rt_fall0', 'rt_fall', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe', 'cx_line'];
 const HOME_FALL = [
   ['sloane', 52, 36, 44, 4, [-5, 4]],
   ['tamsin', 6, 40, 34, -8, [5, 3]],
@@ -382,14 +377,11 @@ const HOME_FALL = [
   ['rafe', 58, 60, 29, -6, [-4, 5]]
 ];
 const HOME_CHANGE = [['sloane', 1], ['beck'], ['rafe', 1], ['tamsin']];
-let homeReady = false;
 HOME_ART.forEach(n => {
   const i = new Image();
-  if (n === 'rt_light') i.onload = () => (homeReady = true);
   i.src = 'art/' + n + '.webp';
 });
 function portalHome() {
-  if (!homeReady) return;
   const full = !S.flags.homeOnce;
   S.flags.homeOnce = true;
   musicStop();
@@ -471,8 +463,18 @@ function portalHome() {
     const s = shot(pbg('rt_walk2', 'transform-origin:50% 40%'));
     push(s.querySelector('.ibg'), 1.02, 1.12, 1700 * sp, 'ease-in-out');
   };
+  /* the Finder in Sloane's feathered hand: the needle has found the door */
+  const finder = () => {
+    const s = shot(pbg('rt_finder') + '<div class="pfglow"></div>');
+    push(s.querySelector('.ibg'), 1.08, 1, 1600);
+    s.querySelector('.pfglow').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], { duration: 1600, fill: 'forwards' });
+    stars.classList.add('on');
+    sfx.slam();
+    for (let i = 0; i < 12; i++) tone(2400, 0.02, 'square', 0.02, 0.3 + i * 0.09 + Math.random() * 0.03);
+  };
   /* 2. her hand on the handle: the player opens it */
   const grab = () => {
+    stars.classList.remove('on');
     const s = shot(pbg('rt_grab') + '<div class="pring"></div><div class="phint">Open the door.</div>');
     push(s.querySelector('.ibg'), 1.05, 1, 900);
     const r = s.getBoundingClientRect(),
@@ -611,7 +613,8 @@ function portalHome() {
   if (full) {
     walk();
     T(2300, walk2);
-    T(4000, grab);
+    T(4000, finder);
+    T(5600, grab);
   } else {
     walk2();
     T(1000, () => {
