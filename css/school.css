@@ -1,4 +1,4 @@
-/* Saint Gruesome's: the suspicion meter, lost-item and item-flash cards, and the mirror reveal's layout. Loads after menus.css. */
+/* Saint Gruesome's: the suspicion meter, lost-item and item-flash cards, and the Chapter One window picture. Loads after menus.css. */
 
 /* ---------- Suspicion meter ---------- */
 #sus {
@@ -101,15 +101,7 @@
   }
 }
 
-/* ---------- The mirror reveal ---------- */
-/* with a caption, the portrait sits near the top so the caption never covers her face */
-#cut:has(.piccap) .refl {
-  align-self: flex-start;
-  margin-top: 4vh;
-  width: auto;
-  height: min(50vh, calc(66vw * 4 / 3));
-}
-
+/* ---------- The Chapter One window picture ---------- */
 /* the Chapter One window picture shows whole on tall screens, over a blurred copy, like the free-time pictures */
 #cut .cutbg[style*='art/ch1_mirror'] {
   background-size: contain;

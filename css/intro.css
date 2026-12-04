@@ -29,12 +29,6 @@
   background-position: center;
   background-repeat: no-repeat;
 }
-.idark {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-}
 .iskip {
   position: absolute;
   right: 14px;
@@ -76,15 +70,7 @@
   animation: slam 0.3s 0.15s both;
 }
 
-/* ---------- the opening stamp, the mirror, and the title, sized up for a full screen ---------- */
-.intro .stampv {
-  font-size: clamp(30px, calc(var(--vw, 1vw) * 10), 52px);
-  padding: 22px 30px;
-}
-.intro .refl {
-  flex: none;
-  width: min(74%, 380px);
-}
+/* ---------- the title, sized up for a full screen ---------- */
 .ititle .slam {
   font-size: clamp(46px, calc(var(--vw, 1vw) * 14), 96px);
   line-height: 0.95;
@@ -107,6 +93,12 @@
   background: #fff;
   opacity: 0;
   pointer-events: none;
+}
+.iblue {
+  background: radial-gradient(ellipse at 78% 45%, #e8f6ff, #5fb4ff 45%, #1d5cff);
+}
+.intro .xh {
+  position: absolute;
 }
 .ifall,
 .iblack {
