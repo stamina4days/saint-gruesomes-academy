@@ -34,6 +34,7 @@ const SFX_FILES = {
   floor_drop: [1, 2.5],
   land: [1, 1.5],
   door_creak: [0.8, 2.4],
+  finder_tick: [0.6, 1.9],
   organ: [0.7, 5],
   portal_hum: [0.5, 0, true],
   amb_mall: [0.3, 0, true],
@@ -73,13 +74,16 @@ function sfxDecode(n) {
     if (!loop) while (s < d.length && Math.abs(d[s]) < 0.02) s++;
     const e = Math.min(d.length, max ? s + Math.floor(max * buf.sampleRate) : d.length);
     let sum = 0,
-      c = 0;
+      c = 0,
+      peak = 0;
     for (let i = s; i < e; i += 4) {
       sum += d[i] * d[i];
       c++;
+      peak = Math.max(peak, Math.abs(d[i]));
     }
     const rms = Math.sqrt(sum / Math.max(1, c)) || 0.1;
-    SFXBUF[n] = { buf, start: s / buf.sampleRate, len: (e - s) / buf.sampleRate, level: Math.min(6, 0.12 / rms) };
+    /* level to the same loudness, but never so far that the loudest moment distorts */
+    SFXBUF[n] = { buf, start: s / buf.sampleRate, len: (e - s) / buf.sampleRate, level: Math.min(loop ? 16 : 6, 0.12 / rms, 0.9 / (peak || 1)) };
   };
   try {
     const p = a.decodeAudioData(raw, done, () => {});
@@ -159,6 +163,10 @@ function sfxFade(h, sec = 0.4) {
     floorDrop: rec('floor_drop', coded.thunk),
     land: rec('land', coded.thunk),
     doorCreak: rec('door_creak', coded.thunk),
+    /* the Finder's needle ticking as it swings */
+    finder: rec('finder_tick', () => {
+      for (let i = 0; i < 12; i++) tone(2400, 0.02, 'square', 0.02, i * 0.09 + Math.random() * 0.03);
+    }),
     bell: rec('school_bell', () => {
       coded.slam();
       tone(98, 2.4, 'sine', 0.18);
