@@ -6,6 +6,9 @@ sfx.alarm=()=>{for(let i=0;i<5;i++){tone(1480,.13,'square',.05,i*.28);tone(1110,
 const sk=k=>((S.skills||{})[k]||0)>0;
 /* SEQ runs a group of steps inside one script step, so scenes added later don't shift the positions old saves point to */
 const SEQ=ops=>({t:'if',c:()=>true,ops});
+/* slide a wide scene so a spot is in view on phones (f is how far across the picture, 0 to 1) */
+function panTo(f){setTimeout(()=>{const max=world.scrollWidth-stage.clientWidth;if(max<=0)return;stage.scrollTo({left:Math.max(0,Math.min(max,world.scrollWidth*f-stage.clientWidth/2)),behavior:'smooth'})},80)}
+const PAN=f=>({t:'do',fn:()=>panTo(f)});
 /* Mr. Odell (the Quarter Moon) and Mr. Pruitt (mall security), from the first book */
 Object.assign(NAMES,{odell:'MR. ODELL',pruitt:'MR. PRUITT'});Object.assign(TAG,{odell:'OWNER, THE QUARTER MOON',pruitt:'MALL SECURITY'});
 ['odell','pruitt'].forEach(w=>TALK.add(w));Object.assign(VOICES,{odell:[300,'triangle',.022],pruitt:[170,'square',.01]});IMG.arcade='arcade';IMG.lowerlevel='lowerlevel';
@@ -169,12 +172,12 @@ const SCRIPT=[
   {t:'choice',o:[
    {l:'Late games at the Quarter Moon',ops:[{t:'bg',id:'arcade'},{t:'clearp'},
      N("The Quarter Moon's orange sign was the brightest thing on the second level, and every machine inside was lit and running at once, with a line at the prize counter that reached halfway to the door."),
-     Sy('odell',"The After Hours Agency! Put your money away. Tonight it's on me."),
+     Sy('odell',"The After Hours Agency! Put your money away. Tonight it's on me."),{t:'stamp',k:'nerve'},
      {t:'explore',hint:'Tap a sparkle to look around the arcade.',spots:[
       {id:'rally',l:'Hearse Rally',p:[59,48],ops:[N("Hearse Rally had a line four kids deep, and Beck got into it as if he'd been waiting all week, which he probably had.")]},
       {id:'claw',l:'Claw machine',p:[15,55],ops:[{t:'pic',img:'ft_ch1_arcade'},N("I put one quarter into the claw machine and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on.")]},
       {id:'nightbell',l:'Nightbell',p:[34,50],ops:[N("Nightbell stood by the door, plugged in and lit up, and the pale face in the castle window was only paint now."),Sy('odell',"Best earner in the place since you kids were here. I still don't want to know what you did to it.")]}
-     ],exit:{l:'Head back to the shop'}},{t:'stamp',k:'nerve'}]},
+     ],exit:{l:'Head back to the shop'}}]},
    {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},N("Beck counted to fifty against a concrete pillar on the top level of the parking deck, and I hid behind a minivan until he'd walked right past me...twice."),{t:'stamp',k:'sneak'}]},
    {l:'Run home to eat with Mom',ops:[{t:'pic',img:'ft_ch1_mom'},N("Mom was eating standing up at the kitchen counter with her car keys already in her hand, because her shift started at nine, and she still asked me three questions about the bookstore before she left."),N("When I told her the owner wouldn't sell his best book even for a fair price, she said he sounded like a man who'd rather lose a book than part with it."),{t:'stamp',k:'read'}]}]},
   {t:'cal',x:'MON 9:00 PM'}]),{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
@@ -190,7 +193,7 @@ const SCRIPT=[
   {id:'stack',l:'Register stack',p:[78,50.5],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]}
  ],exit:{l:'Keep waiting'}},
- {t:'cal',x:'MON 10:12 PM'},{t:'set',k:'atlas'},{t:'thunk'},{t:'clearp'},
+ {t:'cal',x:'MON 10:12 PM'},SEQ([{t:'set',k:'atlas'},{t:'do',fn:()=>clearBox()},PAN(.7)]),{t:'thunk'},{t:'clearp'},
  N("A road atlas lay open on the counter where no one had left it. There was a fresh purple stamp on the inside cover, still shining wet, and nobody was holding the stamp."),
  Sy('rafe',"It's still wet."),
  {t:'choice',o:[
@@ -198,7 +201,7 @@ const SCRIPT=[
   {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},C("It's too late. The ink smudges onto Tamsin's fingertip and stays there, faintly purple, for the rest of the chapter."),C('Rafe hands her a tissue from his jacket pocket.'),BD('rafe')]}]},
  Sy('sloane',"Okay. Where are the books going?"),{t:'lazy',f:DEDUCE},
  N("Then the Finder's needle swung all the way around and pointed at the back of the shop, and it held there and didn't move again."),
- {t:'set',k:'doorLine'},
+ SEQ([{t:'set',k:'doorLine'},PAN(.69)]),
  N("Under the staff closet door, a line of light had come on, the only light in the whole room."),
  Sy('sloane',"Looks like we have a case."),
  N("She took out her notebook and wrote in it, and then she held out her hand, palm up, to each of us in turn."),
