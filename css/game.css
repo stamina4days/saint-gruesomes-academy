@@ -22,8 +22,7 @@
      Case board
      Books and stamps
      Polaroids
-     Crossing through a portal
-     The mirror reveal
+     Portal stars, the Finder, and the quick crossing
      Splash screen
      Title screen
      Case file card and chapter end
@@ -490,20 +489,6 @@ html.noflash .opt.nudge {
   overflow: hidden;
 }
 
-.refl .pi {
-  position: absolute;
-  inset: 0;
-  object-fit: cover;
-  object-position: 50% 20%;
-  opacity: 0.9;
-  filter: brightness(0.85) contrast(1.05);
-  animation: bob 3s ease-in-out infinite alternate;
-}
-@keyframes bob {
-  to {
-    transform: translateY(-6px) scale(1.02);
-  }
-}
 .inset {
   background: #000;
   box-shadow: 12px 12px 0 var(--red);
@@ -1768,22 +1753,6 @@ html.noflash .opt.nudge {
   }
 }
 
-@keyframes rku {
-  0% {
-    transform: translateX(110%);
-  }
-  12% {
-    transform: translateX(0);
-  }
-  84% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(10%);
-  }
-}
 .cal.flip {
   animation: calflip 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
@@ -2261,28 +2230,13 @@ html.noflash .opt.nudge {
   }
 }
 
-@keyframes develop {
-  to {
-    background: #e7dcc6;
-  }
-}
 @keyframes fadeIn {
   to {
     opacity: 1;
   }
 }
 
-/* ---------- Crossing through a portal ---------- */
-.xs {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 45%, #0b1530, #000 75%);
-  overflow: hidden;
-  perspective: 800px;
-}
-.xs > * {
-  position: absolute;
-}
+/* ---------- Portal stars, the Finder, and the quick crossing ---------- */
 .xm {
   inset: -50% 0;
   background-image:
@@ -2317,19 +2271,7 @@ html.noflash .opt.nudge {
       23px 1011px;
   }
 }
-.xl {
-  inset: 0;
-  background-position: 50% 50%;
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transition:
-    opacity 0.7s,
-    transform 1.4s cubic-bezier(0.5, 0, 0.75, 0);
-}
-.xl.on {
-  opacity: 1;
-}
+
 .xh {
   left: -14%;
   bottom: -4%;
@@ -2418,81 +2360,13 @@ html.noflash .opt.nudge {
     transform: rotate(1deg);
   }
 }
-.xtr {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.xtr.on {
-  opacity: 1;
-}
+
 @keyframes ptTrace {
   to {
     stroke-dashoffset: 0;
   }
 }
-.xtr rect {
-  fill: none;
-  stroke-dasharray: 4700;
-  stroke-dashoffset: 4700;
-}
-.xtr.on rect {
-  animation: ptTrace 1.3s ease-in-out forwards;
-}
-.xc {
-  left: 50%;
-  top: 50%;
-  height: 74%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  filter: drop-shadow(0 0 14px rgba(47, 143, 255, 0.55));
-}
-.xc.t1in {
-  animation: t1in 1.5s cubic-bezier(0.3, 0, 0.6, 1) forwards;
-}
-@keyframes t1in {
-  0% {
-    opacity: 0;
-    transform: translate(-140%, -40%) rotate(-8deg) scale(0.85);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-45%, -52%) rotate(52deg) scale(1);
-  }
-}
-.xc.t2spin {
-  animation: t2spin 3.4s cubic-bezier(0.25, 0.5, 0.5, 1) forwards;
-}
-@keyframes t2spin {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-60deg) scale(0.95);
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(25deg) scale(0.9);
-  }
-}
-.xc.dim {
-  filter: brightness(0.12) saturate(0) drop-shadow(0 0 6px rgba(47, 143, 255, 0.4));
-  transition: filter 0.15s;
-}
-.xc.out {
-  opacity: 0 !important;
-  transition: opacity 0.6s;
-}
-.xc.pose {
-  opacity: 1;
-  transform: translate(-50%, -50%) rotate(10deg);
-  transition: opacity 0.5s;
-}
+
 .xw2 {
   inset: 0;
   background: linear-gradient(115deg, transparent 0 38%, #e0182d 38% 62%, transparent 62%);
@@ -2506,176 +2380,7 @@ html.noflash .opt.nudge {
     transform: translateX(130%);
   }
 }
-.xsh {
-  inset: 0;
-  background: #000 url(../art/x_shoes.webp) 50% 50% / cover no-repeat;
-  opacity: 0;
-  transform: translateY(-6%) scale(1.06);
-}
-.xsh.on {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.25s,
-    transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.xsh.shake {
-  animation: xshake 0.35s;
-}
-@keyframes xshake {
-  25% {
-    transform: translate(4px, 3px);
-  }
-  50% {
-    transform: translate(-3px, -2px);
-  }
-  75% {
-    transform: translate(2px, 1px);
-  }
-}
-.xfin {
-  inset: 0;
-  background:
-    radial-gradient(ellipse 70% 9% at 50% 97%, rgba(255, 140, 50, 0.22), rgba(255, 140, 50, 0) 70%),
-    radial-gradient(ellipse 80% 22% at 50% 82%, rgba(120, 60, 25, 0.35), rgba(0, 0, 0, 0) 70%),
-    linear-gradient(#000 14%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.85) 86%),
-    url(../art/bg_door.webp) 50% 43% / auto 62% no-repeat,
-    #000;
-  opacity: 0;
-  transition: opacity 1.2s;
-}
-.xfin.on {
-  opacity: 1;
-}
 
-.xf {
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.8s;
-}
-.xf.on {
-  opacity: 1;
-}
-.xs .xskip {
-  right: 14px;
-  top: 16px;
-  font:
-    800 12px 'Barlow Condensed',
-    sans-serif;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.4);
-  opacity: 0;
-  animation: fadeIn 0.6s 1.2s forwards;
-}
-.xc.t2fin {
-  opacity: 1;
-  animation: t2fin 1s cubic-bezier(0.4, 0, 0.3, 1) forwards;
-}
-@keyframes t2fin {
-  from {
-    transform: translate(-50%, -50%) rotate(25deg) scale(0.9);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(180deg) scale(0.9);
-  }
-}
-#xt3c.pose {
-  transform: translate(-50%, -50%);
-}
-#xt3c {
-  filter: brightness(0) drop-shadow(0 0 1.5px #9fdcff) drop-shadow(0 0 12px rgba(47, 143, 255, 0.85));
-}
-.xland {
-  inset: 0;
-}
-.xland .xg {
-  position: absolute;
-  width: auto;
-  transform: translate(-50%, 6%);
-  opacity: 0;
-  filter: brightness(0) drop-shadow(0 0 1.5px #ffbf70) drop-shadow(0 0 12px rgba(255, 150, 60, 0.65));
-}
-.xland.on .xg {
-  animation: xgIn 0.9s var(--dl) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
-}
-@keyframes xgIn {
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-.xs .xo {
-  width: 0;
-  height: 0;
-  transition: opacity 0.4s;
-}
-.xo img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: var(--h);
-  max-width: none;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  filter: brightness(0.7) saturate(0.85) drop-shadow(0 0 8px rgba(47, 143, 255, 0.55));
-  transition: filter 0.15s;
-}
-.xo.go .f1 {
-  animation: o1in 1.5s var(--dl) cubic-bezier(0.3, 0, 0.6, 1) forwards;
-}
-@keyframes o1in {
-  0% {
-    opacity: 0;
-    transform: translate(-220%, -40%) rotate(-8deg);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -55%) rotate(48deg);
-  }
-}
-.xo.spin .f1 {
-  animation: none;
-  opacity: 0;
-}
-.xo.spin .f2 {
-  animation: o2spin 3.4s var(--dl) cubic-bezier(0.25, 0.5, 0.5, 1) forwards;
-}
-@keyframes o2spin {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-60deg);
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(25deg);
-  }
-}
-.xo.dim img {
-  filter: brightness(0.07) saturate(0) drop-shadow(0 0 5px rgba(47, 143, 255, 0.35));
-}
-.xo.fin .f2 {
-  opacity: 1;
-  animation: o2fin 1s var(--dl) cubic-bezier(0.4, 0, 0.3, 1) forwards;
-}
-@keyframes o2fin {
-  from {
-    transform: translate(-50%, -50%) rotate(25deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(180deg);
-  }
-}
-.xs .xo.gone {
-  opacity: 0;
-}
 /* the portal door zooms in */
 @keyframes qcz {
   from {
@@ -2687,27 +2392,6 @@ html.noflash .opt.nudge {
   }
 }
 
-/* ---------- The mirror reveal ---------- */
-
-.refl {
-  position: relative;
-  width: min(78%, 360px);
-  aspect-ratio: 3/4;
-  background: #05070c;
-  box-shadow:
-    0 0 0 10px #3b3a42,
-    0 0 0 14px #000;
-  overflow: hidden;
-  z-index: 2;
-  animation: slam 0.5s both;
-}
-.refl svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
-}
 .rain {
   position: absolute;
   inset: 0;
@@ -2719,15 +2403,6 @@ html.noflash .opt.nudge {
 @keyframes rain {
   to {
     background-position: -30px 120px;
-  }
-}
-
-@keyframes wig {
-  from {
-    transform: rotate(-12deg);
-  }
-  to {
-    transform: rotate(12deg);
   }
 }
 
@@ -2970,11 +2645,6 @@ body.splashing #start * {
 @keyframes ghost {
   to {
     transform: translateX(-50%) translateY(-8px) scale(1.02);
-  }
-}
-@keyframes fadein {
-  from {
-    opacity: 0;
   }
 }
 .duecard {
@@ -3425,7 +3095,6 @@ html[data-screen='tablet'] #start .tgs {
 
 /* ---------- Comfort options (from the Options menu) ---------- */
 html.noshake .shake,
-html.noshake .xsh.shake,
 html.noshake #splash .sp-stage,
 html.noshake #sus.hit,
 html.noshake .pwin.shk {
