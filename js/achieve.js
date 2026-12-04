@@ -48,6 +48,10 @@ function achScan(op){if(!inGame)return;
 {const cpo=cutPolaroid;cutPolaroid=function(img){remember('pics',img||'polaroid');return cpo(img)}}
 {const cg=caught;caught=function(){unlock('runt');return cg()}}
 {const ce=cutEnd;cutEnd=function(){if(rankOf()==='S')unlock('rankS');if(CUR===2&&!(S.sus>0))unlock('model');return ce()}}
+/* pop-up cards (clue, stamp, file, secret) come one at a time: each waits its turn, and the one before it fades out when it arrives */
+let cardFree=0,cardLast=null;
+{const fx=fxEl;fxEl=function(cls,html,ms){if(!/\b(csplash|cardfx)\b/.test(cls))return fx(cls,html,ms);const now=Date.now(),wait=Math.max(0,cardFree-now);cardFree=now+wait+1500;
+  const show=()=>{if(cardLast&&cardLast.isConnected)cardLast.classList.add('fxgone');return cardLast=fx(cls,html,ms)};if(!wait)return show();setTimeout(show,wait);return document.createElement('div')}}
 /* look-around scenes tucked inside other steps (a choice, a group of steps) start fresh after a load or a new chapter */
 function clearNested(ops,top){(ops||[]).forEach(o=>{if(!o||typeof o!=='object')return;if(o.t==='explore'&&!top)o.seen=null;clearNested(o.ops);clearNested(o.el);(o.o||[]).forEach(x=>clearNested(x.ops));(o.spots||[]).forEach(x=>clearNested(x.ops))})}
 const clearAllNested=()=>Object.values(CHAPTERS).forEach(c=>clearNested(c,true));

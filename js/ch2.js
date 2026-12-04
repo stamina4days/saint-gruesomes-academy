@@ -11,12 +11,16 @@ const DEDUCE2=()=>[{t:'choice',o:[
   {l:'"Ottoline put it there."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('rafe',"She'd have written it down first."),{t:'lazy',f:DEDUCE2}]},
   {l:'"Pip brought it up here himself."',ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE2}]}]}];
 const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the library after hours']);
-/* only this chapter's clues are offered, so Chapter One's fourteen don't bury them */
-const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:chClues(2).map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
+/* Sloane's proof pick shows 4 of this chapter's clues: the proving ones the player has, plus wrong ones, in Case Board order */
+const PROOF2_WRONG=["Long Overdue price sticker in Pip's room",'Pip started fading before we arrived','A student woke up with a shadow','The school library stamps everything','Cold air at the attic stairs'];
+const prove2Cards=()=>{const have=chClues(2),right=have.filter(c=>PROOF2.has(c)),wrong=[...PROOF2_WRONG,...have].filter((c,i,a)=>a.indexOf(c)===i&&have.includes(c)&&!PROOF2.has(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[2].filter(c=>pick.includes(c))};
+const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:prove2Cards().map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
 /* "That's all for now" only shows once the first question has been asked, so every player leaves with a clue that proves the deduction */
 const PIPASK=lied=>({t:'ask',hint:'Ask Pip.',o:PIPQ(lied),get doneLabel(){return this.asked&&this.asked.has('"When did your glow start going out?"')?"That's all for now":null}});
+/* the shop at night in Chapter Two: the closet light, the phones, and the atlas are set for each scene, whichever way the chapter started */
+const SHOPF=f=>({t:'do',fn:()=>Object.assign(S.flags,f)});
 /* the recap shown before the chapter title when Chapter Two is started from Chapter Select */
-const RECAP2=[{t:'bg',id:'shopnight'},{t:'cal',x:'MON ???'},
+const RECAP2=[SHOPF({atlas:true,phones:true,doorLine:true,doorFull:true}),{t:'bg',id:'shopnight'},PAN(.69),{t:'cal',x:'MON ???'},
  N("Somebody had been stealing rare books from Long Overdue Books, and the cheap ones left behind kept turning up stamped with due dates from a library called S.G. Library."),
  N("Then I watched a purple stamp appear on the road atlas with nobody holding it, and after closing, the Finder led us to the closet door at the back of the shop."),
  N("We stepped through it and came out on the other side, at Saint Gruesome's Academy.")];
@@ -78,12 +82,12 @@ const SCRIPT2=[
  N("We sat on the ends of our beds to wait for the halls to go quiet, and none of us wanted to be the first to fall asleep at a monster school."),
  {t:'bell'},{t:'bg',id:'dorm_dawn'},
  N("Somewhere below us a bell rang, slow and deep, and the window behind me had started to turn gray. Sloane was already holding the door open, and we ran the whole way back to the closet."),
- {t:'monster',on:false},{t:'cal',x:'MON 10:58 PM'},{t:'bg',id:'shopnight'},
+ {t:'monster',on:false},{t:'cal',x:'MON 10:58 PM'},SEQ([SHOPF({doorLine:false,doorFull:false,atlas:true,phones:true}),{t:'bg',id:'shopnight'},PAN(.72)]),
  N("We came back through the closet door into Long Overdue Books wearing our own clothes again, and Beck checked behind himself twice anyway. Our phones were still stacked on the counter next to the road atlas."),
  N("I reached into my pocket for the schedule, and it was gone."),
  {t:'lose',items:[{k:'schedule',x:'Schedule'}]},
  /* Scene 3: Tuesday afternoon */
- {t:'calflip',bg:'agency',d:'TUE',b:'FREE TIME',s:'3:40 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'TUE 3:40 PM'},{t:'daystart'},
+ SEQ([SHOPF({atlas:false,phones:false}),{t:'calflip',bg:'agency',d:'TUE',b:'FREE TIME',s:'3:40 PM'}]),{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'TUE 3:40 PM'},{t:'daystart'},
  N("Rafe kept pinning drawings to the cork board that had nothing to do with the case, and Sloane had already made him take them down twice."),
  Sy('sloane',"We go back tonight after Mr. Pryce closes. Until then, do whatever you want, as long as it isn't hotdog-related."),
  {t:'choice',o:[
@@ -92,7 +96,7 @@ const SCRIPT2=[
   {l:'Walk with Sloane to pay the rent',ops:[{t:'bg',id:'comics'},{t:'pic',img:'ft_ch2_sloane'},N("Sloane counted twenty dollars in ones and fives onto Dax's counter, and Dax didn't count it again after her."),Sy('dax',"Same time next month."),Sy('sloane',"Same time next month."),BD('sloane')]},
   {l:'Help out at Long Overdue Books',ops:[{t:'bg',id:'shop'},{t:'pic',img:'ft_ch2_shop'},N("Mr. Pryce let me shelve a box of used paperbacks while he went over the receipts at the register, and he only had to correct me twice."),Sy('pryce',"Alphabetical by author, Tamsin. Not by how much you like the cover."),{t:'stamp',k:'book'}]}]},
  /* Scene 4: Tuesday night */
- {t:'bg',id:'shopnight'},{t:'clearp'},{t:'cal',x:'TUE 10:10 PM'},
+ SEQ([SHOPF({doorLine:true,doorFull:false}),{t:'bg',id:'shopnight'},PAN(.69)]),{t:'clearp'},{t:'cal',x:'TUE 10:10 PM'},
  N("Mr. Pryce closed at nine, and we waited on the floor between Mystery and Travel until a little after ten, when the Finder's needle swung around and the line of blue light came on under the closet door."),
  {t:'qcross'},{t:'calflip',bg:'class',d:'TUE',b:'PORTAL NIGHT',s:'DUSK'},{t:'bg',id:'classroom'},{t:'clearp'},{t:'cal',x:'TUE · DUSK'},
  N("Monster Manners was taught by Professor Linen, a very old mummy who spoke so quietly that the whole class leaned forward to hear him. By the end of the first ten minutes, I'd learned that you never shake hands with a werewolf during a full moon, and you always let a ghost go through a door first, especially when the door is closed."),
@@ -129,7 +133,7 @@ const SCRIPT2=[
   {l:'"Maybe you need more sleep."',ops:[Sy('pip',"Wisps don't sleep. We just sort of dim.")]}]},
  {t:'bell'},
  N("The dawn bell rang while we were still on the stairs, and Sloane didn't have to say anything."),
- {t:'monster',on:false},{t:'bg',id:'shopnight'},{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
+ {t:'monster',on:false},SEQ([SHOPF({doorLine:false,doorFull:false}),{t:'bg',id:'shopnight'}]),{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
  /* Scene 5: Wednesday */
  {t:'calflip',bg:'agency',d:'WED',s:'3:45 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'WED 3:45 PM'},{t:'daystart'},
  {t:'pic',img:'pip_sketch'},N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),N("The longer I looked at it, the more Pip looked a little like Beck."),
