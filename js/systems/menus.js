@@ -3,10 +3,10 @@
      start-up and title screen
      inventory and handbook
      options and saving
-     menu pages: main menu, credits, new game, chapters, password
+     menu pages: main menu, extras, credits, new game, chapters, password
      save codes (Move Saves)
      save, load, and delete
-     Options page (and Delete All Data)
+     Options page: Sound, Reading, and Screen pages, and Delete All Data
      pause menu and starting a chapter
      home-screen app (service worker) */
 /* ---------- start-up and title screen ---------- */
@@ -490,7 +490,7 @@ function mainMenu() {
       auto
         ? {
             l: 'Continue',
-            s: auto.cal,
+            s: LOCS[auto.bg] || auto.cal,
             cls: 'red',
             fn: () => {
               closeMenu();
@@ -501,13 +501,25 @@ function mainMenu() {
       { l: 'New Game', cls: auto ? '' : 'red', fn: newGameMenu },
       { l: 'Chapter Select', fn: chapterMenu },
       { l: 'Load Game', fn: () => loadMenu(mainMenu) },
-      { l: 'Achievements', s: achCount(), fn: () => achMenu(mainMenu) },
-      { l: 'Scrapbook', s: bookCount(), fn: () => bookMenu(mainMenu) },
+      { l: 'Extras', fn: () => extrasMenu(mainMenu) },
       { l: 'How to Play', fn: () => helpMenu(mainMenu) },
-      { l: 'Options', fn: () => optionsMenu(mainMenu) },
-      { l: 'Credits', fn: () => creditsMenu(mainMenu) }
+      { l: 'Options', fn: () => optionsMenu(mainMenu) }
     ].filter(Boolean),
     closeMenu
+  );
+}
+/* Extras: Achievements, the Scrapbook, and Credits, kept off the main and pause menus so neither needs scrolling */
+function extrasMenu(back) {
+  const me = () => extrasMenu(back);
+  showMenu(
+    'MORE',
+    'Extras',
+    [
+      { l: 'Achievements', s: achCount(), fn: () => achMenu(me) },
+      { l: 'Scrapbook', s: bookCount(), fn: () => bookMenu(me) },
+      { l: 'Credits', fn: () => creditsMenu(me) }
+    ],
+    back
   );
 }
 function creditsMenu(back) {
@@ -887,11 +899,25 @@ function saveMenu(back = pauseMenu) {
   );
 }
 /* ---------- Options page ---------- */
+/* Options opens to three pages (Sound, Reading, Screen) so no page needs scrolling, plus Delete All Data */
 function optionsMenu(back) {
-  const save = () => store.set('sg_opts', OPT);
   showMenu(
     'SETTINGS',
     'Options',
+    [
+      { l: 'Sound', fn: () => optSound(back) },
+      { l: 'Reading', fn: () => optRead(back) },
+      { l: 'Screen', fn: () => optScreen(back) },
+      { l: 'Delete All Data', cls: 'red', fn: () => wipeMenu(back) }
+    ],
+    back
+  );
+}
+function optSound(back) {
+  const save = () => store.set('sg_opts', OPT);
+  showMenu(
+    'SETTINGS',
+    'Sound',
     [
       {
         l: 'Sound',
@@ -900,7 +926,7 @@ function optionsMenu(back) {
           OPT.sound = (OPT.sound + 2) % 3;
           save();
           applySound();
-          optionsMenu(back);
+          optSound(back);
         }
       },
       {
@@ -910,7 +936,7 @@ function optionsMenu(back) {
           OPT.music = (OPT.music + 1) % 3;
           save();
           applyMusicVol();
-          optionsMenu(back);
+          optSound(back);
         }
       },
       {
@@ -920,7 +946,7 @@ function optionsMenu(back) {
           OPT.sfx = (OPT.sfx + 1) % 3;
           save();
           sfx.pick();
-          optionsMenu(back);
+          optSound(back);
         }
       },
       'vibrate' in navigator
@@ -931,17 +957,27 @@ function optionsMenu(back) {
               OPT.buzz = OPT.buzz ? 0 : 1;
               save();
               buzz(40);
-              optionsMenu(back);
+              optSound(back);
             }
           }
-        : null,
+        : null
+    ].filter(Boolean),
+    () => optionsMenu(back)
+  );
+}
+function optRead(back) {
+  const save = () => store.set('sg_opts', OPT);
+  showMenu(
+    'SETTINGS',
+    'Reading',
+    [
       {
         l: 'Text speed',
         val: ['SLOW', 'NORMAL', 'FAST', 'INSTANT'][OPT.text],
         fn: () => {
           OPT.text = (OPT.text + 1) % 4;
           save();
-          optionsMenu(back);
+          optRead(back);
         }
       },
       {
@@ -951,7 +987,7 @@ function optionsMenu(back) {
           OPT.size = (OPT.size + 1) % 3;
           save();
           applyTextSize();
-          optionsMenu(back);
+          optRead(back);
         }
       },
       {
@@ -961,9 +997,19 @@ function optionsMenu(back) {
           OPT.easy = OPT.easy ? 0 : 1;
           save();
           applyComfort();
-          optionsMenu(back);
+          optRead(back);
         }
-      },
+      }
+    ].filter(Boolean),
+    () => optionsMenu(back)
+  );
+}
+function optScreen(back) {
+  const save = () => store.set('sg_opts', OPT);
+  showMenu(
+    'SETTINGS',
+    'Screen',
+    [
       {
         l: 'Screen shake',
         val: OPT.shake ? 'ON' : 'OFF',
@@ -971,7 +1017,7 @@ function optionsMenu(back) {
           OPT.shake = OPT.shake ? 0 : 1;
           save();
           applyComfort();
-          optionsMenu(back);
+          optScreen(back);
         }
       },
       {
@@ -981,7 +1027,7 @@ function optionsMenu(back) {
           OPT.flash = OPT.flash ? 0 : 1;
           save();
           applyComfort();
-          optionsMenu(back);
+          optScreen(back);
         }
       },
       {
@@ -996,7 +1042,7 @@ function optionsMenu(back) {
             o.mode = sgDisplay.mode();
           }
           sgDisplay.set(o);
-          optionsMenu(back);
+          optScreen(back);
         }
       },
       {
@@ -1008,12 +1054,11 @@ function optionsMenu(back) {
           o.mode = L[(L.indexOf(sgDisplay.mode()) + 1) % 3];
           o.auto = false;
           sgDisplay.set(o);
-          optionsMenu(back);
+          optScreen(back);
         }
-      },
-      { l: 'Delete All Data', cls: 'red', fn: () => wipeMenu(back) }
+      }
     ].filter(Boolean),
-    back
+    () => optionsMenu(back)
   );
 }
 /* Delete All Data: erases everything the game keeps on this device (every sg_ key), then restarts at the title screen */
@@ -1055,8 +1100,7 @@ function pauseMenu() {
       { l: 'Resume', cls: 'red', fn: closeMenu },
       { l: 'Save Game', fn: saveMenu },
       { l: 'Load Game', fn: () => loadMenu(pauseMenu) },
-      { l: 'Achievements', s: achCount(), fn: () => achMenu(pauseMenu) },
-      { l: 'Scrapbook', s: bookCount(), fn: () => bookMenu(pauseMenu) },
+      { l: 'Extras', fn: () => extrasMenu(pauseMenu) },
       { l: 'How to Play', fn: () => helpMenu(pauseMenu) },
       { l: 'Options', fn: () => optionsMenu(pauseMenu) },
       {

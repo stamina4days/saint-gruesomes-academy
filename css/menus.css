@@ -1,5 +1,12 @@
 /* Menu pages: achievements, How to Play, the Scrapbook, credits, save codes, the password box, and the LAST TIME card. Loads after game.css. */
 
+/* ---------- Menu buttons a little shorter, so every menu fits without scrolling ---------- */
+.mb {
+  min-height: 52px;
+  padding: 10px 22px;
+  font-size: clamp(21px, calc(var(--vw, 1vw) * 6.2), 28px);
+}
+
 /* ---------- Password box for locked chapters ---------- */
 .pwin {
   display: block;
