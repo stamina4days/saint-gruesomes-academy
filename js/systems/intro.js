@@ -1,4 +1,4 @@
-/* The opening: a 27-second motion comic over the title music, like an anime opening.
+/* The opening: a 33-second motion comic over the title music, like an anime opening.
    Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
    Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
@@ -10,9 +10,10 @@
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
+  'cx_line', 'cx_step', 'cx_fall', 'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
-  'op_shadow', 'op_lake', 'op_stamp', 'op_stairs', 'bg_lowerlevel', 'bg_piproom', 'bg_hall', 'd_pip', 'd_ottoline',
-  'p_gorgon', 'tg_human', 'tg_monster', 'op_mirror2', 'op_mirror3', 'op_mirror4', 'op_mirror5'
+  'op_shadow', 'op_lake', 'ch1_mirror', 'bg_hall', 'p_gorgon', 'op_mirror2', 'op_mirror3', 'op_mirror4', 'op_mirror5',
+  'tg_human', 'tg_monster', 'rt_walk', 'rt_open', 'rt_light', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -48,21 +49,38 @@ function introGlitch() {
   void el.offsetWidth;
   el.classList.add('iglitch');
 }
-function shotStamp() {
-  introShot(`<div class="slash" style="top:38%"></div><div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`, 'icenter');
+/* the open: the closet door with its line of light, then the four of them stepping into it */
+function shotLine() {
+  const s = introShot(ibg('cx_line') + '<div class="iglow"></div>');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
+  s.querySelector('.iglow').animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0.5, offset: 0.5 }, { opacity: 1, offset: 0.75 }, { opacity: 0.6 }], { duration: 4 * BEAT, fill: 'forwards' });
   sfx.thunk();
+  introT(2 * BEAT, () => tone(880, 1.2, 'sine', 0.03));
 }
-function shotMall() {
-  const s = introShot(ibg('bg_lowerlevel', 'background-position:0% 50%') + '<div class="idark"></div>');
-  s.querySelector('.ibg').animate([{ backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' }], {
-    duration: 4 * BEAT,
-    easing: 'ease-in-out',
-    fill: 'forwards'
-  });
-  s.querySelector('.idark').animate(
-    [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 0.25, offset: 0.31 }, { opacity: 0.25, offset: 0.55 }, { opacity: 0.5, offset: 0.56 }, { opacity: 0.5, offset: 0.8 }, { opacity: 0.78, offset: 0.81 }, { opacity: 0.78 }],
-    { duration: 4 * BEAT, fill: 'forwards' }
+function shotStep() {
+  const s = introShot(ibg('cx_step', 'transform-origin:56% 40%') + '<div class="iwhite"></div>');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }], { duration: 4 * BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+  s.querySelector('.iwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 4 * BEAT, fill: 'forwards' });
+}
+/* the four falling under a door, head over heels (human going in, monsters coming home) */
+const IFALL = {
+  cx: ['cx_s_door', [['tamsin', 13, 33, 32, -10], ['sloane', 54, 44, 37, 6], ['beck', 10, 58, 31, -16], ['rafe', 55, 64, 29, 8]], 'left:37.5%;top:3%;width:25%'],
+  rt: ['rt_s_door', [['sloane', 52, 36, 44, 4], ['tamsin', 6, 40, 34, -8], ['beck', 10, 62, 33, 12], ['rafe', 58, 60, 29, -6]], 'left:34%;top:2%;width:32%']
+};
+function introFall(set, ms, turn) {
+  const [door, cast, dpos] = IFALL[set];
+  const s = introShot(
+    `<div class="iwrap"><img class="ifd" style="${dpos}" src="art/${door}.webp" alt="">` +
+      cast.map(([w, x, y, wd]) => `<img class="ifs" style="left:${x}%;top:${y}%;width:${wd}%" src="art/${set}_s_${w}.webp" alt="">`).join('') +
+      '</div>',
+    'ifall'
   );
+  s.querySelector('.ifd').animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-16%) scale(.6)' }], { duration: ms, easing: 'ease-in', fill: 'forwards' });
+  s.querySelectorAll('.ifs').forEach((el, k) =>
+    el.animate([{ transform: `rotate(${cast[k][4]}deg)` }, { transform: `rotate(${cast[k][4] + turn}deg)` }], { duration: ms, easing: 'linear', fill: 'forwards' })
+  );
+  s.querySelector('.iwrap').animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+  return s;
 }
 function shotChar([w, name, wide]) {
   const fit = wide ? 'background-size:118% auto;background-color:#000' : '';
@@ -89,27 +107,30 @@ function shotChar([w, name, wide]) {
   introT(d * 0.75, introGlitch);
 }
 const FLASHES = [
-  () => ibg('bg_piproom', 'filter:brightness(.35)') + '<img class="ipip" src="art/d_pip.webp" alt="">',
+  () => ibg('cx_fall'),
   () => ibg('op_shadow'),
   () => ibg('op_lake'),
-  () => ibg('op_stamp'),
-  () => ibg('d_ottoline', 'background-size:420%;background-position:50% 13%;background-color:#000') + '<div class="ieyes"></div>',
-  () => ibg('op_stairs')
+  'fall'
 ];
 function shotFlash(i) {
+  if (FLASHES[i] === 'fall') {
+    introFall('cx', INTRO_FLASH_MS, 70);
+    introGlitch();
+    return;
+  }
   const s = introShot(FLASHES[i](), 'iflash');
   s.querySelector('.ibg').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
     duration: INTRO_FLASH_MS,
     easing: 'cubic-bezier(.2,.9,.2,1)',
     fill: 'forwards'
   });
-  const pip = s.querySelector('.ipip');
-  if (pip)
-    pip.animate(
-      [{ filter: 'drop-shadow(0 0 22px #9fd4ff) brightness(1)' }, { filter: 'drop-shadow(0 0 0 transparent) brightness(.25)' }],
-      { duration: INTRO_FLASH_MS, fill: 'forwards', easing: 'steps(4)' }
-    );
   introGlitch();
+}
+/* two beats on the whole window, zooming in on the reflection, before the close-up */
+function shotWindow() {
+  const s = introShot(ibg('ch1_mirror', 'transform-origin:72% 52%') + '<div class="rain"></div>', 'imirror');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(2.4)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
+  tone(98, 1.4, 'sine', 0.1);
 }
 /* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
    op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin (a hiss).
@@ -182,6 +203,32 @@ function shotTeam() {
     })
   );
 }
+/* the trip home: the monsters walk to the arched door, it opens onto light, and they fall */
+function shotHall() {
+  const s = introShot(ibg('rt_walk', 'transform-origin:50% 40%'));
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], { duration: 2 * BEAT, easing: 'ease-in-out', fill: 'forwards' });
+  sfx.slam();
+}
+function shotOpen() {
+  const s = introShot(ibg('rt_open'));
+  s.querySelector('.ibg').animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'ease-out', fill: 'forwards' });
+  sfx.thunk();
+  introGlitch();
+}
+function shotLight() {
+  const s = introShot(ibg('rt_light', 'transform-origin:45% 55%') + '<div class="iwhite"></div>');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)' }], { duration: BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+  s.querySelector('.iwhite').animate([{ opacity: 0 }, { opacity: 1 }], { duration: BEAT, easing: 'ease-in', fill: 'forwards' });
+}
+function shotHome() {
+  introFall('rt', 4 * BEAT, 220);
+  const f = document.createElement('div');
+  f.className = 'iwhite';
+  introOn.el.querySelector('.ishot').appendChild(f);
+  f.animate([{ opacity: OPT.flash ? 1 : 0.4 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
+  /* the song dips on its seventh beat: everything goes dark for a beat before the title */
+  introT(3 * BEAT, () => introShot('', 'iblack'));
+}
 function shotTitle() {
   introShot(
     `<div class="slash" style="top:34%"></div><div class="ititle"><div class="slam">${slamText("SAINT GRUESOME'S")}</div><div class="slam iacad">${slamText('ACADEMY')}</div></div>`,
@@ -248,17 +295,23 @@ function playIntro(onDone) {
     else setTimeout(wait, 15);
   })();
 }
-/* the shots, in beats: stamp 0, mall 4, cast 8 to 24, flashes 24 to 30, the window 30 to 36 (through the break), team 36, title 40, fade 44 */
+/* the shots, in beats: the closet door 0, stepping in 4, cast 8 to 24, flashes 24 to 28, the whole window 28,
+   the reflection 30 to 36 (through the break), team 36, the trip home 40 to 47, title 48, fade 52 */
 function introRun() {
   const at = (b, fn) => introT(b * BEAT, fn);
-  at(0, shotStamp);
-  at(4, shotMall);
+  at(0, shotLine);
+  at(4, shotStep);
   INTRO_CAST.forEach((c, i) => at(8 + 4 * i, () => shotChar(c)));
   FLASHES.forEach((_, i) => at(24 + i, () => shotFlash(i)));
+  at(28, shotWindow);
   at(30, shotMirror);
   at(36, shotTeam);
-  at(40, shotTitle);
-  at(44, () => endIntro());
+  at(40, shotHall);
+  at(42, shotOpen);
+  at(43, shotLight);
+  at(44, shotHome);
+  at(48, shotTitle);
+  at(52, () => endIntro());
 }
 function endIntro() {
   const o = introOn;

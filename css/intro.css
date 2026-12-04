@@ -90,19 +90,35 @@
   line-height: 0.95;
 }
 
-/* ---------- teaser flashes ---------- */
-/* Ottoline's eyes, letterboxed */
-.ieyes {
+/* ---------- the doors, the light, and the falls ---------- */
+.iglow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 60%;
+  height: 18%;
+  background: radial-gradient(ellipse at 50% 55%, rgba(80, 130, 255, 0.8), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.iwhite {
   position: absolute;
   inset: 0;
-  background: linear-gradient(#000 0 36%, transparent 36% 64%, #000 64%);
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
 }
-.ipip {
+.ifall,
+.iblack {
+  background: #000;
+}
+.ifd,
+.ifs {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  height: 82%;
-  transform: translateX(-50%);
+  display: block;
+}
+.ifs {
+  filter: drop-shadow(0 0 7px rgba(90, 160, 255, 0.55));
 }
 
 /* the window shot: a little rain over the picture */
