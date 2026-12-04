@@ -208,6 +208,7 @@ const SCRIPT=[
  N("A tall window at the end of the hall had gone black with the rain, and when I walked toward it, a girl in the glass walked toward me."),
  {t:'pic',img:'ch1_mirror'},
  N("She was wearing a black school blazer I'd never seen before, with a crest on the pocket from a school I'd never been to, and she moved when I moved, so I knew she was me, even though nothing else about her looked anything like the girl who'd walked into Long Overdue Books that afternoon."),
+ N("Behind me, Beck was throwing up into a trash can, because he'd forgotten rule thirteen again, the same way he forgot it on most of our crossings."),
  {t:'end'}
 ];
 CHAPTERS[1]=SCRIPT;
