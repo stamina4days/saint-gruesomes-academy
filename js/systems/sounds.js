@@ -18,7 +18,6 @@ const SFX_FILES = {
   stamp: [0.9, 1.2],
   clue: [0.8, 2],
   bond: [0.6, 1.6],
-  cutin: [0.8, 1.2],
   whoosh: [0.55, 1],
   polaroid: [0.8, 2.2],
   page_turn: [0.7, 1],
@@ -141,7 +140,8 @@ function sfxFade(h, sec = 0.4) {
   Object.assign(sfx, {
     pick: rec('ui_tap', coded.pick),
     blip: rec('whoosh', coded.blip),
-    slam: rec('cutin', coded.slam),
+    /* cut-ins, title cards, and AHA! moments play no sound (Prince's call) */
+    slam: () => {},
     clue: rec('clue', () => {
       coded.thunk();
       coded.clue();
@@ -154,12 +154,12 @@ function sfxFade(h, sec = 0.4) {
     polaroid: rec('polaroid', coded.pick),
     page: rec('page_turn', coded.pick),
     bookOpen: rec('book_open', coded.thunk),
-    clock: rec('clock', coded.slam),
+    clock: rec('clock', coded.thunk),
     itemGet: rec('item_get', coded.pick),
     itemLose: rec('item_lose', coded.thunk),
     susUp: rec('sus_up', coded.thunk),
-    caught: rec('caught', coded.slam),
-    chapterEnd: rec('chapter_end', coded.slam),
+    caught: rec('caught', coded.thunk),
+    chapterEnd: rec('chapter_end', coded.thunk),
     floorDrop: rec('floor_drop', coded.thunk),
     land: rec('land', coded.thunk),
     doorCreak: rec('door_creak', coded.thunk),
@@ -168,7 +168,6 @@ function sfxFade(h, sec = 0.4) {
       for (let i = 0; i < 12; i++) tone(2400, 0.02, 'square', 0.02, i * 0.09 + Math.random() * 0.03);
     }),
     bell: rec('school_bell', () => {
-      coded.slam();
       tone(98, 2.4, 'sine', 0.18);
       tone(196, 1.8, 'sine', 0.06, 0.05);
     })
