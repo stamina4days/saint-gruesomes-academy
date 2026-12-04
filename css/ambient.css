@@ -231,14 +231,17 @@ html.noshake .tp.hop {
   background: #c79a2b;
   color: #1a1208;
 }
-/* two cut-ins at once (two people talking over each other): the left card stays red, the right card is ink black,
-   a white slash runs down the edge between them, and the right one slides in a beat later, so they read as two cards */
+/* two cut-ins at once (two people talking over each other): a white slash runs down the edge between the cards,
+   and the right one slides in a beat later, so they read as two cards. When both would be red (two people outside the team),
+   the right card turns ink black. */
 .cutin.left + .cutin.right {
   z-index: 1;
-  background: #15121b;
   animation-delay: 0.12s;
 }
-.cutin.left + .cutin.right::after {
+.cutin.left + .cutin.right:not(:has([data-w='tamsin'], img[src*='_tamsin'], [data-w='sloane'], img[src*='_sloane'], [data-w='beck'], img[src*='_beck'], [data-w='rafe'], img[src*='_rafe'])) {
+  background: #15121b;
+}
+.cutin.left + .cutin.right:not(:has([data-w='tamsin'], img[src*='_tamsin'], [data-w='sloane'], img[src*='_sloane'], [data-w='beck'], img[src*='_beck'], [data-w='rafe'], img[src*='_rafe']))::after {
   background: repeating-linear-gradient(-35deg, transparent 0 10px, rgba(224, 24, 45, 0.16) 10px 12px);
 }
 .cutin.left + .cutin.right::before {
@@ -248,4 +251,30 @@ html.noshake .tp.hop {
   z-index: 2;
   background: #fff;
   clip-path: polygon(18% 0, 21.5% 0, 3.5% 100%, 0 100%);
+}
+/* each of the team has a color of their own behind their cut-ins, portraits, and cards (everyone else stays red):
+   Tamsin green, Sloane purple, Beck blue, Rafe orange */
+.cutin:has([data-w='tamsin'], img[src*='_tamsin']),
+.por:has([data-w='tamsin'], img[src*='_tamsin']),
+.card .p:has([data-w='tamsin'], img[src*='_tamsin']),
+.ffile .pol img[src*='_tamsin'] {
+  background: #13a35e;
+}
+.cutin:has([data-w='sloane'], img[src*='_sloane']),
+.por:has([data-w='sloane'], img[src*='_sloane']),
+.card .p:has([data-w='sloane'], img[src*='_sloane']),
+.ffile .pol img[src*='_sloane'] {
+  background: #7a3cc8;
+}
+.cutin:has([data-w='beck'], img[src*='_beck']),
+.por:has([data-w='beck'], img[src*='_beck']),
+.card .p:has([data-w='beck'], img[src*='_beck']),
+.ffile .pol img[src*='_beck'] {
+  background: #1f6fe0;
+}
+.cutin:has([data-w='rafe'], img[src*='_rafe']),
+.por:has([data-w='rafe'], img[src*='_rafe']),
+.card .p:has([data-w='rafe'], img[src*='_rafe']),
+.ffile .pol img[src*='_rafe'] {
+  background: #f07a16;
 }
