@@ -1,5 +1,6 @@
 /* Offline support. Code (the page, scripts, styles) comes from the network first, so updates show up right away, with the saved copy as a backup.
    Pictures, music, and fonts come from the saved copy first and refresh in the background.
+   Sound effects come from the network first like code, so a replaced sound plays right away.
    Once the game is installed on a home screen, the page asks for everything in ASSETS so the whole game works offline.
    When new art, music, or sound effects are added, add the name to ASSETS (anything missing still gets saved the first time it loads). */
 const CACHE='sg-offline-1';
@@ -12,7 +13,7 @@ self.addEventListener('message',e=>{const d=e.data||{};const list=[...CORE,...(d
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms))]);
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   const font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(u.origin!==location.origin&&!font)return;
-  if(font||/\/(art|music|sfx|icons)\//.test(u.pathname)){
+  if(font||/\/(art|music|icons)\//.test(u.pathname)){
     e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(q);const net=fetch(q).then(r=>{if(r.ok||r.type==='opaque')c.put(q,r.clone());return r});
       if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
   e.respondWith(caches.open(CACHE).then(async c=>{try{const r=await timeout(fetch(q),q.mode==='navigate'?5000:8000);if(r.ok)c.put(q,r.clone());return r}
