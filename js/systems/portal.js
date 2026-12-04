@@ -5,7 +5,7 @@
    catches a green shimmer, so the window still shows her for the first time. They land upright in front of a closed
    door, and the player opens it.
    This replaces cutCross from engine.js (the {t:'cross'} step), once its pictures have loaded. Styles are in css/portal.css.
-   Tap to skip, except at the door, where a tap opens it. With Flashes off in Options, there are no white flashes or glitches.
+   Double tap to skip, except at the door, where one tap opens it. With Flashes off in Options, there are no white flashes or glitches.
    CONTENTS (search for the dashed headings)
      art
      sound
@@ -101,7 +101,7 @@ cutCross = function () {
   panelEl.innerHTML = '';
   portalLoad();
   cut.hidden = false;
-  cut.innerHTML = '<div class="px"><div class="xm" id="pxm"></div><div class="pxskip">TAP TO SKIP</div></div>';
+  cut.innerHTML = '<div class="px"><div class="xm" id="pxm"></div><div class="pxskip">' + SKIP_LABEL + '</div></div>';
   const root = cut.querySelector('.px'),
     stars = root.querySelector('#pxm'),
     skipTag = root.querySelector('.pxskip'),
@@ -346,10 +346,11 @@ cutCross = function () {
   T(17500, reach);
   setTimeout(() => {
     if (done) return;
+    const skipTap = dblSkip(skipTag, end);
     root.addEventListener('click', () => {
       if (opening) return;
       if (waiting) open();
-      else end();
+      else skipTap();
     });
     if (skipping) end();
   }, 700);
