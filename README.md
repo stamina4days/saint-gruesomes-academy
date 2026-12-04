@@ -39,7 +39,7 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **Library cards:** five skills (Book Smarts, Read People, Sneak, Nerve, and Monster Manners) that level up as you earn stamps.
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
 - **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
-- **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes.
+- **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes. Delete All Data at the bottom erases everything the game keeps on the device for a fresh start.
 - **Credits:** from the main menu.
 
 ## Running it yourself
@@ -49,23 +49,35 @@ Open `index.html` through a web server, since music won't load from a plain file
 ## Files
 
 - `index.html`: the page that loads everything else
-- `css/game.css`: the main styles
-- `css/school.css`: Saint Gruesome's styles (suspicion meter, item cards, title team, full-screen pictures and captions, achievements, and training cards)
-- `css/desktop.css`: the widescreen layout for computers
-- `css/ambient.css`: dust, fog, candlelight, and portrait motion
-- `js/display.js`: screen detection and fit
-- `js/core.js`: game state, library cards, friend files, and names
-- `js/sound.js`: sound effects and music
-- `js/art.js`: backgrounds, portraits, talking frames, and scene overlays
-- `js/engine.js`: the script runner, dialogue, cutscenes, suspicion meter, and chapter flow
-- `js/ch1.js`: Chapter One's script, interviews, and deduction
-- `js/school.js`: Saint Gruesome's characters, monster portraits, and chapter list
-- `js/ch2.js`: Chapter Two's script
-- `js/menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
-- `js/help.js`: How to Play
-- `js/achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
-- `js/ambient.js`: scene effects and portrait reactions
-- `js/secrets.js`: the hidden secrets and their page in the Scrapbook
+
+Each code file opens with a contents list, and its sections are marked with dashed headings, so you can search for a heading to jump to it.
+
+Styles (`css/`)
+- `game.css`: the main styles, from the top bar to the title screen
+- `menus.css`: menu pages (achievements, How to Play, the Scrapbook, credits, save codes, the password box, and the LAST TIME card)
+- `school.css`: Saint Gruesome's (the suspicion meter, lost-item and item-flash cards, and the mirror reveal)
+- `desktop.css`: the widescreen layout for computers
+- `ambient.css`: dust, fog, candlelight, and portrait motion
+
+The engine (`js/engine/`)
+- `display.js`: screen detection and fit
+- `core.js`: game state, library cards, friend files, and character names
+- `sound.js`: sound effects, character voices, and music
+- `art.js`: backgrounds, portraits, talking frames, and scene overlays
+- `engine.js`: the script runner, dialogue, choices, cutscenes, suspicion meter, card proofs, case board, and chapter flow
+
+The story (`js/chapters/`)
+- `ch1.js`: Chapter One's script, interviews, and deduction
+- `ch2.js`: Chapter Two's script
+
+Menus and extras (`js/systems/`)
+- `menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
+- `help.js`: How to Play
+- `achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
+- `ambient.js`: scene effects and portrait reactions
+- `secrets.js`: the hidden secrets and their page in the Scrapbook
+
+Everything else
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons

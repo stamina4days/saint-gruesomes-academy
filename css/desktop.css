@@ -1,50 +1,200 @@
 /* Widescreen layout for computers. display.js sets data-screen="desktop" and zooms a 1280x720 layout to fit the window.
    The scene fills the screen, the HUD floats across the top, and the text box sits along the bottom like a visual novel. */
-html[data-screen=desktop] #app{border:0;box-shadow:0 0 0 1px #222}
-html[data-screen=desktop] .hud{position:absolute;left:0;right:0;top:0;z-index:8;background:linear-gradient(rgba(0,0,0,.55),transparent);padding:12px 16px 26px}
-html[data-screen=desktop] .sw{position:absolute;inset:0}
-html[data-screen=desktop] .stage{height:100%;max-height:none}
-html[data-screen=desktop] .pan{display:none}
-html[data-screen=desktop] .box{position:absolute;z-index:6;left:50%;bottom:18px;transform:translateX(-50%);width:min(820px,64%);max-height:52%;flex:none;padding:0;overflow-y:auto;justify-content:flex-end}
-html[data-screen=desktop] .box .hint{text-shadow:0 1px 4px #000}
-html[data-screen=desktop] .line{min-height:118px;box-shadow:8px 8px 0 rgba(0,0,0,.6)}
-html[data-screen=desktop] .line.say{box-shadow:inset 0 0 0 3px #fff,8px 8px 0 rgba(0,0,0,.6)}
-html[data-screen=desktop] .txt{font-size:calc(19px*var(--ts,1))}
-html[data-screen=desktop] .opt{font-size:calc(18px*var(--ts,1))}
-html[data-screen=desktop] .cutin{width:30%}
-html[data-screen=desktop] .cutin.left{left:-2%}
-html[data-screen=desktop] .cutin.right{right:-2%}
-html[data-screen=desktop] .ncard{left:2%;top:12%}
-html[data-screen=desktop] .ncard.r{left:auto;right:2%}
-html[data-screen=desktop] .cardfx{width:34%}
-html[data-screen=desktop] .cardfx.file{left:6%;top:30%}
-html[data-screen=desktop] .toast{top:64px}
-html[data-screen=desktop] .toast.bond{top:106px}
-html[data-screen=desktop] #sus{top:64px;left:16px}
-html[data-screen=desktop] .spot b{font-size:14px}
+html[data-screen='desktop'] #app {
+  border: 0;
+  box-shadow: 0 0 0 1px #222;
+}
+html[data-screen='desktop'] .hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 8;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
+  padding: 12px 16px 26px;
+}
+html[data-screen='desktop'] .sw {
+  position: absolute;
+  inset: 0;
+}
+html[data-screen='desktop'] .stage {
+  height: 100%;
+  max-height: none;
+}
+html[data-screen='desktop'] .pan {
+  display: none;
+}
+html[data-screen='desktop'] .box {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(820px, 64%);
+  max-height: 52%;
+  flex: none;
+  padding: 0;
+  overflow-y: auto;
+  justify-content: flex-end;
+}
+html[data-screen='desktop'] .box .hint {
+  text-shadow: 0 1px 4px #000;
+}
+html[data-screen='desktop'] .line {
+  min-height: 118px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6);
+}
+html[data-screen='desktop'] .line.say {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    8px 8px 0 rgba(0, 0, 0, 0.6);
+}
+html[data-screen='desktop'] .txt {
+  font-size: calc(19px * var(--ts, 1));
+}
+html[data-screen='desktop'] .opt {
+  font-size: calc(18px * var(--ts, 1));
+}
+html[data-screen='desktop'] .cutin {
+  width: 30%;
+}
+html[data-screen='desktop'] .cutin.left {
+  left: -2%;
+}
+html[data-screen='desktop'] .cutin.right {
+  right: -2%;
+}
+html[data-screen='desktop'] .ncard {
+  left: 2%;
+  top: 12%;
+}
+html[data-screen='desktop'] .ncard.r {
+  left: auto;
+  right: 2%;
+}
+html[data-screen='desktop'] .cardfx {
+  width: 34%;
+}
+html[data-screen='desktop'] .cardfx.file {
+  left: 6%;
+  top: 30%;
+}
+html[data-screen='desktop'] .toast {
+  top: 64px;
+}
+html[data-screen='desktop'] .toast.bond {
+  top: 106px;
+}
+html[data-screen='desktop'] #sus {
+  top: 64px;
+  left: 16px;
+}
+html[data-screen='desktop'] .spot b {
+  font-size: 14px;
+}
 
 /* Title screen: logo and button on the left, the team on the right. */
-html[data-screen=desktop] #start .logo{width:46%;padding:40px 0 0 56px}
-html[data-screen=desktop] #start .mir .fl{font-size:84px}
-html[data-screen=desktop] #start .go-wrap{width:40%;padding:0 0 44px 56px;text-align:left}
-html[data-screen=desktop] #start .note{margin:12px 0 0}
-html[data-screen=desktop] .duecard{left:84%;top:250px;width:110px}
-html[data-screen=desktop] .sband{top:52%;height:34%}
+html[data-screen='desktop'] #start .logo {
+  width: 46%;
+  padding: 40px 0 0 56px;
+}
+html[data-screen='desktop'] #start .mir .fl {
+  font-size: 84px;
+}
+html[data-screen='desktop'] #start .go-wrap {
+  width: 40%;
+  padding: 0 0 44px 56px;
+  text-align: left;
+}
+html[data-screen='desktop'] #start .note {
+  margin: 12px 0 0;
+}
+html[data-screen='desktop'] .duecard {
+  left: 84%;
+  top: 250px;
+  width: 110px;
+}
+html[data-screen='desktop'] .sband {
+  top: 52%;
+  height: 34%;
+}
 
 /* Menus, boards, and the handbook stay a readable width in the middle of the screen. */
-html[data-screen=desktop] .menu{padding:44px max(56px,calc(50% - 300px))}
-html[data-screen=desktop] .board{padding:28px max(24px,calc(50% - 340px)) 32px}
-html[data-screen=desktop] .hbk .hpw,html[data-screen=desktop] .hbk .htabs,html[data-screen=desktop] .hbk .hnav{width:520px;margin-left:auto;margin-right:auto}
-html[data-screen=desktop] .hbk .hpw{flex:1}
-html[data-screen=desktop] .pick .card{width:180px;max-width:180px}
+html[data-screen='desktop'] .menu {
+  padding: 44px max(56px, calc(50% - 300px));
+}
+html[data-screen='desktop'] .board {
+  padding: 28px max(24px, calc(50% - 340px)) 32px;
+}
+html[data-screen='desktop'] .hbk .hpw,
+html[data-screen='desktop'] .hbk .htabs,
+html[data-screen='desktop'] .hbk .hnav {
+  width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+html[data-screen='desktop'] .hbk .hpw {
+  flex: 1;
+}
+html[data-screen='desktop'] .pick .card {
+  width: 180px;
+  max-width: 180px;
+}
 
 /* Cutscenes drawn for a tall screen play in a tall column in the middle. */
-html[data-screen=desktop] .xs{left:50%;right:auto;width:calc(var(--vh,7.2px)*56.25);transform:translateX(-50%)}
-html[data-screen=desktop] .endhero{right:6%;width:34%}
-html[data-screen=desktop] .polar2{width:300px}
+html[data-screen='desktop'] .xs {
+  left: 50%;
+  right: auto;
+  width: calc(var(--vh, 7.2px) * 56.25);
+  transform: translateX(-50%);
+}
+html[data-screen='desktop'] .endhero {
+  right: 6%;
+  width: 34%;
+}
+html[data-screen='desktop'] .polar2 {
+  width: 300px;
+}
 
 /* Title team on computers: the group picture stands on the carpet runner, feet at the bottom edge. */
-html[data-screen=desktop] #start .tgroup{left:auto;right:34%;bottom:1%;height:min(68%,490px);width:52%}
-html[data-screen=desktop] #start .tg{left:auto;right:0;transform:none;filter:drop-shadow(6px 6px 0 #000)}
-html[data-screen=desktop] #start .shset{left:0;right:0;top:0}
-html[data-screen=desktop] #start .tgs{left:55.5%;top:auto;bottom:6%;height:min(68%,490px)}
+html[data-screen='desktop'] #start .tgroup {
+  left: auto;
+  right: 34%;
+  bottom: 1%;
+  height: min(68%, 490px);
+  width: 52%;
+}
+html[data-screen='desktop'] #start .tg {
+  left: auto;
+  right: 0;
+  transform: none;
+  filter: drop-shadow(6px 6px 0 #000);
+}
+html[data-screen='desktop'] #start .shset {
+  left: 0;
+  right: 0;
+  top: 0;
+}
+html[data-screen='desktop'] #start .tgs {
+  left: 55.5%;
+  top: auto;
+  bottom: 6%;
+  height: min(68%, 490px);
+}
+/* LOG, AUTO, and SKIP; picture captions; the Scrapbook grid */
+html[data-screen='desktop'] #cut .piccap {
+  left: 50%;
+  right: auto;
+  width: min(820px, 64%);
+  transform: translate(-50%, 12px);
+}
+html[data-screen='desktop'] #cut .piccap.in {
+  transform: translate(-50%, 0);
+}
+html[data-screen='desktop'] .qbar {
+  right: 20px;
+  bottom: 22px;
+}
+html[data-screen='desktop'] .sgrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

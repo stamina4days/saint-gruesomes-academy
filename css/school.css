@@ -1,126 +1,111 @@
-#sus{position:absolute;left:8px;top:8px;z-index:6;background:rgba(8,8,14,.78);border-left:3px solid #6fae7a;padding:5px 8px 6px;pointer-events:none}#sus[hidden]{display:none}
-#sus b{display:block;font:800 10px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#bfe3c4;margin-bottom:4px}
-#sus span{display:flex;gap:2px}#sus i{width:9px;height:7px;background:#2c3a30;transform:skewX(-14deg)}#sus i.on{background:#6fae7a}
-#sus.hit{animation:sushit .5s}@keyframes sushit{30%{transform:scale(1.15);border-left-color:var(--red)}}
-.toast.sus{background:#2f6b3f;top:52px}
-.cardfx.lost{left:4%;right:auto;top:30%;width:auto;min-width:46%;background:#f1e9d4;transform:rotate(-2deg)}.cardfx.lost .k{color:#555}
-.itemfx{position:absolute;right:10px;top:10px;z-index:14;width:74px;height:74px;background:#f1e9d4;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:itemfx 1.6s both}.itemfx img{max-width:60px;max-height:60px}
-@keyframes itemfx{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%,80%{transform:scale(1)}100%{opacity:0}}
-@keyframes qcz{from{transform:scale(1)}to{transform:scale(2.6);opacity:.2}}
-.lines{grid-template-columns:84px repeat(8,minmax(0,1fr))}
-/* free-time and sketch pictures show whole on tall screens, over a blurred copy of themselves */
-#cut .cutbg[style*="art/ft_"],#cut .cutbg[style*="art/pip_sketch"]{background-size:contain;background-repeat:no-repeat;animation:none}
-#cut .cutbg[style*="art/ft_"]::before,#cut .cutbg[style*="art/pip_sketch"]::before{content:'';position:absolute;inset:-30px;background:inherit;background-size:cover;filter:blur(16px) brightness(.45);z-index:-1}
-/* title team: one full-body group picture on every screen (human and monster swap with the title flicker),
-   with the other world's group as a glowing silhouette behind it */
-#start .tgroup{display:block;position:absolute;z-index:2;left:0;right:0;bottom:15%;height:min(60%,calc(85% - 252px));pointer-events:none}
-#start .tg{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(5px 5px 0 #000);transition:opacity .12s}
-#start .tg-m,#start.sg .tg-h{opacity:0}
-#start.sg .tg-m{opacity:1}
-#start .tgs{--f:1;display:block;left:calc(50% + 24px);top:auto;bottom:calc(15% + 14px);height:min(60%,calc(85% - 252px))}
-html[data-screen=tablet] #start .mir .fl{font-size:64px}
-html[data-screen=tablet] #start .tgroup{bottom:16%;height:52%}
-html[data-screen=tablet] #start .tgs{bottom:calc(16% + 14px);height:52%}
-/* file and stamp cards stay up a second longer */
-.cardfx{animation-duration:3.8s}
-/* two people talking over each other */
-.line.say.two{display:block;padding-top:6px}.line.say.two .row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;position:relative;padding:4px 0}
-.line.say.two .row+.row{border-top:1px solid #333;margin-top:4px;padding-top:8px}
-.line.say.two .por{position:static;width:64px;height:64px;grid-row:1/3}.line.say.two .who{position:static;transform:none;justify-self:start}.line.say.two .txt{margin:4px 0 0}
-/* caption over a full-screen picture */
-#cut .piccap{position:absolute;left:4%;right:4%;bottom:4%;z-index:5;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;box-shadow:6px 6px 0 rgba(0,0,0,.6)}
-#cut .piccap.in{opacity:1;transform:none}
-html[data-screen=desktop] #cut .piccap{left:50%;right:auto;width:min(820px,64%);transform:translate(-50%,12px)}html[data-screen=desktop] #cut .piccap.in{transform:translate(-50%,0)}
-.cardfx.lost{animation-duration:2.8s}
-.pwin{display:block;width:100%;box-sizing:border-box;font:600 20px/1 Barlow,sans-serif;padding:14px 16px;margin:0 0 12px;border:3px solid #fff;background:#0c0b10;color:#fff;letter-spacing:.06em;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%)}
-.pwin:focus{outline:none;border-color:var(--red)}.pwbad{color:#ff6b7a}.pwin.shk{animation:pwshk .35s}@keyframes pwshk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
-.nextch #nextch:not([disabled]){cursor:pointer}
-#ch2.chc.lock{width:100%;filter:grayscale(1) brightness(.65)}
-/* achievement pop-up and page */
-.achpop{position:absolute;left:50%;top:14px;z-index:90;display:flex;align-items:center;gap:12px;width:min(92%,420px);box-sizing:border-box;padding:10px 18px 10px 10px;background:#0d0c12;border:2px solid #fff;border-radius:40px;box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 4px var(--red);transform:translate(-50%,-140%);animation:achin .45s cubic-bezier(.2,1.3,.4,1) forwards;pointer-events:none}
-.achpop.out{animation:achout .45s ease-in forwards}@keyframes achin{to{transform:translate(-50%,0)}}@keyframes achout{from{transform:translate(-50%,0)}to{transform:translate(-50%,-140%)}}
-.achpop .ai,.ach .ai{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#f1e9d4;border:2px solid var(--red);display:flex;align-items:center;justify-content:center}
-.achpop .ai img,.ach .ai img{width:100%;height:100%;object-fit:cover}
-.achpop .at{display:flex;flex-direction:column;min-width:0}.achpop small{font:800 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:#ff6b7a}.achpop b{font:400 22px/1.05 Anton,sans-serif;color:#fff;margin-top:3px}
-.achs{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;padding-bottom:10px}
-.ach{position:relative;display:flex;align-items:center;gap:12px;background:#1d1d24;padding:10px 14px;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);color:#777}
-.ach .ai{background:#2b2b33;border-color:#444;filter:grayscale(1) brightness(.6)}.ach .ai i{font:400 26px Anton,sans-serif;color:#777;font-style:normal}
-.ach .at{display:flex;flex-direction:column;gap:3px;min-width:0}.ach b{font:400 20px/1 Anton,sans-serif;letter-spacing:.02em}.ach small{font:600 13px/1.3 Barlow,sans-serif}
-.ach.on{background:#2a1015;color:#fff}.ach.on .ai{filter:none;background:#f1e9d4;border-color:var(--red)}.ach.on small{color:#ddd}
-.ach em{position:absolute;right:12px;top:8px;font:800 10px 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#ff6b7a;font-style:normal}
-.ccount{float:right;font-size:.85em;color:#bbb;letter-spacing:.1em}
-/* How to Play training cards */
-.tnum{font:400 20px/1 Anton,sans-serif;color:var(--red);font-style:normal;margin-right:12px}
-.tcard{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:#121117;border-left:5px solid var(--red);padding:16px 16px 18px;clip-path:polygon(0 0,100% 0,97% 100%,0 100%);box-shadow:6px 6px 0 #000}
-.tcoach{display:flex;align-items:flex-end;gap:12px}.tcoach img{width:84px;height:84px;object-fit:cover;object-position:50% 15%;background:var(--red);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
-.tcoach b{font:800 16px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;background:var(--red);color:#fff;padding:5px 12px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
-.tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.tlist li{position:relative;padding-left:22px;font:600 calc(16px*var(--ts,1))/1.4 Barlow,sans-serif;color:#eee}.tlist li::before{content:'▶';position:absolute;left:0;top:1px;color:var(--red);font-size:12px}
-.tmock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:14px 8px 4px;border-top:1px dashed #333;margin-top:auto}
-.tmk{font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em}
-.tmk.hud{background:#f4efe1;color:#000;padding:9px 14px;font:400 18px/1 Anton,sans-serif;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
-.tmk.tspot{display:flex;align-items:center;gap:8px;color:#fff}.tmk.tspot i{width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff 30%,rgba(255,255,255,.2) 60%,transparent 70%);box-shadow:0 0 12px #fff}.tmk.tspot b{background:rgba(0,0,0,.7);border-left:3px solid var(--red);padding:5px 8px}
-.tmk.arrow{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:16px solid var(--red)}
-.tmk.opt{background:#f4efe1;color:#000;padding:10px 14px;font:600 15px Barlow,sans-serif}.tmk.opt.done{background:#3a3a3a;color:#888}
-.tmk.clue{background:var(--pur);color:#fff;padding:10px 14px;transform:rotate(-3deg);font:400 20px/1 Anton,sans-serif}.tmk small{display:block;font:800 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;opacity:.85;margin-bottom:5px}
-.tmk.file{background:#e7cd93;color:#1a1a1a;padding:10px 14px;transform:rotate(-2deg);font:700 14px 'Courier Prime',monospace}.tmk.file small{color:#b0263a}
-.tmk.stamp{position:relative;background:#f7efd9;color:#1a1a1a;padding:10px 64px 10px 14px;transform:rotate(2deg);font:700 14px 'Courier Prime',monospace}.tmk.stamp small{color:#b0263a}.tmk.stamp em{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-9deg);font:700 11px 'Courier Prime',monospace;font-style:normal;color:#6a2fa0;border:2px solid #6a2fa0;padding:2px 5px}
-.tmk.cal{background:var(--red);color:#fff;padding:10px 16px;font:400 22px/1 Anton,sans-serif;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
-.tmk.sus{background:rgba(8,8,14,.9);border-left:3px solid #6fae7a;padding:6px 9px}.tmk.sus b{display:block;font:800 10px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#bfe3c4;margin-bottom:4px}.tmk.sus span{display:flex;gap:2px}.tmk.sus i{width:9px;height:7px;background:#2c3a30;transform:skewX(-14deg)}.tmk.sus i.on{background:#6fae7a}
-.tmk.slot{background:#1d1d24;color:#fff;padding:10px 14px;font:400 18px/1 Anton,sans-serif}.tmk.slot small{margin:5px 0 0;font:600 12px Barlow,sans-serif;letter-spacing:0;color:#aaa}
-.tmk.ach{display:flex;align-items:center;gap:10px;background:#0d0c12;border:2px solid #fff;border-radius:30px;box-shadow:0 0 0 3px var(--red);padding:6px 16px 6px 6px;color:#fff;font:400 18px/1 Anton,sans-serif}.tmk.ach .ai{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#f1e9d4}.tmk.ach .ai img{width:100%;height:100%;object-fit:cover}.tmk.ach small{color:#ff6b7a}
-.tnav{display:flex;gap:10px;margin-top:14px}.tnav button{all:unset;flex:1;text-align:center;cursor:pointer;background:#f4efe1;color:#000;font:400 18px/1 Anton,sans-serif;padding:12px 0;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}.tnav button[disabled]{background:#333;color:#666;cursor:default}.tnav #tls{background:var(--red);color:#fff}
-/* questions already asked go gray, as How to Play says; carried-over clues are dimmer */
-.opt.done{opacity:1;background:#3a3a3a;color:#9a9a9a}
-.clue.old{opacity:.6}
-/* LOG and SKIP, in the bottom corner of the scene */
-.qbar{position:absolute;right:8px;bottom:8px;z-index:7;display:flex;gap:6px}.qbar[hidden]{display:none}
-.qbar button{all:unset;cursor:pointer;background:rgba(10,9,14,.82);color:#f4efe1;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;padding:9px 12px;border:2px solid #f4efe1;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
-.qbar button.on{background:var(--red);border-color:var(--red);color:#fff;animation:qsk .8s infinite alternate}@keyframes qsk{to{opacity:.65}}
-.qbar button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-html[data-screen=desktop] .qbar{right:20px;bottom:22px}
-/* text history */
-.tlog{display:flex;flex-direction:column;gap:8px}
-.tl{background:var(--paper);color:var(--ink);padding:10px 12px;clip-path:polygon(0 0,100% 3%,99% 100%,1% 97%)}
-.tl b{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--red);margin-bottom:5px}
-.tl p{margin:0;font:600 calc(15px*var(--ts,1))/1.4 Barlow,sans-serif;white-space:pre-line}
-.tl.nar{background:#1d1d24;color:#ddd}
-/* comfort options */
-html.noshake .shake,html.noshake .xsh.shake,html.noshake #splash .sp-stage,html.noshake #sus.hit,html.noshake .pwin.shk{animation:none!important}
-html.noflash .wipe,html.noflash .xw2{display:none!important}
-html.noflash #start.swg .shset,html.noflash .mir.gl .fl,html.noflash .pt-flick,html.noflash .pt-glow,html.noflash .qbar button.on{animation:none!important}
-html.easyfont .txt,html.easyfont .opt,html.easyfont .tl p,html.easyfont .tlist li,html.easyfont .mnote,html.easyfont .hint,html.easyfont .ivd p,html.easyfont .ach small,html.easyfont .credits p{font-family:'Atkinson Hyperlegible',Verdana,sans-serif!important;letter-spacing:0}
-/* scrapbook */
-.sbook{overflow-y:auto;overflow-x:hidden;flex:1;padding:4px 8px 10px}.sbook h3{font:800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#ff6b7a;margin:6px 0 10px}
-.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
-html[data-screen=desktop] .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.spic{all:unset;box-sizing:border-box;display:flex;flex-direction:column;background:#f1e9d4;padding:6px 6px 8px;box-shadow:4px 4px 0 #000;cursor:pointer;transform:rotate(-1.5deg)}
-.spic:nth-child(even){transform:rotate(1.5deg)}
-.spic img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#222}
-.spic span{font:700 13px/1.2 'Courier Prime',monospace;color:#1a1a1a;margin-top:6px}
-.spic.lock{cursor:default;background:#2a2a32}.spic.lock i{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;font:400 40px Anton,sans-serif;color:#555;font-style:normal;background:#1d1d24}.spic.lock span{color:#777}
-.spic:focus-visible{outline:3px solid var(--red)}
-.sview{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}.sview img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:6px 6px 0 #000}
-/* credits */
-.credits{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
-.credits p{font:600 17px/1.4 Barlow,sans-serif;color:#ddd;margin:0}.credits .cr small{display:block;font:800 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.2em;color:#ff6b7a;margin-bottom:6px}
-.credits .cr b{font:400 28px/1 Anton,sans-serif;color:#fff;letter-spacing:.02em}.credits .thx{font:400 22px/1 Anton,sans-serif;color:#fff;margin-top:10px}
-.scode{display:block;width:100%;box-sizing:border-box;height:150px;resize:none;font:600 12px/1.4 'Courier Prime',monospace;padding:10px;margin:0 0 12px;border:3px solid #fff;background:#0c0b10;color:#fff;word-break:break-all}
-.scode:focus{outline:none;border-color:var(--red)}
-/* LOG stays reachable while exploring; AUTO and SKIP don't apply there */
-.qbar.exp #qauto,.qbar.exp #qskip{display:none}
-/* hint when stuck */
-.spot.nudge i{animation:nudge .7s ease-in-out infinite alternate}.spot.nudge b{background:var(--red);color:#fff}
-.opt.nudge{animation:nudgeo .7s ease-in-out infinite alternate}
-@keyframes nudge{to{transform:scale(1.9)}}@keyframes nudgeo{to{box-shadow:0 0 0 4px var(--red),0 0 18px 4px rgba(224,24,45,.7)}}
-html.noflash .spot.nudge i,html.noflash .opt.nudge{animation:none}html.noflash .opt.nudge{box-shadow:0 0 0 4px var(--red)}
-/* the LAST TIME card shown when a save loads */
-.ltime{position:relative;z-index:2;width:min(92%,440px);display:flex;flex-direction:column;gap:8px;text-align:left}
-.ltime .kick{align-self:flex-start;margin-bottom:6px}
-/* name cards sit higher on phones and tablets so they clear the top of each portrait */
-.ncard{top:5%}
-/* the mirror reveal: with a caption, the portrait sits near the top so the caption never covers her face */
-#cut:has(.piccap) .refl{align-self:flex-start;margin-top:4vh;width:auto;height:min(50vh,calc(66vw * 4 / 3))}
-/* SWIPE TO LOOK AROUND sits above the LOG, AUTO, and SKIP buttons; an earlier pop-up card fades when the next one arrives */
-.pan{bottom:52px}
-.fxgone{opacity:0!important;transition:opacity .25s}
+/* Saint Gruesome's: the suspicion meter, lost-item and item-flash cards, and the mirror reveal's layout. Loads after menus.css. */
+
+/* ---------- Suspicion meter ---------- */
+#sus {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 6;
+  background: rgba(8, 8, 14, 0.78);
+  border-left: 3px solid #6fae7a;
+  padding: 5px 8px 6px;
+  pointer-events: none;
+}
+#sus[hidden] {
+  display: none;
+}
+#sus b {
+  display: block;
+  font:
+    800 10px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: #bfe3c4;
+  margin-bottom: 4px;
+}
+#sus span {
+  display: flex;
+  gap: 2px;
+}
+#sus i {
+  width: 9px;
+  height: 7px;
+  background: #2c3a30;
+  transform: skewX(-14deg);
+}
+#sus i.on {
+  background: #6fae7a;
+}
+#sus.hit {
+  animation: sushit 0.5s;
+}
+@keyframes sushit {
+  30% {
+    transform: scale(1.15);
+    border-left-color: var(--red);
+  }
+}
+.toast.sus {
+  background: #2f6b3f;
+  top: 52px;
+}
+
+/* ---------- Lost items and the item flash ---------- */
+.cardfx.lost {
+  left: 4%;
+  right: auto;
+  top: 30%;
+  width: auto;
+  min-width: 46%;
+  background: #f1e9d4;
+  transform: rotate(-2deg);
+  animation-duration: 2.8s;
+}
+.cardfx.lost .k {
+  color: #555;
+}
+.itemfx {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 14;
+  width: 74px;
+  height: 74px;
+  background: #f1e9d4;
+  border: 3px solid var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: itemfx 1.6s both;
+}
+.itemfx img {
+  max-width: 60px;
+  max-height: 60px;
+}
+@keyframes itemfx {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  25%,
+  80% {
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- The mirror reveal ---------- */
+/* with a caption, the portrait sits near the top so the caption never covers her face */
+#cut:has(.piccap) .refl {
+  align-self: flex-start;
+  margin-top: 4vh;
+  width: auto;
+  height: min(50vh, calc(66vw * 4 / 3));
+}
