@@ -1,7 +1,7 @@
 /* The opening: a 27-second motion comic over the title music, like an anime opening.
    Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
-   Tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
+   Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
@@ -191,6 +191,28 @@ function shotTitle() {
 }
 
 /* ---------- playing and skipping ---------- */
+/* skipping a cutscene takes two taps: the first one asks for a second within a second and a half, so a stray tap never skips.
+   Used here and by the portal (portal.js). */
+const SKIP_LABEL = 'DOUBLE TAP TO SKIP',
+  SKIP_AGAIN = 'TAP AGAIN TO SKIP';
+function dblSkip(label, onSkip) {
+  let armed = null;
+  return () => {
+    if (armed) {
+      clearTimeout(armed);
+      armed = null;
+      onSkip();
+      return;
+    }
+    label.textContent = SKIP_AGAIN;
+    label.classList.add('armed');
+    armed = setTimeout(() => {
+      armed = null;
+      label.textContent = SKIP_LABEL;
+      label.classList.remove('armed');
+    }, 1500);
+  };
+}
 function introT(ms, fn) {
   const o = introOn;
   o.timers.push(
@@ -213,10 +235,10 @@ function playIntro(onDone) {
   introLoad();
   const el = document.createElement('div');
   el.className = 'intro';
-  el.innerHTML = '<div class="iskip">TAP TO SKIP</div>';
+  el.innerHTML = `<div class="iskip">${SKIP_LABEL}</div>`;
   $('#app').appendChild(el);
   introOn = { el, timers: [], onDone };
-  el.addEventListener('click', () => endIntro());
+  el.addEventListener('click', dblSkip(el.querySelector('.iskip'), () => endIntro()));
   /* start on the song's first beat: wait for the title track to begin playing (up to 3 seconds, or right away with music off) */
   const me = introOn,
     t0 = Date.now();

@@ -180,3 +180,9 @@ html[data-screen='desktop'] .intro .ishot {
 html[data-screen='desktop'] .intro.iglitch .ishot {
   animation: none;
 }
+
+/* after one tap, the label lights up and asks for a second */
+.iskip.armed {
+  color: #fff;
+  text-shadow: 0 0 10px var(--red);
+}
