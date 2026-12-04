@@ -9,7 +9,7 @@
      cutscenes ................ showCut, cutPic, cutPolaroid
      suspicion meter .......... susUpdate, caught
      card slots ............... pickSlot, the four-card proof
-     portal crossing .......... cutCross, cutRefl
+     portal crossing .......... (in js/systems/portal.js)
      ranks and chapter end .... CH_CLUES, report, cutEnd
      starting chapters ........ clearNested, beginChapter
      case board ............... meters, openFriends, board
@@ -742,8 +742,6 @@ function exec(op, frame) {
       return pickSlot(op);
     case 'cross':
       return cutCross();
-    case 'refl':
-      return cutRefl(capOf(frame));
     case 'end':
       return cutEnd();
     case 'amb':
@@ -1018,24 +1016,9 @@ function pickSlot(op) {
   'hb_cover',
   'paper_top',
   'paper_tile',
-  'x_s1',
-  'x_s2',
-  'x_s4',
-  'x_b4',
-  'x_r4',
-  'x_t5',
-  'x_b1',
-  'x_b2',
-  'x_r1',
-  'x_r2',
   'x_hand',
   'x_needle',
-  'x_doorc',
-  'x_dooro',
-  'x_t1',
-  'x_t2',
-  'x_t4',
-  'x_shoes'
+  'x_dooro'
 ].forEach(n => {
   const i = new Image();
   i.src = 'art/' + n + '.webp';
@@ -1081,163 +1064,8 @@ function hum(m) {
     200
   );
 }
-/* ---------- portal crossing and the mirror reveal ---------- */
-function cutCross() {
-  musicStop();
-  clearBox();
-  spotsEl.innerHTML = '';
-  panelEl.innerHTML = '';
-  cut.hidden = false;
-  cut.innerHTML = `<div class="xs"><div class="xm" id="xm"></div>
-<div class="xl" id="xdc" style="background-image:url(art/x_doorc.webp)"></div>
-<svg class="xtr" id="xtr" viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice"><rect x="96" y="44" width="750" height="1584" stroke="#2f8fff" stroke-width="22" style="filter:blur(8px)"/><rect x="96" y="44" width="750" height="1584" stroke="#bfefff" stroke-width="5"/></svg>
-<div class="xl" id="xdo" style="background-image:url(art/x_dooro.webp);transform-origin:70% 50%;transition:opacity .25s,transform 1.4s cubic-bezier(.5,0,.75,0)"></div>
-<div class="xh" id="xh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>
-${[
-  ['s', 30, 19, 33, 0],
-  ['b', 73, 27, 29, 0.25],
-  ['r', 28, 80, 30, 0.45]
-]
-  .map(
-    ([k, x, y, h, d]) =>
-      `<div class="xo" style="left:${x}%;top:${y}%;--h:calc(var(--vh,1vh)*${h});--dl:${d}s"><img class="f1" src="art/x_${k}1.webp" alt=""><img class="f2" src="art/x_${k}2.webp" alt=""></div>`
-  )
-  .join('')}
-<img class="xc" id="xt1" src="art/x_t1.webp" alt=""><img class="xc" id="xt2" src="art/x_t2.webp" alt=""><img class="xc" id="xt4" src="art/x_t4.webp" alt="">
-<div class="xw2" id="xw2"></div><div class="xsh" id="xsh"></div><div class="xfin" id="xfin"></div><div class="xland" id="xland"><img class="xg" src="art/x_s4.webp" alt="" style="left:27%;bottom:calc(var(--vh,1vh)*33.5);height:calc(var(--vh,1vh)*25);--dl:0.35s;z-index:1"><img class="xg" src="art/x_r4.webp" alt="" style="left:73%;bottom:calc(var(--vh,1vh)*33.5);height:calc(var(--vh,1vh)*25);--dl:0.5s;z-index:1"><img class="xg" src="art/x_t5.webp" alt="" style="left:29%;bottom:calc(var(--vh,1vh)*3);height:calc(var(--vh,1vh)*29);--dl:0s;z-index:2"><img class="xg" src="art/x_b4.webp" alt="" style="left:72%;bottom:calc(var(--vh,1vh)*3);height:calc(var(--vh,1vh)*29);--dl:0.2s;z-index:2"></div>
-<img class="xc" id="xt3c" src="art/x_t5.webp" alt="" style="height:70%">
-<div class="xf" id="xf"></div><div class="xskip">TAP TO SKIP</div></div>`;
-  const timers = [];
-  let done = false;
-  const $x = id => cut.querySelector('#' + id),
-    T = (ms, f) =>
-      timers.push(
-        setTimeout(() => {
-          if (!done) f();
-        }, ms)
-      ),
-    add = (id, ...c) => {
-      const e = $x(id);
-      if (e) e.classList.add(...c);
-    },
-    rm = (id, ...c) => {
-      const e = $x(id);
-      if (e) e.classList.remove(...c);
-    };
-  const tick = n => {
-    for (let i = 0; i < n; i++) tone(2400, 0.02, 'square', 0.02, i * 0.09 + Math.random() * 0.03);
-  };
-  /* the Finder */
-  T(80, () => {
-    add('xh', 'on');
-    add('xm', 'on');
-    sfx.slam();
-  });
-  T(500, () => tick(14));
-  T(2500, () => add('xh', 'off'));
-  /* the door and the blue line */
-  T(2700, () => add('xdc', 'on'));
-  T(3200, () => {
-    add('xtr', 'on');
-    tone(880, 1.2, 'sine', 0.03);
-    tone(1320, 1.2, 'sine', 0.015, 0.2);
-  });
-  T(4600, () => {
-    add('xdo', 'on');
-    hum(true);
-  });
-  T(5200, () => {
-    rm('xdc', 'on');
-    $x('xtr').style.opacity = 0;
-  });
-  /* stepping through */
-  T(5500, () => {
-    $x('xdo').style.transform = 'scale(3.2)';
-    hum('swell');
-    rm('xm', 'on');
-    add('xm', 'fast');
-    add('xt1', 't1in');
-    cut.querySelectorAll('.xo').forEach(e => e.classList.add('go'));
-  });
-  T(6800, () => {
-    rm('xdo', 'on');
-    add('xt1', 'out');
-  });
-  T(6900, () => {
-    add('xt2', 't2spin');
-    cut.querySelectorAll('.xo').forEach(e => e.classList.add('spin'));
-  });
-  /* the door swings shut */
-  T(8300, () => {
-    hum(false);
-    sfx.thunk();
-    rm('xm', 'fast');
-    add('xt2', 'dim');
-    cut.querySelectorAll('.xo').forEach(e => e.classList.add('dim'));
-  });
-  T(9700, () => {
-    add('xm', 'far');
-  });
-  T(10300, () => {
-    rm('xt2', 'dim', 't2spin');
-    add('xt2', 't2fin');
-    cut.querySelectorAll('.xo').forEach(e => e.classList.remove('dim'));
-    cut.querySelectorAll('.xo').forEach(e => e.classList.add('fin'));
-  });
-  /* the crossing changes her clothes */
-  T(11300, () => {
-    add('xw2', 'go');
-    sfx.slam();
-    cut.querySelectorAll('.xo').forEach(e => e.classList.add('gone'));
-  });
-  T(11530, () => {
-    const e = $x('xt2');
-    if (e) e.style.transition = 'opacity .1s';
-    add('xt2', 'out');
-    add('xt3c', 'pose');
-  });
-  T(12450, () => {
-    add('xt3c', 'out');
-  });
-  /* stone under her shoes */
-  T(12600, () => {
-    add('xsh', 'on');
-  });
-  T(12950, () => {
-    sfx.thunk();
-    add('xsh', 'shake');
-  });
-  T(14000, () => {
-    add('xfin', 'on');
-    organ();
-  });
-  T(14600, () => add('xland', 'on'));
-  T(17200, () => add('xf', 'on'));
-  const end = () => {
-    if (done) return;
-    done = true;
-    timers.forEach(clearTimeout);
-    cut.hidden = true;
-    cut.innerHTML = '';
-    next();
-  };
-  T(18100, end);
-  const skip = () => {
-    if (done) return;
-    hum(false);
-    end();
-  };
-  setTimeout(() => {
-    const x = cut.querySelector('.xs');
-    if (x && !done) x.addEventListener('click', skip);
-    if (skipping) skip();
-  }, 700);
-  return 'wait';
-}
-function cutRefl(cap) {
-  sfx.slam();
-  return capCut(`<div class="refl">${por('gorgon')}<div class="rain"></div></div>`, cap, cap ? 1400 : 2200);
-}
+/* ---------- portal crossing ---------- */
+/* the full crossing ({t:'cross'}) and the trip home are in js/systems/portal.js; the quick crossing is quickCross, above */
 /* ---------- ranks and chapter end ---------- */
 /* clues each chapter can find, for the X of Y counts */
 const CH_CLUES = {
