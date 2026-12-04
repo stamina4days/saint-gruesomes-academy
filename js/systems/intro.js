@@ -10,12 +10,12 @@
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
-  'op_stamp', 'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step', 'rt_light',
+  'op_stamp', 'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow', 'op_lake',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
   'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
-  'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'rt_grab', 'cx_door4', 'cx_door5'
+  'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -87,11 +87,11 @@ function shotLine() {
   s.querySelector('.iglow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2 * BEAT, fill: 'forwards' });
   tone(880, 1.2, 'sine', 0.03);
 }
-/* stepping into the light, flashing to the light from the other side, until it's all white */
+/* stepping into the light: the doorway's glow rises softly over them (no flash to white) */
 function shotStep() {
-  const s = introDuo(ibg('cx_step', 'transform-origin:56% 40%') + '<div class="iwhite"></div>', 'rt_light', [0.75]);
+  const s = introShot(ibg('cx_step', 'transform-origin:56% 40%') + '<div class="iwhite"></div>');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
-  s.querySelector('.iwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 2 * BEAT, fill: 'forwards' });
+  s.querySelector('.iwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 0.35 }], { duration: 2 * BEAT, fill: 'forwards' });
 }
 /* the four falling under a door, head over heels (human going in, monsters coming home) */
 const IFALL = {
@@ -252,8 +252,9 @@ function shotArrive() {
   s.querySelector('.ibg').animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
   sfx.slam();
 }
+/* no flash to the trip-home grab here: that's the other side of the same door, so its handle is on the left */
 function shotReach() {
-  const s = introDuo(ibg('cx_door3'), 'rt_grab', [0.5]);
+  const s = introShot(ibg('cx_door3'));
   s.querySelector('.ibg').animate([{ transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: BEAT, fill: 'forwards' });
 }
 function shotGrab() {
@@ -263,7 +264,7 @@ function shotGrab() {
 function shotOpenDoor() {
   const s = introShot(ibg('cx_door5', 'transform-origin:80% 45%') + '<div class="iwhite iblue"></div>');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }], { duration: 3 * BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
-  s.querySelector('.iblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 3 * BEAT, fill: 'forwards' });
+  s.querySelector('.iblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 0.45 }], { duration: 3 * BEAT, fill: 'forwards' });
   tone(880, 1.4, 'sine', 0.03);
   /* the song dips on its seventh beat: everything goes dark for a beat before the title */
   introT(3 * BEAT, () => introShot('', 'iblack'));

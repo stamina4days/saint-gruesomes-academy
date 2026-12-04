@@ -159,16 +159,13 @@
 }
 @keyframes iglitch {
   0% {
-    transform: translate(-10px, 0);
-    filter: hue-rotate(40deg) saturate(2);
+    transform: translate(-8px, 0);
   }
   33% {
-    transform: translate(8px, 3px);
-    filter: invert(0.15);
+    transform: translate(6px, 2px);
   }
   66% {
-    transform: translate(-4px, -2px);
-    filter: none;
+    transform: translate(-3px, -1px);
   }
   100% {
     transform: none;
