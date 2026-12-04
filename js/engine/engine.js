@@ -334,7 +334,6 @@ function addClue(c) {
   if (!S.clues.includes(c)) {
     S.clues.push(c);
     buzz([30, 40, 30]);
-    sfx.thunk();
     sfx.clue();
     cardFx('csplash', `<small>CLUE ADDED</small><b>${c}</b>`, 2300);
   }
@@ -705,36 +704,34 @@ function exec(op, frame) {
     case 'got':
       S.flags[op.k] = true;
       toast('bond', 'GOT: ' + op.x.toUpperCase());
-      sfx.pick();
+      sfx.itemGet();
       return;
     case 'lose': {
       const lost = op.items.filter(it => S.flags[it.k]);
       lost.forEach((it, i) => {
         delete S.flags[it.k];
         setTimeout(() => {
-          sfx.thunk();
+          sfx.itemLose();
           cardFx('cardfx lost', `<div class="k">LOST</div><div class="n"><span>${it.x}</span></div>`, 2600);
         }, i * 700);
       });
       return;
     }
     case 'bell':
-      sfx.slam();
-      tone(98, 2.4, 'sine', 0.18);
-      tone(196, 1.8, 'sine', 0.06, 0.05);
+      sfx.bell();
       return;
     case 'qcross':
       return quickCross();
     case 'itemflash': {
-      const e = fxEl('itemfx', ICON(op.id), 1600);
-      sfx.pick();
+      fxEl('itemfx', ICON(op.id), 1600);
+      sfx.itemGet();
       return;
     }
     case 'thunk':
       sw.classList.remove('shake');
       void sw.offsetWidth;
       sw.classList.add('shake');
-      sfx.thunk();
+      sfx.stamp();
       panelEl.innerHTML = `<div style="position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:2%">${['sloane', 'beck', 'rafe', 'tamsin'].map((w, i) => `<div style="width:22%;background:#e0182d;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);animation:slideL .25s ${i * 0.06}s both">${por(w)}</div>`).join('')}</div>`;
       setTimeout(next, 1300);
       return 'wait';
@@ -810,7 +807,7 @@ function cutTitle() {
   return 'wait';
 }
 function cutCal(op) {
-  sfx.slam();
+  sfx.clock();
   return showCut(
     `${op.bg ? `<div class="cutbg" style="background-image:url(art/bg_${op.bg}.webp)"></div>` : ''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b ? `<div class="b">${op.b}</div>` : ''}${op.s ? `<div class="s">${op.s}</div>` : ''}${op.cards ? `<div class="cards">${op.cards.map(w => `<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>` : ''}</div>`,
     { tapAfter: 1100 }
@@ -822,7 +819,7 @@ function cutBook(op) {
   });
 }
 function cutStamp() {
-  sfx.thunk();
+  sfx.stamp();
   return showCut(`<div class="stampv">S.G. LIBRARY<br>DUE BACK<br>3 NOV 2126</div>`, { tapAfter: 700 });
 }
 /* a full-screen picture for a choice's payoff; skipped quietly if the art isn't uploaded yet */
@@ -878,7 +875,7 @@ function cutPic(img, cap) {
   return 'wait';
 }
 function cutPolaroid(img) {
-  sfx.pick();
+  sfx.polaroid();
   return showCut(`<div class="polar2"><img src="art/${img || 'polaroid'}.webp" alt=""></div>`, {
     tapAfter: 2600
   });
@@ -936,7 +933,7 @@ function addSus(n) {
   sw.classList.remove('shake');
   void sw.offsetWidth;
   sw.classList.add('shake');
-  sfx.thunk();
+  sfx.susUp();
   toast('sus', 'SUSPICION +' + n);
   susUpdate();
   susEl.classList.remove('hit');
@@ -949,7 +946,7 @@ function caught() {
   buzz([80, 60, 160]);
   ambStop();
   musicStop();
-  sfx.slam();
+  sfx.caught();
   clearBox();
   cut.hidden = false;
   cut.innerHTML = `<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
@@ -1137,7 +1134,7 @@ function cutEnd() {
   setAuto(false);
   qbar.hidden = true;
   ambStop();
-  sfx.slam();
+  sfx.chapterEnd();
   const E = CHEND[CUR] || CHEND[1];
   if (CUR === 1) store.set('sg_ch1_end', { S: JSON.parse(JSON.stringify(S)), t: Date.now() });
   if (CUR === 2) store.set('sg_ch2_end', { S: JSON.parse(JSON.stringify(S)), t: Date.now() });
@@ -1149,7 +1146,7 @@ function cutEnd() {
     cut.innerHTML = `<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><img class="endhero" src="art/${E.hero}.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText(E.next)}</div>
     <div class="board" style="position:static;background:rgba(10,9,14,.82);max-width:300px;margin:18px 0 0;text-align:left;padding:12px 14px;box-shadow:6px 6px 0 var(--red)">
     ${report()}<h3>STAMPS EARNED</h3>${stampsHtml()}<h3>LINES UNCOVERED</h3>${meters()}
-    ${nextReady ? '<button class="opt go" id="nextch" style="margin-top:14px;width:100%">CONTINUE</button>' : `<div class="nextch" style="margin-top:14px"${nextIn ? '' : ' aria-disabled="true"'}><button class="opt" id="nextch"${nextIn ? '' : ' disabled'}>CONTINUE</button><span class="soon">${nextIn ? 'LOCKED' : 'COMING SOON'}</span></div>`}
+    ${nextReady ? '<button class="opt go" id="nextch" style="margin-top:14px;width:100%">CONTINUE</button>' : `<div class="nextch" style="margin-top:14px"${nextIn ? '' : ' aria-disabled="true"'}><button class="opt" id="nextch"${nextIn ? '' : ' disabled'}>CONTINUE</button><span class="soon">COMING SOON</span></div>`}
     <button class="opt" id="replay" style="margin-top:10px;width:100%">REPLAY CHAPTER</button><button class="opt" id="esave" style="margin-top:10px;width:100%">SAVE GAME</button><button class="opt" id="eload" style="margin-top:10px;width:100%">LOAD GAME</button><button class="opt" id="emenu" style="margin-top:10px;width:100%">MAIN MENU</button></div></div>`;
     cut.style.overflowY = 'auto';
     const snap = JSON.parse(JSON.stringify(S)),
@@ -1159,14 +1156,16 @@ function cutEnd() {
         sfx.pick();
         goNext();
       };
-    else if (nextIn)
-      $('#nextch').onclick = () => {
-        sfx.pick();
+    else if (nextIn) {
+      /* Chapter Two reads COMING SOON; five quick taps open the password box (secretTaps in menus.js) */
+      const tap = secretTaps(() =>
         pwMenu(() => {
           closeMenu();
           goNext();
-        }, closeMenu);
-      };
+        }, closeMenu)
+      );
+      $('#nextch').onclick = () => tap($('#nextch'));
+    }
     $('#replay').onclick = () => {
       sfx.pick();
       beginChapter(CUR, CUR === 1 ? FRESH() : ch2Snap());
