@@ -201,8 +201,8 @@ const SCRIPT=[
  {t:'set',k:'doorFull'},
  N("She held the Finder up to the line of light under the door, and the light ran up and around the whole door frame."),
  /* Scene 6 */
- {t:'cross'},{t:'stamp',k:'nerve'},{t:'bg',id:'door'},{t:'cal',x:'???'},
- {t:'explore',auto:true,hint:'Open the door.',spots:[{id:'handle',l:'Door handle',p:[57.1,50.5],ops:[{t:'do',fn:()=>{S.flags.opened=true;sfx.thunk()}}]}],exit:{l:'',c:()=>false}},
+ {t:'cross'},{t:'bg',id:'hall'},{t:'stamp',k:'nerve'},{t:'cal',x:'???'},
+ {t:'set',k:'opened'},
  {t:'bg',id:'hall'},
  N("The door opened onto a long stone hallway lit by lamps in iron cages. The lockers along one wall had deep scratches in them, the kind a key couldn't make, and the portraits on the other wall were of students with far too many teeth."),
  N("A tall window at the end of the hall had gone black with the rain, and when I walked toward it, a girl in the glass walked toward me."),
@@ -210,6 +210,4 @@ const SCRIPT=[
  N("She was wearing a black school blazer I'd never seen before, with a crest on the pocket from a school I'd never been to, and she moved when I moved, so I knew she was me, even though nothing else about her looked anything like the girl who'd walked into Long Overdue Books that afternoon."),
  {t:'end'}
 ];
-/* door handle: the explore re-runs after the spot; skip it once opened */
-const doorOp=SCRIPT.find(o=>o.t==='explore'&&o.spots[0].id==='handle');doorOp.spots[0].c=()=>!S.flags.opened;
 CHAPTERS[1]=SCRIPT;
