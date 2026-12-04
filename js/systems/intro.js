@@ -12,7 +12,7 @@
 const INTRO_ART = [
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'op_shadow', 'op_lake', 'op_stamp', 'op_stairs', 'bg_lowerlevel', 'bg_piproom', 'bg_hall', 'd_pip', 'd_ottoline',
-  'p_gorgon', 'tg_human', 'tg_monster'
+  'p_gorgon', 'tg_human', 'tg_monster', 'op_mirror2', 'op_mirror3'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -111,19 +111,33 @@ function shotFlash(i) {
     );
   introGlitch();
 }
-/* the last beat before the team: Tamsin and the gorgon in the window (op_mirror), held through the music's break,
-   with a push in on the drop two beats later. Until that picture is uploaded, the mirror from Chapter One stands in. */
+/* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
+   op_mirror stares out at the viewer, op_mirror2 turns her eyes to Tamsin on the break (with a hiss),
+   and op_mirror3 grins at her on the drop. Until op_mirror is uploaded, the mirror from Chapter One stands in;
+   until the other two are, the first picture holds. */
 let mirrorArt = false;
 function shotMirror() {
   if (!mirrorArt) {
     introShot(ibg('bg_hall', 'filter:brightness(.3)') + `<div class="refl">${por('gorgon')}<div class="rain"></div></div>`, 'icenter');
     return;
   }
-  const s = introShot(ibg('op_mirror') + '<div class="rain"></div>', 'imirror');
-  const bg = s.querySelector('.ibg');
-  bg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
+  const s = introShot(
+    `<div class="ibg imw">${ibg('op_mirror')}${ibg('op_mirror2', 'opacity:0')}${ibg('op_mirror3', 'opacity:0')}</div><div class="rain"></div>`,
+    'imirror'
+  );
+  const w = s.querySelector('.imw'),
+    [, f2, f3] = w.querySelectorAll('.ibg');
+  w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
+  /* the break: her eyes slide toward Tamsin */
+  introT(BEAT, () => {
+    f2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' });
+    noise(520, 0.07, 5200, 'highpass');
+  });
+  /* the drop: the grin */
   introT(2 * BEAT, () => {
-    bg.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.16)' }], { duration: 4 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+    f3.style.opacity = 1;
+    w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.16)' }], { duration: 4 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+    if (OPT.flash) w.animate([{ filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
     sfx.slam();
     introGlitch();
   });
