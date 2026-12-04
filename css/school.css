@@ -109,3 +109,19 @@
   width: auto;
   height: min(50vh, calc(66vw * 4 / 3));
 }
+
+/* the Chapter One window picture shows whole on tall screens, over a blurred copy, like the free-time pictures */
+#cut .cutbg[style*='art/ch1_mirror'] {
+  background-size: contain;
+  background-repeat: no-repeat;
+  animation: none;
+}
+#cut .cutbg[style*='art/ch1_mirror']::before {
+  content: '';
+  position: absolute;
+  inset: -30px;
+  background: inherit;
+  background-size: cover;
+  filter: blur(16px) brightness(0.45);
+  z-index: -1;
+}

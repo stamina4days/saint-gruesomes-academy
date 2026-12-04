@@ -1,12 +1,12 @@
 /* The opening: a 27-second motion comic over the title music, like an anime opening.
    Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
-   It plays once, the first time the splash is tapped on a device (sg_intro), and again from Extras, Replay Intro.
+   It plays every time the splash is tapped, and again from Extras, Replay Intro.
    Tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
      playing and skipping
-     first visit and Replay Intro */
+     every visit and Replay Intro */
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
@@ -206,16 +206,15 @@ function endIntro() {
   if (!o) return;
   introOn = null;
   o.timers.forEach(clearTimeout);
-  store.set('sg_intro', 1);
   o.el.classList.add('iout');
   setTimeout(() => o.el.remove(), 450);
   if (o.onDone) o.onDone();
 }
 
-/* ---------- first visit and Replay Intro ---------- */
+/* ---------- every visit and Replay Intro ---------- */
 (function () {
   const sp = $('#splash');
-  if (!sp || store.get('sg_intro', null)) return;
+  if (!sp) return;
   introLoad();
   let started = false;
   const go = () => {
