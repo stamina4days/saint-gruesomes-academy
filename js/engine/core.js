@@ -76,9 +76,8 @@ function addStamp(k) {
   S.skills[k] = (S.skills[k] || 0) + 1;
   const sk = SKILLS.find(x => x[0] === k),
     st = skillOf(k);
-  sfx.bond();
   setTimeout(() => {
-    sfx.slam();
+    sfx.stamp();
     cardFx(
       'cardfx',
       `<div class="k">STAMP EARNED</div><div class="n"><span>${sk[1]}</span><span class="st">AHA!</span></div><div class="m">${st.inLvl === 0 ? 'LEVEL ' + st.lvl : st.inLvl + ' of 5 stamps'}</div>`,
