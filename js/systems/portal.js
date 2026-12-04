@@ -5,7 +5,7 @@
    catches a green shimmer, so the window still shows her for the first time. They land upright in front of a closed
    door, and the player opens it.
    This is the {t:'cross'} step (cutCross). Styles are in css/portal.css.
-   Double tap to skip, except at the door, where one tap opens it. With Flashes off in Options, there are no white flashes or glitches.
+   Double tap to skip, except at the door, where one tap opens it. Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
    CONTENTS (search for the dashed headings)
      art
      sound
@@ -132,7 +132,7 @@ function cutCross() {
     f.className = 'pflash';
     f.style.background = color;
     root.appendChild(f);
-    f.animate([{ opacity: OPT.flash ? 1 : 0.4 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+    f.animate([{ opacity: OPT.flash ? 0.3 : 0.15 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => f.remove(), ms + 60);
   };
   const shake = (px, ms) => {
@@ -186,7 +186,7 @@ function cutCross() {
   const step = () => {
     const s = shot(pbg('cx_step', 'transform-origin:56% 40%') + '<div class="pwhite"></div>');
     push(s.querySelector('.ibg'), 1, 1.7, 2200, 'cubic-bezier(.5,0,.8,.4)');
-    s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 2200, fill: 'forwards' });
+    s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 0.35 }], { duration: 2200, fill: 'forwards' });
     hum(true);
     T(600, () => hum('swell'));
     if (oldWorld) oldWorld.to(0.2, 2.2);
@@ -319,7 +319,7 @@ function cutCross() {
     T(600, () => {
       const o = shot(pbg('cx_door5', 'transform-origin:80% 45%') + '<div class="pwhite pblue"></div>', 'pdoorshot');
       push(o.querySelector('.ibg'), 1, 1.35, 1300, 'cubic-bezier(.5,0,.8,.4)');
-      o.querySelector('.pblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 1300, fill: 'forwards' });
+      o.querySelector('.pblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 0.45 }], { duration: 1300, fill: 'forwards' });
       tone(880, 1.4, 'sine', 0.03);
       tone(1320, 1.4, 'sine', 0.015, 0.15);
       if (newWorld) newWorld.to(0.5, 1.2);
@@ -424,7 +424,7 @@ function portalHome() {
     f.className = 'pflash';
     f.style.background = color;
     root.appendChild(f);
-    f.animate([{ opacity: OPT.flash ? 1 : 0.4 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+    f.animate([{ opacity: OPT.flash ? 0.3 : 0.15 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => f.remove(), ms + 60);
   };
   const shake = (px, ms) => {
@@ -505,7 +505,7 @@ function portalHome() {
   const light = () => {
     const s = shot(pbg('rt_light', 'transform-origin:45% 55%') + '<div class="pwhite"></div>');
     push(s.querySelector('.ibg'), 1, 1.6, 1600 * sp, 'cubic-bezier(.5,0,.8,.4)');
-    s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 1600 * sp, fill: 'forwards' });
+    s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 0.35 }], { duration: 1600 * sp, fill: 'forwards' });
     hum(true);
     T(400, () => hum('swell'));
     if (school) school.to(1, 1.6 * sp);
