@@ -168,9 +168,7 @@ function cutCross() {
       root.querySelector('#pxh').classList.add('on');
       sfx.slam();
     });
-    T(480, () => {
-      for (let i = 0; i < 14; i++) tone(2400, 0.02, 'square', 0.02, i * 0.09 + Math.random() * 0.03);
-    });
+    T(480, () => sfx.finder());
     T(1900, () => root.querySelector('#pxh').classList.add('off'));
   };
   /* 2. the line of light (2.3 to 4.5s) */
@@ -470,7 +468,7 @@ function portalHome() {
     s.querySelector('.pfglow').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], { duration: 1600, fill: 'forwards' });
     stars.classList.add('on');
     sfx.slam();
-    for (let i = 0; i < 12; i++) tone(2400, 0.02, 'square', 0.02, 0.3 + i * 0.09 + Math.random() * 0.03);
+    T(300, () => sfx.finder());
   };
   /* 2. her hand on the handle: the player opens it */
   const grab = () => {
