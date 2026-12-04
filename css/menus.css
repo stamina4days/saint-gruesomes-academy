@@ -53,6 +53,13 @@
   width: 100%;
   filter: grayscale(1) brightness(0.65);
 }
+/* a tap on COMING SOON gives it a small shake (five quick taps open the password box) */
+.tapnudge {
+  animation: pwshk 0.3s;
+}
+html.noshake .tapnudge {
+  animation: none;
+}
 
 /* ---------- Achievements: the pop-up and the page ---------- */
 .achpop {

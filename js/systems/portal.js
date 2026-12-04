@@ -201,7 +201,7 @@ function cutCross() {
     );
     shake(6, 380);
     tone(55, 1.4, 'sine', 0.14);
-    sfx.thunk();
+    sfx.floorDrop();
     if (oldWorld) oldWorld.to(0.3, 1.5);
   };
   /* 5. the slow turn under the door (8.5 to 11.2s); total silence at 10s */
@@ -285,7 +285,7 @@ function cutCross() {
     flash('#9fd4ff', 380);
     push(s.querySelector('.ibg'), 1.1, 1, 1500, 'cubic-bezier(.2,.9,.25,1)');
     shake(8, 420);
-    sfx.thunk();
+    sfx.land();
     tone(49, 1.6, 'sine', 0.16);
     T(500, organ);
     stars.classList.remove('far');
@@ -314,7 +314,7 @@ function cutCross() {
     opening = true;
     waiting = false;
     const s = shot(pbg('cx_door4'), 'pdoorshot');
-    sfx.thunk();
+    sfx.doorCreak();
     push(s.querySelector('.ibg'), 1, 1.03, 600);
     T(600, () => {
       const o = shot(pbg('cx_door5', 'transform-origin:80% 45%') + '<div class="pwhite pblue"></div>', 'pdoorshot');
@@ -493,7 +493,7 @@ function portalHome() {
     waiting = false;
     skipTag.style.opacity = '';
     const s = shot(pbg('rt_open') + '<div class="pglow pglow-l"></div>');
-    sfx.thunk();
+    sfx.doorCreak();
     push(s.querySelector('.ibg'), 1, 1.04, 700);
     s.querySelector('.pglow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
     tone(880, 1.2, 'sine', 0.03);
@@ -520,7 +520,7 @@ function portalHome() {
     );
     shake(6, 380);
     tone(55, 1.4, 'sine', 0.14);
-    sfx.thunk();
+    sfx.floorDrop();
     if (school) school.to(1.3, 1.5);
   };
   /* 5. falling again, head over heels under the arched door; total silence partway down */
@@ -590,7 +590,7 @@ function portalHome() {
     const s = shot(pbg('cx_line') + '<div class="pglow"></div>');
     flash('#9fd4ff', 380);
     shake(8, 420);
-    sfx.thunk();
+    sfx.land();
     tone(49, 1.4, 'sine', 0.14);
     push(s.querySelector('.ibg'), 1.1, 1, 1500, 'cubic-bezier(.2,.9,.25,1)');
     s.querySelector('.pglow').animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 1800, fill: 'forwards' });
