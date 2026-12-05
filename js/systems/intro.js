@@ -1,5 +1,5 @@
 /* The opening: a 33-second motion comic over the title music, like an anime opening.
-   Every cut lands on the title track's beat (96 beats a minute, so one beat is 625 ms), counted from the moment the song starts.
+   Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms), and its first beat comes 215 ms after the song starts.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
    The only sound is the title music. Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
@@ -24,7 +24,8 @@ const INTRO_CAST = [
   ['rafe', 'RAFE', 1],
   ['tamsin', 'TAMSIN']
 ];
-const BEAT = 625,
+const BEAT = 60000 / 97,
+  INTRO_START = 215,
   INTRO_CHAR_MS = 4 * BEAT,
   INTRO_FLASH_MS = BEAT;
 let introOn = null;
@@ -335,7 +336,7 @@ function playIntro(onDone) {
 /* the shots, in beats: the stamp 0, the Finder 1, the door 4, stepping in 6, cast 8 to 24, the floor and the fall 24 to 28,
    the whole window 28, the reflection 30 to 36 (through the break), team 36, the arched door 40 to 47, title 48, fade 52 */
 function introRun() {
-  const at = (b, fn) => introT(b * BEAT, fn);
+  const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotStamp);
   at(1, shotFinder);
   at(4, shotLine);
