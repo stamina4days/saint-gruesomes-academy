@@ -1,0 +1,11 @@
+/* Phone fit. On tall phones (taller than about 19 by 10) the picture grows into the space that used to sit empty under the
+   dialogue box, and sparkle labels are a little bigger so they're easier to read. Taps were already a fingertip's size. */
+@media (max-aspect-ratio: 10/19) {
+  html:not([data-screen='desktop']) .stage {
+    height: clamp(220px, calc(var(--vh, 1vh) * 68), 640px);
+  }
+}
+.spot b {
+  font-size: 13px;
+  padding: 4px 7px 4px 6px;
+}

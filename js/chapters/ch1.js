@@ -66,11 +66,15 @@ const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['
 function ch1Possible(){
  const out=new Set();
  if((S.met||[]).length>=2)Object.keys(CH1_SHUT).filter(w=>!S.met.includes(w)).forEach(w=>CH1_SHUT[w].forEach(c=>out.add(c)));
- if(S.item!=='Flashlight')out.add('No forced lock');
- if(S.item!=='Masking tape')out.add('Taped stack untouched');
+ if(!S.item)out.add('Taped stack untouched');
+ else{if(S.item!=='Flashlight')out.add('No forced lock');if(S.item!=='Masking tape')out.add('Taped stack untouched')}
  if(S.flags&&S.flags.ink)out.add('Photo of a stamp made with no one there');
- return CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
+ /* before both interviews are done, one interview's clues are already out of reach (at least one clue) */
+ const n=CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
+ return (S.met||[]).length>=2?n:n-1;
 }
+/* the Case Board's count works the same way */
+{const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const c=CUR===1&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+ch1Possible())}}
 {const base=report;report=function(){const h=base();return CUR===1?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${ch1Possible()}`):h}}
 const SCRIPT=[
  /* Scene 1 */
