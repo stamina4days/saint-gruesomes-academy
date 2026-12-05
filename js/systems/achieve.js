@@ -10,7 +10,7 @@
 /* ---------- the achievements list ---------- */
 const ACH = [
   { id: 'shut', t: 'Open and Shut', d: `Find all ${CH_CLUES[1].length} clues in Chapter One across your playthroughs.`, img: 'i_polaroid' },
-  { id: 'extra', t: 'Extra Credit', d: 'Find all 7 clues in Chapter Two.', img: 'i_polaroid_sticker' },
+  { id: 'extra', t: 'Extra Credit', d: `Find all ${CH_CLUES[2].length} clues in Chapter Two across your playthroughs.`, img: 'i_polaroid_sticker' },
   {
     id: 'interview',
     t: 'Full Interview',
