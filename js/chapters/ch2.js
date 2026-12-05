@@ -1,4 +1,11 @@
-/* Chapter Two: Transfer Students. Approved script, word for word. */
+/* Chapter Two: Transfer Students. Approved script, word for word.
+   CONTENTS (search for the dashed headings)
+     Pip's questions and the deduction
+     the shop at night and the recap
+     Card Questions
+     clue counts
+     the script */
+/* ---------- Pip's questions and the deduction ---------- */
 /* questions for Pip in his room; the last one only shows if Tamsin caught him talking to the jars (Read People) */
 const PIPQ=lied=>[
  {l:'"When did your glow start going out?"',ops:[Sy('pip',"Last Thursday. I remember because it was library day, and I couldn't see the shelves on the way back."),CL("Pip's fading started on library day")]},
@@ -10,13 +17,15 @@ const DEDUCE2=()=>[{t:'choice',o:[
   {l:'"We brought it in on our shoes."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('beck',"It was under his bed before we ever got here."),{t:'lazy',f:DEDUCE2}]},
   {l:'"Ottoline put it there."',ops:[{t:'do',fn:()=>S.dmiss2=1},Sy('rafe',"She'd have written it down first."),{t:'lazy',f:DEDUCE2}]},
   {l:'"Pip brought it up here himself."',ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE2}]}]}];
-const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the library after hours']);
+/* the library tape (only with the masking tape packed) also proves Pip went to the library after hours */
+const PROOF2=new Set(["Pip's fading started on library day",'Pip was in the library after hours','Library tape torn by morning']);
 /* Sloane's proof pick shows 4 of this chapter's clues: the proving ones the player has, plus wrong ones, in Case Board order */
 const PROOF2_WRONG=["Long Overdue price sticker in Pip's room",'Pip started fading before we arrived','A student woke up with a shadow','The school library stamps everything','Cold air at the attic stairs'];
 const prove2Cards=()=>{const have=chClues(2),right=have.filter(c=>PROOF2.has(c)),wrong=[...PROOF2_WRONG,...have].filter((c,i,a)=>a.indexOf(c)===i&&have.includes(c)&&!PROOF2.has(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[2].filter(c=>pick.includes(c))};
 const PROVE2=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:prove2Cards().map(c=>({l:c,ops:PROOF2.has(c)?[Sy('sloane',"He picked it up in the library and carried it up here. Whatever's happening to our books, Pip has seen it."),{t:'aha'},IF(()=>!S.dmiss2,[BD('sloane')]),Sy('beck',"So we go to the library."),Sy('sloane',"After hours. Like Pip.")]:[{t:'do',fn:()=>S.dmiss2=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE2}]}))}];
 /* "That's all for now" only shows once the first question has been asked, so every player leaves with a clue that proves the deduction */
 const PIPASK=lied=>({t:'ask',hint:'Ask Pip.',o:PIPQ(lied),get doneLabel(){return this.asked&&this.asked.has('"When did your glow start going out?"')?"That's all for now":null}});
+/* ---------- the shop at night and the recap ---------- */
 /* the shop at night in Chapter Two: the closet light, the phones, and the atlas are set for each scene, whichever way the chapter started */
 const SHOPF=f=>({t:'do',fn:()=>Object.assign(S.flags,f)});
 /* the recap shown before the chapter title when Chapter Two is started from Chapter Select */
@@ -24,9 +33,7 @@ const RECAP2=[SHOPF({atlas:true,phones:true,doorLine:true,doorFull:true}),{t:'bg
  N("Somebody had been stealing rare books from Long Overdue Books, and the cheap ones left behind kept turning up stamped with due dates from a library called S.G. Library."),
  N("Then I watched a purple stamp appear on the road atlas with nobody holding it, and after closing, the Finder led us to the closet door at the back of the shop."),
  N("We stepped through it and came out on the other side, at Saint Gruesome's Academy.")];
-/* the library tape (only with the masking tape packed) is a clue, and it also proves Pip went to the library after hours */
-CH_CLUES[2].push('Library tape torn by morning');
-PROOF2.add('Library tape torn by morning');
+/* ---------- Card Questions ---------- */
 /* Card Questions on Wednesday afternoon, built like Chapter One's (CQPICK and the wrong-card rules are shared) */
 const QS2=[
  {w:'sloane',q:"Where have we seen a stamp like ours at Saint Gruesome's?",a:'The school library stamps everything',ops:[Sy('sloane',"Then that's where we start looking.")],rw:[BD('sloane')]},
@@ -38,6 +45,9 @@ function CQ2PICK(i,cards,tryN){const x=QS2[i];return[{t:'choice',hint:'Pick the 
   if(c===x.a)return[...x.ops,...x.rw,{t:'lazy',f:()=>CQ2(i+1)}];
   if(tryN===1)return[Sy(x.w,CQ_WRONG),...CQ2PICK(i,cards.filter(y=>y!==c),2)];
   return[Sy(x.w,CQ_WRONG),...x.ops,{t:'lazy',f:()=>CQ2(i+1)}]}}]}))}]}
+/* ---------- clue counts ---------- */
+/* the library tape is Chapter Two's last clue, found only with the masking tape packed */
+CH_CLUES[2].push('Library tape torn by morning');
 /* Chapter Two's report and Case Board count what this playthrough could find: the library tape needs the masking tape,
    and Pip only admits the library visit to a player with Read People */
 function ch2Possible(){
@@ -46,8 +56,8 @@ function ch2Possible(){
  if(!(((S.skills||{}).read||0)>0))out.add('Pip was in the library after hours');
  return CH_CLUES[2].filter(c=>!out.has(c)||S.clues.includes(c)).length;
 }
-{const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const c=CUR===2&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+ch2Possible())}}
-{const base=report;report=function(){const h=base();return CUR===2?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${ch2Possible()}`):h}}
+CH_POSSIBLE[2]=ch2Possible;
+/* ---------- the script ---------- */
 const SCRIPT2=[
  /* Scene 1: the hallway */
  {t:'monster'},{t:'chtitle',n:'CHAPTER TWO',title:'Transfer Students'},{t:'bg',id:'hall'},{t:'cal',x:'MON ???'},{t:'daystart'},

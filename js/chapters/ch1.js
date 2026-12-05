@@ -1,5 +1,11 @@
-/* Chapter One: Long Overdue. Interviews, deduction, and the approved script, word for word. */
-/* ---------- script ---------- */
+/* Chapter One: Long Overdue. Interviews, deduction, and the approved script, word for word.
+   CONTENTS (search for the dashed headings)
+     interviews
+     Card Questions
+     the deduction
+     clue counts
+     the script */
+/* ---------- interviews ---------- */
 const has=k=>()=>S.item===k;
 const sk=k=>((S.skills||{})[k]||0)>0;
 const INTERVIEW={
@@ -28,6 +34,7 @@ const INTERVIEW={
     ...(sk('book')?[{l:'"Why that book, out of all of them?"',ops:[Sy('abernathy',"My wife read it to me the winter we were married, one ghost a night. Her copy fell apart years ago, and Augustine's is the only other one I've ever seen."),{t:'stamp',k:'read'}]}]:[])],doneLabel:'Wrap up'}]
 };
 
+/* ---------- Card Questions ---------- */
 /* Card Questions (Scene 5): each friend asks a question, and the player picks the index card that answers it.
    A question only comes up if the player found its card. Three cards to start; a wrong card is taken away for one more try.
    Right: the friend's line and a bond (the first right answer also stamps Book Smarts). Two misses: the line plays with no reward. */
@@ -45,6 +52,7 @@ function CQPICK(i,cards,tryN){const x=QS[i];return[{t:'choice',hint:'Pick the ca
   if(c===x.a){const first=!S.cqRight;S.cqRight=(S.cqRight||0)+1;return[...x.ops,...x.rw,...(first?[{t:'stamp',k:'book'}]:[]),{t:'lazy',f:()=>CQ(i+1)}]}
   if(tryN===1)return[Sy(x.w,CQ_WRONG),...CQPICK(i,cards.filter(y=>y!==c),2)];
   return[Sy(x.w,CQ_WRONG),...x.ops,{t:'lazy',f:()=>CQ(i+1)}]}}]}))}]}
+/* ---------- the deduction ---------- */
 const PROOF=/^(Overdue stamps from S\.G\. Library|Photo of a stamp made with no one there)$/;
 const RANKBEAT=w=>{S.rb=S.rb||{};if(S.bonds[w]<2||S.rb[w])return[];S.rb[w]=1;return({
   sloane:[N("Sloane walked next to me instead of ahead of me the whole way back."),Sy('sloane',"You didn't interrupt once in there."),Sy('sloane',"Beck still hasn't learned that.")],
@@ -58,6 +66,7 @@ const DEDUCE=()=>[{t:'choice',o:[
 const PROOF_WRONG=['Spare key in the register','No forced lock','Insurer suspects an insider','Titles from the glass case','The gate works','Lights on after closing','Only this shop'];
 const proveCards=()=>{const right=S.clues.filter(c=>PROOF.test(c)),wrong=[...PROOF_WRONG,...S.clues].filter((c,i,a)=>a.indexOf(c)===i&&S.clues.includes(c)&&!PROOF.test(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[1].filter(c=>pick.includes(c))};
 const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCards().map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"There's no S.G. Library in Westhaven, and there won't be one in a hundred years either. Whatever's leaving those stamps isn't from here."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
+/* ---------- clue counts ---------- */
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
@@ -73,9 +82,12 @@ function ch1Possible(){
  const n=CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
  return (S.met||[]).length>=2?n:n-1;
 }
-/* the Case Board's count works the same way */
-{const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const c=CUR===1&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+ch1Possible())}}
-{const base=report;report=function(){const h=base();return CUR===1?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${ch1Possible()}`):h}}
+/* CH_POSSIBLE[n] counts the clues in chapter n this playthrough could find; the Case Board and the case report count against it.
+   Chapter Two adds its own in ch2.js. */
+const CH_POSSIBLE={1:ch1Possible};
+{const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const f=CH_POSSIBLE[CUR],c=f&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+f())}}
+{const base=report;report=function(){const h=base(),f=CH_POSSIBLE[CUR];return f?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${f()}`):h}}
+/* ---------- the script ---------- */
 const SCRIPT=[
  /* Scene 1 */
  {t:'title'},{t:'bg',id:'agency'},{t:'cal',x:'MON 3:40 PM'},
