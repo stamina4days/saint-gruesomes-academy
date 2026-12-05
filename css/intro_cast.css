@@ -122,6 +122,10 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* the half-screen name cards land with their picture, not after it */
+.iname.isn span {
+  animation-delay: 0s;
+}
 .ibot .isn span {
   background: #fff;
   color: #15121b;

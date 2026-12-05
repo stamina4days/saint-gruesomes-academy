@@ -1,8 +1,8 @@
-/* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, thirty-two beats
-   (one full phrase of the song) between the team and the montage. This makes the intro 60 seconds: it replaces introRun with the full schedule.
+/* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, thirty-six beats
+   between the team and the montage. This makes the intro about 62 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
-   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 48, both sides 48 to 64, closing time 64 to 72,
-   the run, the case, the castle, the school, and the tease 72 to 84, the arched door 84 to 91, title 92, fade 96 */
+   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 48, both sides 48 to 68, closing time 68 to 76,
+   the run, the case, the castle, the school, and the tease 76 to 88, the arched door 88 to 95, title 96, fade 100 */
 {
   const art = ['d_pryce', 'd_wren', 'd_dunmore', 'd_abernathy', 'd_gloam', 'd_linen', 'd_ottoline', 'd_pip', 'd_pruitt', 'd_dax', 'd_odell', 'bg_lowerlevel', 'bg_comics', 'bg_arcade'];
   INTRO_ART.push(...art);
@@ -54,7 +54,7 @@ function shotBoard() {
   whip(3, 6);
   whip(4, 7, 1);
 }
-/* both sides, sixteen beats: one pair every three beats, a mall suspect sliding in from the left on red and someone from Saint Gruesome's
+/* both sides, twenty beats: one pair every four beats (about two and a half seconds, long enough to read both names), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
    sliding in from the right on black, crossing at the slash; then all eight line up on either side of it */
 const ISIDES = [
   ['pryce', 'gloam'],
@@ -68,7 +68,7 @@ function shotSides() {
   const [top, bot] = s.querySelectorAll('.iside');
   const slide = (el, from) => el.animate([{ transform: `translateX(${from}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
   ISIDES.forEach(([m, a], k) =>
-    introT(3 * k * BEAT, () => {
+    introT(4 * k * BEAT, () => {
       top.innerHTML = `<img class="ipair" src="art/d_${m}.webp" alt=""><div class="iname isn"><span>${inm(m)}</span></div>`;
       bot.innerHTML = `<img class="ipair" src="art/d_${a}.webp" alt=""><div class="iname isn"><span>${inm(a)}</span></div>`;
       slide(top.querySelector('img'), -70);
@@ -76,7 +76,7 @@ function shotSides() {
       if (k) introGlitch();
     })
   );
-  introT(12 * BEAT, () => {
+  introT(16 * BEAT, () => {
     introGlitch();
     const row = (side, ws) =>
       ws.map((w, k) => `<img class="irow" style="left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${47 + 2 * k}%`}" src="art/d_${w}.webp" alt="">`).join('');
@@ -121,12 +121,12 @@ introRun = function () {
   at(36, shotTeam);
   at(40, shotBoard);
   at(48, shotSides);
-  at(64, shotClosing);
-  at(72, shotMontage);
-  at(84, shotArrive);
-  at(86, shotReach);
-  at(87, shotGrab);
-  at(88, shotOpenDoor);
-  at(92, shotTitle);
-  at(96, () => endIntro());
+  at(68, shotClosing);
+  at(76, shotMontage);
+  at(88, shotArrive);
+  at(90, shotReach);
+  at(91, shotGrab);
+  at(92, shotOpenDoor);
+  at(96, shotTitle);
+  at(100, () => endIntro());
 };
