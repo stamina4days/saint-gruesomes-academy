@@ -24,6 +24,30 @@ const RECAP2=[SHOPF({atlas:true,phones:true,doorLine:true,doorFull:true}),{t:'bg
  N("Somebody had been stealing rare books from Long Overdue Books, and the cheap ones left behind kept turning up stamped with due dates from a library called S.G. Library."),
  N("Then I watched a purple stamp appear on the road atlas with nobody holding it, and after closing, the Finder led us to the closet door at the back of the shop."),
  N("We stepped through it and came out on the other side, at Saint Gruesome's Academy.")];
+/* the library tape (only with the masking tape packed) is a clue, and it also proves Pip went to the library after hours */
+CH_CLUES[2].push('Library tape torn by morning');
+PROOF2.add('Library tape torn by morning');
+/* Card Questions on Wednesday afternoon, built like Chapter One's (CQPICK and the wrong-card rules are shared) */
+const QS2=[
+ {w:'sloane',q:"Where have we seen a stamp like ours at Saint Gruesome's?",a:'The school library stamps everything',ops:[Sy('sloane',"Then that's where we start looking.")],rw:[BD('sloane')]},
+ {w:'beck',q:"Did the fading start because we showed up?",a:'Pip started fading before we arrived',ops:[Sy('beck',"Good. I didn't want it to be our fault.")],rw:[BD('beck')]},
+ {w:'rafe',q:"What else is wrong at that school, besides the fading?",a:'Cold air at the attic stairs',ops:[Sy('rafe',"Pip walked around it like he's done it a hundred times. Whatever it is, it's been there a while.")],rw:[BD('rafe')]}];
+const cq2Cards=(i,x)=>{const mine=CH_CLUES[2].filter(c=>S.clues.includes(c)&&c!==x.a),k=mine.length?(i*2)%mine.length:0,wrong=[...mine.slice(k),...mine.slice(0,k)].slice(0,2);return CH_CLUES[2].filter(c=>c===x.a||wrong.includes(c))};
+function CQ2(i){while(i<QS2.length&&!S.clues.includes(QS2[i].a))i++;if(i>=QS2.length)return[];const x=QS2[i];return[Sy(x.w,x.q),...CQ2PICK(i,cq2Cards(i,x),1)]}
+function CQ2PICK(i,cards,tryN){const x=QS2[i];return[{t:'choice',hint:'Pick the card that answers it.',o:cards.map(c=>({l:c,ops:[{t:'lazy',f:()=>{
+  if(c===x.a)return[...x.ops,...x.rw,{t:'lazy',f:()=>CQ2(i+1)}];
+  if(tryN===1)return[Sy(x.w,CQ_WRONG),...CQ2PICK(i,cards.filter(y=>y!==c),2)];
+  return[Sy(x.w,CQ_WRONG),...x.ops,{t:'lazy',f:()=>CQ2(i+1)}]}}]}))}]}
+/* Chapter Two's report and Case Board count what this playthrough could find: the library tape needs the masking tape,
+   and Pip only admits the library visit to a player with Read People */
+function ch2Possible(){
+ const out=new Set();
+ if(S.item!=='Masking tape')out.add('Library tape torn by morning');
+ if(!(((S.skills||{}).read||0)>0))out.add('Pip was in the library after hours');
+ return CH_CLUES[2].filter(c=>!out.has(c)||S.clues.includes(c)).length;
+}
+{const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const c=CUR===2&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+ch2Possible())}}
+{const base=report;report=function(){const h=base();return CUR===2?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${ch2Possible()}`):h}}
 const SCRIPT2=[
  /* Scene 1: the hallway */
  {t:'monster'},{t:'chtitle',n:'CHAPTER TWO',title:'Transfer Students'},{t:'bg',id:'hall'},{t:'cal',x:'MON ???'},{t:'daystart'},
@@ -108,6 +132,10 @@ const SCRIPT2=[
   {l:'Bow.',ops:[Sy('pip',"That's for vampires, but I'll take it."),{t:'sus'}]},
   {l:'Hold out an open hand and wait.',ops:[N("Pip drifted up out of his chair and hovered over my palm for a second, and it felt like holding my hand over a warm mug."),Sy('pip',"You know wisp manners!"),{t:'stamp',k:'manners'}]},
   {l:'Hiss politely.',ops:[N("Three students in the next row turned around to stare at me."),{t:'sus'}]}]},
+ {t:'explore',hint:'Tap a sparkle to look around the classroom.',spots:[
+  {id:'board',l:'Chalkboard',p:[55,30],ops:[N("Professor Linen had written the day's lesson on the board in letters so faded that I had to squint to read them.")]},
+  {id:'cup',l:'Teacup',p:[52,51],ops:[N("Every time Professor Linen passed the teacup on his desk, he dipped the loose end of one bandage into it and tucked it back in.")]}
+ ],exit:{l:'Head out to the hall'}},
  {t:'bg',id:'hall'},{t:'clearp'},
  N("Ottoline was waiting outside the classroom door with her clipboard."),
  Sy('ottoline',"Your beds weren't slept in last night."),
@@ -119,7 +147,9 @@ const SCRIPT2=[
   {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),CL('The school library stamps everything'),{t:'set',k:'tLib'}]},
   {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),CL('A student woke up with a shadow'),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
   {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
-  {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),CL('Cold air at the attic stairs'),{t:'set',k:'tStairs'}]}
+  {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),CL('Cold air at the attic stairs'),{t:'set',k:'tStairs'}]},
+  {id:'portraits',l:'Portraits',p:[90,30],ops:[N("The portraits along the hall were of past headmistresses, and every one of them had Headmistress Gloam's eyes.")]},
+  {id:'lockers',l:'Lockers',p:[32,45],ops:[N("The scratches on the lockers went all the way up to the ceiling, and Pip said the werewolf seniors made them on purpose, for luck.")]}
  ],exit:{l:'Keep walking',c:()=>S.flags.tLib&&S.flags.tStairs}},
  N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
  Sy('pip',"Sorry. It's been doing that."),
@@ -133,13 +163,27 @@ const SCRIPT2=[
   {l:'"Maybe you need more sleep."',ops:[Sy('pip',"Wisps don't sleep. We just sort of dim.")]}]},
  {t:'bell'},
  N("The dawn bell rang while we were still on the stairs, and Sloane didn't have to say anything."),
+ IF(()=>S.item==='Masking tape',[N("The library doors were the last thing we passed on the way to the closet, so I pressed a strip of masking tape across the gap between them, down low where nobody would look."),{t:'set',k:'libTaped'}]),
  {t:'monster',on:false},SEQ([SHOPF({doorLine:false,doorFull:false}),{t:'bg',id:'shopnight'}]),{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
  /* Scene 5: Wednesday */
  {t:'calflip',bg:'agency',d:'WED',s:'3:45 PM'},{t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'WED 3:45 PM'},{t:'daystart'},
  {t:'pic',img:'pip_sketch'},N("Rafe had drawn Pip from memory on the back of a pizza menu, and he'd shaded the glow so lightly that I had to tilt the menu toward the window to see it."),N("The longer I looked at it, the more Pip looked a little like Beck."),
  Sy('beck',"So we're investigating a monster school now."),
  Sy('sloane',"We're investigating a bookstore. The monster school is just where the clues are."),
- {t:'qcross'},{t:'calflip',bg:'piproom',d:'WED',b:'PORTAL NIGHT',s:'AFTER CLASS'},{t:'bg',id:'piproom'},{t:'clearp'},{t:'cal',x:'WED · NIGHT'},
+ IF(()=>QS2.some(x=>S.clues.includes(x.a)),[{t:'howto',title:'CARD QUESTIONS',x:"A friend asks a question about the case. Pick the card that answers it. A right answer raises your bond with that friend. A wrong card is taken away, and you get one more try."},{t:'lazy',f:()=>CQ2(0)}]),
+ {t:'bg',id:'shop'},{t:'clearp'},{t:'cal',x:'WED 4:00 PM'},
+ IF(()=>(S.met||[]).includes('wren'),[N("Wren was behind the register with a pencil between her teeth, pricing a box of used paperbacks, and she took the pencil out to say hi.")],[N("Mr. Pryce was out, so the girl at the register had to be Wren, the one who worked afternoons and Saturdays."),{t:'do',fn:()=>{S.met=S.met||[];S.met.push('wren')}}]),
+ {t:'ask',hint:'Ask Wren.',o:[
+  {l:'"How\'s Mr. Pryce holding up?"',ops:[Sy('wren',"He keeps saying he's fine. He goes over the receipts three times a night, like the numbers might change if he looks at them long enough.")]},
+  {l:'"What would you do if the shop closed?"',ops:[Sy('wren',"Find out who bought it and ask them to keep me. It's the only bookstore in Westhaven."),BD('wren')]},
+  {l:'"Have you found any more stamps?"',ops:[Sy('wren',"One this morning, in a book about knots. Mr. Pryce made me put it on the stack with the others.")]}],doneLabel:'Wrap up'},
+ {t:'bg',id:'comics'},{t:'clearp'},{t:'cal',x:'WED 4:30 PM'},
+ N("Dax was taping a HALF OFF sign to the inside of his window."),
+ Sy('dax',"I've been in this mall twenty years. Every shop that's ever had a light under a door either got better or got gone."),{t:'set',k:'metDax'},
+ N("Every grown-up in the mall had seen a line of blue light under a door at least once, but without a Finder, none of them could ever open one. When a shop with a light like that didn't have us, sooner or later it closed for good."),
+ {t:'qcross'},
+ IF(()=>S.flags.libTaped,[{t:'bg',id:'hall'},{t:'clearp'},{t:'cal',x:'WED · DUSK'},N("The strip of tape across the library doors had torn clean down the middle."),Sy('rafe',"Somebody went in there while the whole school was asleep."),CL('Library tape torn by morning')]),
+ {t:'calflip',bg:'piproom',d:'WED',b:'PORTAL NIGHT',s:'AFTER CLASS'},{t:'bg',id:'piproom'},{t:'clearp'},{t:'cal',x:'WED · NIGHT'},
  N("After History of Haunting, Pip asked if we wanted to see his room, and he asked it so fast that it came out as one word."),
  N("His room was at the top of the north tower, and every shelf in it was lined with jars, each one holding a single small light that drifted slowly around the glass. Pip's glow was dimmer than it had been the night before."),
  {t:'explore',hint:'Tap a sparkle to look around Pip\'s room.',spots:[
