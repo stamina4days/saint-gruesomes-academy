@@ -278,3 +278,14 @@ html.noshake .tp.hop {
 .ffile .pol img[src*='_rafe'] {
   background: #24306e;
 }
+/* end-of-chapter case report: a long answer (like two interview names) wraps under itself instead of running into its label */
+.rrow {
+  gap: 14px;
+  align-items: baseline;
+}
+.rrow span {
+  flex-shrink: 0;
+}
+.rrow b {
+  text-align: right;
+}
