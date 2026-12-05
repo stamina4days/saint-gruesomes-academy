@@ -1,4 +1,4 @@
-/* The Music Room (Extras): the game's six tracks, each unlocked the first time it plays in the story (After Hours, the title
+/* The Music Room (Extras) and the music credit: the game's six tracks, each unlocked the first time it plays in the story (After Hours, the title
    track, is always there). It plays through the same single music player as the game, so a track picked here replaces whatever
    was playing instead of playing over it, and leaving the room puts back the music that was playing when it opened.
    Loaded after intro.js, which adds Replay Intro to Extras the same way. */
@@ -66,5 +66,14 @@ function musicRoom(back, prev) {
       musicRoom(me, Mus.want);
     };
     menuEl.querySelector('.mlist').appendChild(b);
+  };
+}
+/* Credits: the music is P. D. Hubbard's own (the sound effects are still from Pixabay), so the credits page lists them separately */
+{
+  const credits = creditsMenu;
+  creditsMenu = function (back) {
+    credits(back);
+    const cr = [...menuEl.querySelectorAll('.credits .cr')].find(c => /MUSIC AND SOUND EFFECTS/.test(c.textContent));
+    if (cr) cr.outerHTML = '<div class="cr"><small>MUSIC</small><b>P. D. Hubbard</b></div><div class="cr"><small>SOUND EFFECTS</small><b>From Pixabay</b></div>';
   };
 }
