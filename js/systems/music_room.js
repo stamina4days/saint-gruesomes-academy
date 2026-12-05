@@ -1,4 +1,4 @@
-/* The Music Room (Extras) and the music credit: the game's six tracks, each unlocked the first time it plays in the story (After Hours, the title
+/* The Music Room (Extras) and the music credit: the game's seven tracks, each unlocked the first time it plays in the story (After Hours, the title
    track, is always there). A locked track offers a 10-second sample from its chorus. It plays through the same single music player as the game, so a track picked here replaces whatever
    was playing instead of playing over it, and leaving the room puts back the music that was playing when it opened.
    Loaded after intro.js, which adds Replay Intro to Extras the same way. */
@@ -8,8 +8,55 @@ const ROOM_TRACKS = [
   ['mall', 'Free Time', 'The food court and the mall'],
   ['shop', 'Long Overdue', 'The bookstore'],
   ['night', 'Closing Time', 'The bookstore at night'],
-  ['school', "Saint Gruesome's", 'The school']
+  ['school', "Saint Gruesome's", 'The school'],
+  ['end', 'Case Closed', 'The end of a chapter']
 ];
+/* Case Closed plays once, not on a loop, when a chapter ends. It takes the place of the chapter-end thunk; the thunk still plays
+   when music is off, or if the track can't load. It runs through the same single music player, so it fades out whatever was playing. */
+MUSIC_FILES.end = 'music/end.mp3';
+const MUSIC_ONCE = new Set(['end']);
+function musicOnce(name, fallback) {
+  musicStop(true);
+  Mus.want = name;
+  Mus.name = name;
+  const a = ac();
+  if (!a || soundMode < 2) return fallback && fallback();
+  const bus = a.createGain();
+  bus.gain.setValueAtTime(0.8 * MUSVOLS[OPT.music], a.currentTime);
+  bus.connect(a.destination);
+  Mus.bus = bus;
+  musBuf(name)
+    .then(buf => {
+      if (Mus.bus !== bus || Mus.name !== name) return;
+      const src = a.createBufferSource();
+      src.buffer = buf;
+      src.connect(bus);
+      src.start();
+      Mus.src = src;
+      src.onended = () => {
+        if (Mus.bus !== bus) return;
+        try {
+          bus.disconnect();
+        } catch (e) {}
+        Mus.bus = null;
+        Mus.src = null;
+        Mus.name = null;
+        Mus.want = null;
+        if (roomOpen && menuEl.querySelector('h2') && menuEl.querySelector('h2').textContent === 'Music Room') roomRedraw && roomRedraw();
+      };
+    })
+    .catch(() => {
+      if (Mus.bus !== bus) return;
+      try {
+        bus.disconnect();
+      } catch (e) {}
+      Mus.bus = null;
+      Mus.name = null;
+      Mus.want = null;
+      fallback && fallback();
+    });
+}
+let roomRedraw = null;
 /* where each locked track's 10-second sample starts: the busiest, fullest stretch of the song (its chorus), not the opening */
 const SAMPLE_AT = { agency: 74, mall: 140, shop: 94, night: 75, school: 139 };
 let sample = null;
@@ -73,7 +120,29 @@ let roomOpen = false;
       const h = roomHeard();
       if (!h.has(name)) store.set('sg_heard', [...h, name].filter(n => n !== 'title'));
     }
+    if (MUSIC_ONCE.has(name)) return musicOnce(name);
     return play(name);
+  };
+}
+/* the chapter end: Case Closed instead of the thunk */
+{
+  const ce = cutEnd;
+  cutEnd = function () {
+    const thunk = sfx.chapterEnd;
+    sfx.chapterEnd = () => {};
+    let r;
+    try {
+      r = ce();
+    } finally {
+      sfx.chapterEnd = thunk;
+    }
+    if (soundMode < 2) thunk();
+    else {
+      const h = roomHeard();
+      if (!h.has('end')) store.set('sg_heard', [...h, 'end'].filter(n => n !== 'title'));
+      musicOnce('end', thunk);
+    }
+    return r;
   };
 }
 function musicRoom(back, prev) {
@@ -83,6 +152,7 @@ function musicRoom(back, prev) {
     leave = () => {
       sampleStop(false);
       roomOpen = false;
+      roomRedraw = null;
       /* put back what was playing when the room opened (also after a sample cut it off) */
       if (prev) {
         if (Mus.want !== prev || !Mus.bus) musicPlay(prev);
@@ -115,6 +185,7 @@ function musicRoom(back, prev) {
           }
         }
   );
+  roomRedraw = me;
   if (soundMode < 2) items.unshift({ note: 'Music is off. Set Sound to ALL in Options to listen.' });
   showMenu('EXTRAS', 'Music Room', items, leave);
 }

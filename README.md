@@ -42,7 +42,7 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes. Delete All Data at the bottom erases everything the game keeps on the device for a fresh start.
 - **Opening:** a short motion comic introduces the team and the suspects each time the game is opened. Double tap to skip the first time, then a single tap after that, or replay it from Extras.
 - **The crossing:** the trip through the floatation portal plays as a motion comic, and you open the door on the other side yourself. The trip home plays too: in full the first time, then a short version.
-- **Extras:** Achievements, the Scrapbook, Credits, Replay Intro, and the Music Room (each track unlocks the first time it plays in the story), from the main menu and the pause menu.
+- **Extras:** Achievements, the Scrapbook, Credits, Replay Intro, and the Music Room (each track unlocks the first time it plays in the story, including Case Closed, which plays once at the end of each chapter), from the main menu and the pause menu.
 
 ## Running it yourself
 
@@ -89,5 +89,5 @@ Everything else
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
 - `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
-- `music/`: the background tracks
+- `music/`: the background tracks and Case Closed, the chapter-end theme
 - `sfx/`: the sound effects (MP3s named in `js/systems/sounds.js`)
