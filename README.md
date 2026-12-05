@@ -73,8 +73,7 @@ The story (`js/chapters/`)
 - `ch2.js`: Chapter Two's script
 
 Menus and extras (`js/systems/`)
-- `menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
-- `saves.js`: finding a save's place again after the script changes
+- `menus.js`: the handbook, inventory, options, saves (including finding a save's place again after the script changes), menus, Extras, credits, and chapter locks
 - `help.js`: How to Play
 - `achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
 - `ambient.js`: scene effects and portrait reactions

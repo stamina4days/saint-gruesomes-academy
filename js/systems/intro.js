@@ -1,13 +1,13 @@
 /* The opening: a motion comic of about 60 seconds over the title music, like an anime opening. intro_cast.js adds the side cast and the full schedule.
    Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms).
    Its first beat comes 215 ms in, but that's a pickup: the bars start on the second beat, so the intro counts from there.
-   It plays every time the splash is tapped, and again from Extras, Replay Intro.
+   It plays every time the splash is tapped, and again from Replay Intro in Extras (its button is in menus.js).
    The title music plays under it, with a few sound hits added in intro_cast.js. Double tap to skip the first time, then a single tap after that. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
      playing and skipping
-     every visit and Replay Intro */
+     every visit */
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
@@ -391,7 +391,7 @@ function endIntro() {
   if (o.onDone) o.onDone();
 }
 
-/* ---------- every visit and Replay Intro ---------- */
+/* ---------- every visit ---------- */
 (function () {
   const sp = $('#splash');
   if (!sp) return;
@@ -405,24 +405,3 @@ function endIntro() {
   sp.addEventListener('click', go);
   sp.addEventListener('touchend', go);
 })();
-{
-  const _extras = extrasMenu;
-  extrasMenu = function (back) {
-    _extras(back);
-    const me = () => extrasMenu(back);
-    const b = document.createElement('button');
-    b.className = 'mb';
-    b.innerHTML = '<span>Replay Intro</span>';
-    b.onclick = () => {
-      sfx.pick();
-      const prev = Mus.want;
-      musicStop();
-      musicPlay('title');
-      playIntro(() => {
-        if (prev && prev !== 'title') musicPlay(prev);
-        me();
-      });
-    };
-    menuEl.querySelector('.mlist').appendChild(b);
-  };
-}

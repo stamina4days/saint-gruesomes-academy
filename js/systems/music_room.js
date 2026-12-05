@@ -1,15 +1,14 @@
-/* The Music Room (Extras) and the music credit: the game's seven tracks, each unlocked the first time it plays in the story (After Hours, the title
+/* The Music Room (in Extras): the game's seven tracks, each unlocked the first time it plays in the story (After Hours, the title
    track, is always there). A locked track offers a 10-second sample from its chorus. It plays through the same single music player as the game, so a track picked here replaces whatever
    was playing instead of playing over it, and leaving the room puts back the music that was playing when it opened.
-   Loaded after intro.js, which adds Replay Intro to Extras the same way.
+   Its button is in the Extras menu (menus.js).
    CONTENTS (search for the dashed headings)
      the tracks
      tracks that play once
      samples
      which tracks have been heard
      the chapter end
-     the Music Room page
-     the Extras button and credits */
+     the Music Room page */
 /* ---------- the tracks ---------- */
 const ROOM_TRACKS = [
   ['title', 'After Hours', 'Title screen'],
@@ -202,29 +201,4 @@ function musicRoom(back, prev) {
   roomRedraw = me;
   if (soundMode < 2) items.unshift({ note: 'Music is off. Set Sound to ALL in Options to listen.' });
   showMenu('EXTRAS', 'Music Room', items, leave);
-}
-/* ---------- the Extras button and credits ---------- */
-{
-  const _extras = extrasMenu;
-  extrasMenu = function (back) {
-    _extras(back);
-    const me = () => extrasMenu(back);
-    const b = document.createElement('button');
-    b.className = 'mb';
-    b.innerHTML = `<span>Music Room</span><small>${roomHeard().size} of ${ROOM_TRACKS.length}</small>`;
-    b.onclick = () => {
-      sfx.pick();
-      musicRoom(me, Mus.want);
-    };
-    menuEl.querySelector('.mlist').appendChild(b);
-  };
-}
-/* Credits: the music is P. D. Hubbard's own (the sound effects are still from Pixabay), so the credits page lists them separately */
-{
-  const credits = creditsMenu;
-  creditsMenu = function (back) {
-    credits(back);
-    const cr = [...menuEl.querySelectorAll('.credits .cr')].find(c => /MUSIC AND SOUND EFFECTS/.test(c.textContent));
-    if (cr) cr.outerHTML = '<div class="cr"><small>MUSIC</small><b>P. D. Hubbard</b></div><div class="cr"><small>SOUND EFFECTS</small><b>From Pixabay</b></div>';
-  };
 }
