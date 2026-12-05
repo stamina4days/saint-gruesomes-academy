@@ -84,18 +84,18 @@
 .ipair {
   position: absolute;
   height: 38%;
-  max-width: 92%;
-  object-fit: contain;
+}
+.iface.ipair img {
+  height: 100%;
+  width: auto;
 }
 .itop .ipair {
   left: -2%;
   bottom: 47%;
-  object-position: left bottom;
 }
 .ibot .ipair {
   right: -2%;
   bottom: 0;
-  object-position: right bottom;
 }
 .iname.isn {
   bottom: auto;
@@ -157,4 +157,38 @@
 }
 .iname.icn {
   bottom: 30%;
+}
+
+/* a side character with blink and grin frames stacked on the picture */
+.iface img {
+  display: block;
+  width: 100%;
+}
+.iface .ife,
+.iface .ifm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.ipair .ife,
+.ipair .ifm {
+  width: auto;
+  height: 100%;
+}
+.iface.blink .ife,
+.iface.grin .ifm {
+  opacity: 1;
+}
+
+/* on computers: a blurred, darkened copy of the shot fills the space on either side of the tall strip */
+.iback {
+  position: absolute;
+  inset: -40px;
+  background: #000 center / cover no-repeat;
+  filter: blur(28px) brightness(0.32) saturate(1.2);
+  display: none;
+}
+html[data-screen='desktop'] .intro .iback {
+  display: block;
 }

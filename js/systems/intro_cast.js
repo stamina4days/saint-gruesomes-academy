@@ -44,6 +44,7 @@ function shotBoard() {
   const whip = (k, land, z) => {
     const d = z === 1 ? 0.45 : 0.3;
     introT((land - d) * BEAT, () => {
+      ihit('whoosh', 0.6);
       wrap.animate([{ transform: wrap.style.transform }, { transform: (wrap.style.transform = z === 1 ? 'scale(1)' : cam(IBOARD[k])) }], {
         duration: d * BEAT,
         easing: 'cubic-bezier(.7,0,.3,1)',
@@ -73,25 +74,44 @@ const ISIDES = [
   ['abernathy', 'pip']
 ];
 const inm = w => (typeof CARDN !== 'undefined' && CARDN[w]) || NAMES[w];
+/* a side character's picture with its blink and open-mouth frames stacked on top, so they can blink on a beat (as in the game) */
+const iface = (w, cls, style = '') =>
+  `<div class="iface ${cls}" style="${style}"><img src="art/d_${w}.webp" alt=""><img class="ife" src="art/d_${w}_e.webp" alt=""><img class="ifm" src="art/d_${w}_m.webp" alt=""></div>`;
+function iblink(el, t) {
+  introT(t * BEAT, () => {
+    if (!el.isConnected) return;
+    el.classList.add('blink');
+    setTimeout(() => el.classList.remove('blink'), 130);
+  });
+}
+/* sound hits under the music: the game's own recordings, through the Effects volume, and nothing with Sound off */
+const ihit = (n, vol) => typeof sfxPlay === 'function' && sfxPlay(n, vol);
 function shotSides() {
   const s = introShot(`<div class="isw"><div class="iside itop"></div><div class="iside ibot"></div><div class="islash"></div></div>`, 'isides');
   const [top, bot] = s.querySelectorAll('.iside');
   const slide = (el, from) => el.animate([{ transform: `translateX(${from}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
   ISIDES.forEach(([m, a], k) =>
     introT(2.5 * k * BEAT, () => {
-      top.innerHTML = `<img class="ipair" src="art/d_${m}.webp" alt=""><div class="iname isn"><span>${inm(m)}</span></div>`;
-      bot.innerHTML = `<img class="ipair" src="art/d_${a}.webp" alt=""><div class="iname isn"><span>${inm(a)}</span></div>`;
-      slide(top.querySelector('img'), -70);
-      slide(bot.querySelector('img'), 70);
+      top.innerHTML = `${iface(m, 'ipair')}<div class="iname isn"><span>${inm(m)}</span></div>`;
+      bot.innerHTML = `${iface(a, 'ipair')}<div class="iname isn"><span>${inm(a)}</span></div>`;
+      const fm = top.querySelector('.iface'),
+        fa = bot.querySelector('.iface');
+      slide(fm, -70);
+      slide(fa, 70);
+      /* each blinks once while their names are up, a beat apart; Pip grins instead */
+      iblink(fm, 1);
+      if (a === 'pip') introT(1.5 * BEAT, () => fa.classList.add('grin'));
+      else iblink(fa, 2);
       if (k) introGlitch();
     })
   );
   introT(10 * BEAT, () => {
     introGlitch();
     const row = (side, ws) =>
-      ws.map((w, k) => `<img class="irow" style="left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${47 + 2 * k}%`}" src="art/d_${w}.webp" alt="">`).join('');
+      ws.map((w, k) => iface(w, 'irow', `left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${47 + 2 * k}%`}`)).join('');
     top.innerHTML = row(0, ISIDES.map(p => p[0]));
     bot.innerHTML = row(1, ISIDES.map(p => p[1]));
+    s.querySelectorAll('.irow').forEach((f, k) => iblink(f, 1 + [0, 0.5, 0.25, 0.75][k % 4]));
     s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-in', fill: 'forwards' });
     introT(BEAT, introGlitch);
   });
@@ -107,16 +127,65 @@ function shotClosing() {
   const dim = (el, to = 0.3) => el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1)', offset: 0.55 }, { filter: `brightness(${to})` }], { duration: 2.5 * BEAT, fill: 'forwards' });
   ICLOSE.forEach(([w, bg, x], k) =>
     introT(2.5 * k * BEAT, () => {
-      const s = introShot(`${ibg(bg, `background-position:${x}% 50%`)}<div class="icband"></div><img class="icw" src="art/d_${w}.webp" alt=""><div class="iname icn"><span>${NAMES[w]}</span></div>`, 'iclose');
+      const s = introShot(`${ibg(bg, `background-position:${x}% 50%`)}<div class="icband"></div>${iface(w, 'icw')}<div class="iname icn"><span>${NAMES[w]}</span></div>`, 'iclose');
       dim(s.querySelector('.ibg'));
+      iblink(s.querySelector('.icw'), 1);
       s.querySelector('.icw').animate([{ transform: 'translateY(30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'both' });
       if (k) introGlitch();
     })
   );
   introT(7.5 * BEAT, () => {
     const s = introShot(ibg('bg_shopnight', 'background-position:40% 50%'));
-    s.querySelector('.ibg').animate([{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.6 }, { filter: 'brightness(0)', transform: 'scale(1)' }], { duration: 4.5 * BEAT, fill: 'forwards' });
+    /* the light snaps off with a click on the fourth beat, and the dark shop fades to black */
+    s.querySelector('.ibg').animate(
+      [{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.777 }, { filter: 'brightness(.14)', offset: 0.79 }, { filter: 'brightness(0)', transform: 'scale(1)' }],
+      { duration: 4.5 * BEAT, fill: 'forwards' }
+    );
+    introT(3.5 * BEAT, () => ihit('ui_tap', 1.6));
   });
+}
+/* the title's LONG OVERDUE stamp thumps down two beats in */
+{
+  const title = shotTitle;
+  shotTitle = function () {
+    title();
+    introT(2 * BEAT + 150, () => ihit('stamp', 0.8));
+  };
+}
+/* on a computer the tall shots play in a strip down the middle: behind it, a blurred, darkened copy of each shot fills the sides */
+{
+  const shot = introShot;
+  introShot = function (html, cls) {
+    const s = shot(html, cls),
+      el = introOn.el;
+    let back = el.querySelector('.iback');
+    if (!back) {
+      back = document.createElement('div');
+      back.className = 'iback';
+      el.insertBefore(back, el.firstChild);
+    }
+    const pic = s.querySelector('.ibg[style*="url"], img');
+    const src = pic ? (pic.tagName === 'IMG' ? `url(${pic.getAttribute('src')})` : pic.style.backgroundImage) : '';
+    back.style.backgroundImage = src || 'none';
+    return s;
+  };
+}
+/* after the intro has played once on this device, one tap skips it (the first time it still takes two) */
+{
+  const play = playIntro,
+    end = endIntro;
+  playIntro = function (onDone) {
+    const seen = store.get('sg_intro_seen', false);
+    play(onDone);
+    if (!seen || !introOn) return;
+    const lab = introOn.el.querySelector('.iskip');
+    lab.textContent = 'TAP TO SKIP';
+    introOn.el.addEventListener('click', () => endIntro(), true);
+  };
+  endIntro = function () {
+    if (introOn) store.set('sg_intro_seen', true);
+    end();
+  };
 }
 introRun = function () {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
