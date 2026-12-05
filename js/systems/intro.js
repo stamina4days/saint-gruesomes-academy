@@ -17,7 +17,7 @@ const INTRO_ART = [
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
   'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
-  'bg_lowerlevel', 'bg_hall', 'bg_shop', 'bg_class', 'bg_food', 'bg_dorm', 'bg_arcade', 'bg_piproom', 'bg_comics', 'bg_dorm_dawn', 'bg_agency'
+  'op_ink', 'op_run', 'bg_case', 'op_castle', 'bg_hall', 'bg_class', 'bg_dorm', 'op_tease', 'bg_agency'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -74,9 +74,15 @@ function shotStamp() {
   const s = introShot(ibg('op_stamp'));
   s.querySelector('.ibg').animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
 }
+/* the second beat: the invisible stamp has just come down, and the wet purple date is on the page */
+function shotInk() {
+  const s = introShot(ibg('op_ink', 'transform-origin:50% 62%'));
+  s.querySelector('.ibg').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+  introGlitch();
+}
 /* the Finder: Sloane's hand in the dark shop, flashing to her feathered hand on the other side */
 function shotFinder() {
-  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1, 2]);
+  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1]);
   introT(30, () => s.querySelector('.xh').classList.add('on'));
 }
 /* the door: the closet door's line of light, flashing to the arched door opening */
@@ -236,18 +242,29 @@ function shotTeam() {
     })
   );
 }
-/* the two worlds: one-beat cuts between the mall and Saint Gruesome's (every school cut with a glitch),
-   then two beats on the agency before the arched door */
-const MONTAGE = ['bg_lowerlevel', 'bg_hall', 'bg_shop', 'bg_class', 'bg_food', 'bg_dorm', 'bg_arcade', 'bg_piproom', 'bg_comics', 'bg_dorm_dawn', 'bg_agency'];
+/* the two worlds: the four running through the dark mall, the robbed glass case (a slow pan across it, left book to right book),
+   Saint Gruesome's in the storm, three quick school cuts, someone waiting at the end of the hall, and the agency */
+function introHold(img, beats, from, to, extra = '') {
+  const s = introShot(ibg(img, extra), 'iflash');
+  s.querySelector('.ibg').animate([from, to], { duration: beats * BEAT, easing: 'ease-out', fill: 'forwards' });
+  return s;
+}
 function shotMontage() {
-  MONTAGE.forEach((n, k) =>
-    introT(k * BEAT, () => {
-      const last = k === MONTAGE.length - 1;
-      const s = introShot(ibg(n), 'iflash');
-      s.querySelector('.ibg').animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1.02)' }], { duration: (last ? 2 : 1) * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
-      if (k % 2) introGlitch();
+  const zoom = (a, b) => [{ transform: `scale(${a})` }, { transform: `scale(${b})` }];
+  introHold('op_run', 2, ...zoom(1, 1.15), 'transform-origin:50% 60%');
+  introT(2 * BEAT, () => {
+    introHold('bg_case', 2, { backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' });
+    introGlitch();
+  });
+  introT(4 * BEAT, () => introHold('op_castle', 2, ...zoom(1.2, 1), 'transform-origin:50% 0%'));
+  ['bg_hall', 'bg_class', 'bg_dorm'].forEach((n, k) =>
+    introT((6 + k) * BEAT, () => {
+      introHold(n, 1, ...zoom(1.14, 1.02));
+      introGlitch();
     })
   );
+  introT(9 * BEAT, () => introHold('op_tease', 2, ...zoom(1, 1.25), 'transform-origin:47% 55%'));
+  introT(11 * BEAT, () => introHold('bg_agency', 1, ...zoom(1.14, 1.02)));
 }
 /* the arrival: the four of them at the arched door (flashing to them walking up to it), her hand to the handle,
    the grab, and the door swinging open onto blue light */
@@ -348,13 +365,14 @@ function playIntro(onDone) {
     else setTimeout(wait, 15);
   })();
 }
-/* the shots, in beats: the stamp 0, the Finder 1, the door 4, stepping in 6, the floor and the fall 8 to 12,
+/* the shots, in beats: the stamp 0, the wet ink 1, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12,
    cast 12 to 28 (Sloane lands on the bass drop), the whole window 28, the reflection 30 to 36 (the song's break, then the lightning
-   on the bass coming back at 32), team 36, the two worlds 40 to 52, the arched door 52 to 59, title 60, fade 64 */
+   on the bass coming back at 32), team 36, the run, the case, the castle, the school, and the tease 40 to 52, the arched door 52 to 59, title 60, fade 64 */
 function introRun() {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotStamp);
-  at(1, shotFinder);
+  at(1, shotInk);
+  at(2, shotFinder);
   at(4, shotLine);
   at(6, shotStep);
   FLASHES.forEach(i => at(8 + i, () => shotFlash(i)));
