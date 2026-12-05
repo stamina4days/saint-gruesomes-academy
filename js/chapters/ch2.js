@@ -159,7 +159,7 @@ const SCRIPT2=[
   {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
   {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),CL('Cold air at the attic stairs'),{t:'set',k:'tStairs'}]},
   {id:'portraits',l:'Portraits',p:[90,30],ops:[N("The portraits along the hall were of past headmistresses, and every one of them had Headmistress Gloam's eyes.")]},
-  {id:'lockers',l:'Lockers',p:[32,45],ops:[N("The scratches on the lockers went all the way up to the ceiling, and Pip said the werewolf seniors made them on purpose, for luck.")]}
+  {id:'lockers',l:'Lockers',p:[32,45],ops:[N("Deep claw marks ran across the locker doors in sets of three and four, and Pip said the werewolf seniors made them on purpose, for luck.")]}
  ],exit:{l:'Keep walking',c:()=>S.flags.tLib&&S.flags.tStairs}},
  N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
  Sy('pip',"Sorry. It's been doing that."),
