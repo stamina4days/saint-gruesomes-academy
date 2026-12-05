@@ -136,7 +136,8 @@ function invItems() {
     it.push({
       id: 'spider',
       n: 'Rubber Spider',
-      d: "Purple and squishy, with one eye bigger than the other. Rafe says it's a tradition now."
+      d: "Purple and squishy, with one big googly eye. Rafe says it's a tradition now.",
+      tag: S.flags.spider2 ? '×2' : ''
     });
   if (S.flags.schedule)
     it.push({
