@@ -1,5 +1,6 @@
-/* The opening: a 33-second motion comic over the title music, like an anime opening.
-   Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms), and its first beat comes 215 ms after the song starts.
+/* The opening: a 40-second motion comic over the title music, like an anime opening.
+   Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms).
+   Its first beat comes 215 ms in, but that's a pickup: the bars start on the second beat, so the intro counts from there.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
    The only sound is the title music. Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
@@ -15,7 +16,8 @@ const INTRO_ART = [
   'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow', 'op_lake',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
   'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
-  'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5'
+  'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
+  'bg_lowerlevel', 'bg_hall', 'bg_shop', 'bg_class', 'bg_food', 'bg_dorm', 'bg_arcade', 'bg_piproom', 'bg_comics', 'bg_dorm_dawn', 'bg_agency'
 ];
 /* name, card, and whether the picture is the wider 3:4 kind (shown a little smaller so the wings and horns stay on screen) */
 const INTRO_CAST = [
@@ -25,7 +27,7 @@ const INTRO_CAST = [
   ['tamsin', 'TAMSIN']
 ];
 const BEAT = 60000 / 97,
-  INTRO_START = 215,
+  INTRO_START = 215 + BEAT,
   INTRO_CHAR_MS = 4 * BEAT,
   INTRO_FLASH_MS = BEAT;
 let introOn = null;
@@ -132,7 +134,7 @@ function shotChar([w, name, wide]) {
   [h, m].forEach(l => l.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: d, fill: 'forwards', easing: 'ease-out' }));
   introT(d * 0.75, introGlitch);
 }
-/* the four beats before the window: the carpet splits and falls on both sides, the shadow, the lake, and the fall */
+/* the four beats into the drop: the carpet splits and falls on both sides, the shadow, the lake, and the fall */
 const FLASHES = [0, 1, 2, 3];
 function shotFlash(i) {
   if (i === 0) {
@@ -234,6 +236,19 @@ function shotTeam() {
     })
   );
 }
+/* the two worlds: one-beat cuts between the mall and Saint Gruesome's (every school cut with a glitch),
+   then two beats on the agency before the arched door */
+const MONTAGE = ['bg_lowerlevel', 'bg_hall', 'bg_shop', 'bg_class', 'bg_food', 'bg_dorm', 'bg_arcade', 'bg_piproom', 'bg_comics', 'bg_dorm_dawn', 'bg_agency'];
+function shotMontage() {
+  MONTAGE.forEach((n, k) =>
+    introT(k * BEAT, () => {
+      const last = k === MONTAGE.length - 1;
+      const s = introShot(ibg(n), 'iflash');
+      s.querySelector('.ibg').animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1.02)' }], { duration: (last ? 2 : 1) * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+      if (k % 2) introGlitch();
+    })
+  );
+}
 /* the arrival: the four of them at the arched door (flashing to them walking up to it), her hand to the handle,
    the grab, and the door swinging open onto blue light */
 function shotArrive() {
@@ -252,7 +267,7 @@ function shotOpenDoor() {
   const s = introShot(ibg('cx_door5', 'transform-origin:80% 45%') + '<div class="iwhite iblue"></div>');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }], { duration: 3 * BEAT, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
   s.querySelector('.iblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 0.45 }], { duration: 3 * BEAT, fill: 'forwards' });
-  /* the song dips on its seventh beat: everything goes dark for a beat before the title */
+  /* everything goes dark for a beat before the title */
   introT(3 * BEAT, () => introShot('', 'iblack'));
 }
 /* the title card: the gorgon's grin behind red and black shards, the three words slammed down one per half beat
@@ -333,25 +348,27 @@ function playIntro(onDone) {
     else setTimeout(wait, 15);
   })();
 }
-/* the shots, in beats: the stamp 0, the Finder 1, the door 4, stepping in 6, cast 8 to 24, the floor and the fall 24 to 28,
-   the whole window 28, the reflection 30 to 36 (through the break), team 36, the arched door 40 to 47, title 48, fade 52 */
+/* the shots, in beats: the stamp 0, the Finder 1, the door 4, stepping in 6, the floor and the fall 8 to 12,
+   cast 12 to 28 (Sloane lands on the bass drop), the whole window 28, the reflection 30 to 36 (the song's break, then the lightning
+   on the bass coming back at 32), team 36, the two worlds 40 to 52, the arched door 52 to 59, title 60, fade 64 */
 function introRun() {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotStamp);
   at(1, shotFinder);
   at(4, shotLine);
   at(6, shotStep);
-  INTRO_CAST.forEach((c, i) => at(8 + 4 * i, () => shotChar(c)));
-  FLASHES.forEach(i => at(24 + i, () => shotFlash(i)));
+  FLASHES.forEach(i => at(8 + i, () => shotFlash(i)));
+  INTRO_CAST.forEach((c, i) => at(12 + 4 * i, () => shotChar(c)));
   at(28, shotWindow);
   at(30, shotMirror);
   at(36, shotTeam);
-  at(40, shotArrive);
-  at(42, shotReach);
-  at(43, shotGrab);
-  at(44, shotOpenDoor);
-  at(48, shotTitle);
-  at(52, () => endIntro());
+  at(40, shotMontage);
+  at(52, shotArrive);
+  at(54, shotReach);
+  at(55, shotGrab);
+  at(56, shotOpenDoor);
+  at(60, shotTitle);
+  at(64, () => endIntro());
 }
 function endIntro() {
   const o = introOn;
