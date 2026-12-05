@@ -1,7 +1,7 @@
 /* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, thirty-six beats
    between the team and the montage. This makes the intro about 62 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
-   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 48, both sides 48 to 68, closing time 68 to 76,
+   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 48, both sides 48 to 64, closing time 64 to 76,
    the run, the case, the castle, the school, and the tease 76 to 88, the arched door 88 to 95, title 96, fade 100 */
 {
   const art = ['d_pryce', 'd_wren', 'd_dunmore', 'd_abernathy', 'd_gloam', 'd_linen', 'd_ottoline', 'd_pip', 'd_pruitt', 'd_dax', 'd_odell', 'bg_lowerlevel', 'bg_comics', 'bg_arcade'];
@@ -54,7 +54,7 @@ function shotBoard() {
   whip(3, 6);
   whip(4, 7, 1);
 }
-/* both sides, twenty beats: one pair every four beats (about two and a half seconds, long enough to read both names), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
+/* both sides, sixteen beats: one pair every three and a quarter beats (two seconds, long enough to read both names), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
    sliding in from the right on black, crossing at the slash; then all eight line up on either side of it */
 const ISIDES = [
   ['pryce', 'gloam'],
@@ -68,7 +68,7 @@ function shotSides() {
   const [top, bot] = s.querySelectorAll('.iside');
   const slide = (el, from) => el.animate([{ transform: `translateX(${from}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
   ISIDES.forEach(([m, a], k) =>
-    introT(4 * k * BEAT, () => {
+    introT(3.25 * k * BEAT, () => {
       top.innerHTML = `<img class="ipair" src="art/d_${m}.webp" alt=""><div class="iname isn"><span>${inm(m)}</span></div>`;
       bot.innerHTML = `<img class="ipair" src="art/d_${a}.webp" alt=""><div class="iname isn"><span>${inm(a)}</span></div>`;
       slide(top.querySelector('img'), -70);
@@ -76,17 +76,17 @@ function shotSides() {
       if (k) introGlitch();
     })
   );
-  introT(16 * BEAT, () => {
+  introT(13 * BEAT, () => {
     introGlitch();
     const row = (side, ws) =>
       ws.map((w, k) => `<img class="irow" style="left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${47 + 2 * k}%`}" src="art/d_${w}.webp" alt="">`).join('');
     top.innerHTML = row(0, ISIDES.map(p => p[0]));
     bot.innerHTML = row(1, ISIDES.map(p => p[1]));
-    s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
-    introT(2 * BEAT, introGlitch);
+    s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 3 * BEAT, easing: 'ease-in', fill: 'forwards' });
+    introT(1.5 * BEAT, introGlitch);
   });
 }
-/* closing time, eight beats, two on each: Mr. Pruitt at the security desk, Dax at the comic shop, Mr. Odell at the arcade, each place dimming
+/* closing time, twelve beats, two seconds (three and a quarter beats) on each: Mr. Pruitt at the security desk, Dax at the comic shop, Mr. Odell at the arcade, each place dimming
    as the beat ends, then the bookstore's last light goes out */
 const ICLOSE = [
   ['pruitt', 'bg_lowerlevel', 82],
@@ -94,18 +94,18 @@ const ICLOSE = [
   ['odell', 'bg_arcade', 46]
 ];
 function shotClosing() {
-  const dim = (el, to = 0.3) => el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1)', offset: 0.55 }, { filter: `brightness(${to})` }], { duration: 2 * BEAT, fill: 'forwards' });
+  const dim = (el, to = 0.3) => el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1)', offset: 0.55 }, { filter: `brightness(${to})` }], { duration: 3.25 * BEAT, fill: 'forwards' });
   ICLOSE.forEach(([w, bg, x], k) =>
-    introT(2 * k * BEAT, () => {
+    introT(3.25 * k * BEAT, () => {
       const s = introShot(`${ibg(bg, `background-position:${x}% 50%`)}<div class="icband"></div><img class="icw" src="art/d_${w}.webp" alt=""><div class="iname icn"><span>${NAMES[w]}</span></div>`, 'iclose');
       dim(s.querySelector('.ibg'));
       s.querySelector('.icw').animate([{ transform: 'translateY(30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'both' });
       if (k) introGlitch();
     })
   );
-  introT(6 * BEAT, () => {
+  introT(9.75 * BEAT, () => {
     const s = introShot(ibg('bg_shopnight', 'background-position:40% 50%'));
-    s.querySelector('.ibg').animate([{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.6 }, { filter: 'brightness(0)', transform: 'scale(1)' }], { duration: 2 * BEAT, fill: 'forwards' });
+    s.querySelector('.ibg').animate([{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.6 }, { filter: 'brightness(0)', transform: 'scale(1)' }], { duration: 2.25 * BEAT, fill: 'forwards' });
   });
 }
 introRun = function () {
@@ -121,7 +121,7 @@ introRun = function () {
   at(36, shotTeam);
   at(40, shotBoard);
   at(48, shotSides);
-  at(68, shotClosing);
+  at(64, shotClosing);
   at(76, shotMontage);
   at(88, shotArrive);
   at(90, shotReach);
