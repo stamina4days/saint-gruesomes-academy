@@ -146,7 +146,7 @@ const SCRIPT=[
   ],exit:{l:'Go to the shop'}}]),
  /* Scene 3 */
  {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
- N("A tall man in a brown jacket and a white bow tie was waiting for us behind the counter, with his silver hair combed neatly back. He looked at Sloane, then at the rest of us, and then back at Sloane, as if he were checking whether he'd counted right."),
+ N("A tall man in a brown cardigan was waiting for us behind the counter, with his reading glasses hanging from a cord around his neck. He looked at Sloane, then at the rest of us, and then back at Sloane, as if he were checking whether he'd counted right."),
  Sy('pryce',"Dax said you'd be young. He didn't say you'd be this young."),
  Sy('sloane',"We're the After Hours Agency. Our ages are irrelevant."),
  Sy('beck',"It's the results that matter."),
