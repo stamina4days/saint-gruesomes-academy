@@ -33,13 +33,14 @@ const INTERVIEW={
    Right: the friend's line and a bond (the first right answer also stamps Book Smarts). Two misses: the line plays with no reward. */
 const QS=[
  {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
+ {w:'rafe',q:"Could somebody have picked the lock on that case?",a:'No forced lock',ops:[Sy('rafe',"Then whoever opened it had a key, or didn't need one.")],rw:[BD('rafe')]},
  {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[Sy('beck',"Seven books are gone, and not one of them went past that gate.")],rw:[BD('beck')]},
  {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
- {w:'beck',q:"What's been going on in here after everybody goes home?",a:'Lights on after closing',ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
+ {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
 const CQ_WRONG="That's true, but it doesn't answer my question.";
 const cqHas=()=>QS.some(x=>S.clues.includes(x.a));
 const cqCards=(i,x)=>{const mine=CH_CLUES[1].filter(c=>S.clues.includes(c)&&c!==x.a),k=mine.length?(i*2)%mine.length:0,wrong=[...mine.slice(k),...mine.slice(0,k)].slice(0,2);return CH_CLUES[1].filter(c=>c===x.a||wrong.includes(c))};
-function CQ(i){while(i<QS.length&&!S.clues.includes(QS[i].a))i++;if(i>=QS.length)return[];const x=QS[i];return[Sy(x.w,x.q),...CQPICK(i,cqCards(i,x),1)]}
+function CQ(i){while(i<QS.length&&!S.clues.includes(QS[i].a))i++;if(i>=QS.length)return[];const x=QS[i];return[Sy(x.w,typeof x.q==='function'?x.q():x.q),...CQPICK(i,cqCards(i,x),1)]}
 function CQPICK(i,cards,tryN){const x=QS[i];return[{t:'choice',hint:'Pick the card that answers it.',o:cards.map(c=>({l:c,ops:[{t:'lazy',f:()=>{
   if(c===x.a){const first=!S.cqRight;S.cqRight=(S.cqRight||0)+1;return[...x.ops,...x.rw,...(first?[{t:'stamp',k:'book'}]:[]),{t:'lazy',f:()=>CQ(i+1)}]}
   if(tryN===1)return[Sy(x.w,CQ_WRONG),...CQPICK(i,cards.filter(y=>y!==c),2)];
@@ -57,6 +58,20 @@ const DEDUCE=()=>[{t:'choice',o:[
 const PROOF_WRONG=['Spare key in the register','No forced lock','Insurer suspects an insider','Titles from the glass case','The gate works','Lights on after closing','Only this shop'];
 const proveCards=()=>{const right=S.clues.filter(c=>PROOF.test(c)),wrong=[...PROOF_WRONG,...S.clues].filter((c,i,a)=>a.indexOf(c)===i&&S.clues.includes(c)&&!PROOF.test(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[1].filter(c=>pick.includes(c))};
 const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCards().map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"Nobody stamps a due date in a book they're stealing. They stamp it in a book they're checking out."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
+/* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
+/* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
+   and the Polaroid if you touched the ink instead are all out of reach */
+const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book']};
+function ch1Possible(){
+ const out=new Set();
+ if((S.met||[]).length>=2)Object.keys(CH1_SHUT).filter(w=>!S.met.includes(w)).forEach(w=>CH1_SHUT[w].forEach(c=>out.add(c)));
+ if(S.item!=='Flashlight')out.add('No forced lock');
+ if(S.item!=='Masking tape')out.add('Taped stack untouched');
+ if(S.flags&&S.flags.ink)out.add('Photo of a stamp made with no one there');
+ return CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
+}
+{const base=report;report=function(){const h=base();return CUR===1?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${ch1Possible()}`):h}}
 const SCRIPT=[
  /* Scene 1 */
  {t:'title'},{t:'bg',id:'agency'},{t:'cal',x:'MON 3:40 PM'},
@@ -87,7 +102,7 @@ const SCRIPT=[
   {id:'pack',l:'Backpack',p:[87.6,79.7],c:()=>!S.item&&['r_chair','gotSpider','r_book','r_snack','finderTaken','gotCam','gotLens'].every(k=>S.flags[k]),ops:[{t:'choice',hint:'My backpack only had room for one more thing.',o:[
     {l:'Flashlight',ops:[{t:'do',fn:()=>S.item='Flashlight'},C('Packed the flashlight.')]},
     {l:'A box of granola bars',ops:[{t:'do',fn:()=>S.item='Granola bars'},Sy('beck',"Finally, somebody who plans ahead."),BD('beck')]},
-    {l:'A roll of masking tape',ops:[{t:'do',fn:()=>S.item='Masking tape'},Sy('rafe',"For marking evidence?"),C('Tamsin nods, and Rafe looks pleased.'),BD('rafe')]}]}]}
+    {l:'A roll of masking tape',ops:[{t:'do',fn:()=>S.item='Masking tape'},Sy('rafe',"For marking evidence?"),N('I nodded, and Rafe looked pleased.'),BD('rafe')]}]}]}
  ],exit:{l:'Head to the mall',c:()=>!!S.item}},
  Sy('sloane',"Mr. Pryce isn't expecting us until quarter after four. We'll stop at the food court first."),
  Sy('beck',"I vote pretzels!"),
@@ -109,7 +124,7 @@ const SCRIPT=[
   {t:'bg',id:'lowerlevel'},{t:'clearp'},{t:'cal',x:'MON 4:10 PM'},
   N("We still had five minutes, so Sloane let us look around the lower level as long as one of us could see the shop's door at all times."),
   {t:'explore',hint:'Tap a sparkle to look around.',spots:[
-   {id:'desk',l:'Security desk',p:[82,70],ops:[{t:'cutin',w:'pruitt'},N("Mr. Pruitt sat at the security desk by the escalator with a coffee and a crossword, and he lifted his pen at us without looking up from either."),Sy('pruitt',"If you're here about Augustine's books, I already checked his shop twice last week after closing. Doors locked, lights off, and nobody inside."),Sy('sloane',"Thanks, Mr. Pruitt."),Sy('pruitt',"Don't thank me. Just don't make me walk you kids out of here at midnight again."),{t:'clearp'}]},
+   {id:'desk',l:'Security desk',p:[82,70],ops:[{t:'cutin',w:'pruitt'},N("Mr. Pruitt sat at the security desk by the escalator with a coffee and a crossword, and he lifted his pen at us without looking up from either."),Sy('pruitt',"If you're here about Augustine's books, I already checked his shop twice last week after closing. Doors locked, lights off, and nobody inside."),Sy('sloane',"Thanks, Mr. Pruitt."),Sy('pruitt',"Don't thank me. Just don't make me walk you kids out of here at midnight again."),{t:'clearp'},CL('Security found the shop dark')]},
    {id:'window',l:'The shop window',p:[13,60],ops:[N("The green reading chair sat in Long Overdue's front window, and a card propped on the cushion said RESERVED FOR READERS in the kind of neat, even handwriting teachers use on chalkboards.")]},
    {id:'directory',l:'Mall directory',p:[95,50],ops:[N("On the mall directory by the escalator, somebody had stuck a gold star next to the Quarter Moon upstairs and written OPEN LATE in marker beside it."),Sy('beck',"Mr. Odell did that himself. He's been putting stars on everything since we fixed his arcade."),Sy('rafe',"We didn't fix it."),Sy('beck',"We totally fixed it.")]}
   ],exit:{l:'Go to the shop'}}]),
@@ -141,9 +156,9 @@ const SCRIPT=[
     {t:'set',k:'stamps'},
     {t:'ask',hint:'Ask Mr. Pryce.',o:[
      {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]},
-     {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),C('Rafe writes something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
+     {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),N('Rafe wrote something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
      {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for twenty-five years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
-  {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},C('You tape the inside cover of every stamped book on the stack. Rafe counts them out loud: nine.')]}
+  {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},N('I taped the inside cover of every stamped book on the stack, and Rafe counted them out loud: nine.')]}
  ],exit:{l:'Talk to Mr. Pryce',c:()=>!!S.flags.stamps}},
  {t:'cutin',w:'sloane',side:'left'},
  Sy('sloane',"Once we take your case, consider it solved. You're just waiting for a result and an invoice."),
@@ -169,7 +184,7 @@ const SCRIPT=[
       {id:'nightbell',l:'Nightbell',p:[34,50],ops:[N("Nightbell stood by the door, plugged in and lit up, and the pale face in the castle window was only paint now."),Sy('odell',"Best earner in the place since you kids were here. I still don't want to know what you did to it.")]}
      ],exit:{l:'Head back to the shop'}}]},
    {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},N("Beck counted to fifty against a concrete pillar on the top level of the parking deck, and I hid behind a minivan until he'd walked right past me...twice."),{t:'stamp',k:'sneak'}]},
-   {l:'Run home to eat with Mom',ops:[{t:'pic',img:'ft_ch1_mom'},N("Mom was eating standing up at the kitchen counter with her car keys already in her hand, because her shift started at nine, and she still asked me three questions about the bookstore before she left."),N("When I told her the owner wouldn't sell his best book even for a fair price, she said he sounded like a man who'd rather lose a book than part with it."),{t:'stamp',k:'read'}]}]},
+   {l:'Run home to eat with Mom',ops:[{t:'pic',img:'ft_ch1_mom'},N("Mom was eating standing up at the kitchen counter with her car keys already in her hand, because her shift started at nine, and she still asked me three questions about the bookstore before she left."),N("When I told her the owner kept his best books locked in a glass case and still lost seven of them, she said he sounded like a man who'd rather lose a book than part with it."),{t:'stamp',k:'read'}]}]},
   {t:'cal',x:'MON 9:00 PM'}]),{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
  /* Scene 5 */
  {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:40 PM'},
@@ -179,7 +194,7 @@ const SCRIPT=[
   IF(cqHas,[N("Rafe laid our clues out on the carpet as index cards, one clue to a card, and then everybody took a turn asking me a question the cards could answer."),
    {t:'howto',title:'CARD QUESTIONS',x:"A friend asks a question about the case. Pick the card that answers it. A right answer raises your bond with that friend. A wrong card is taken away, and you get one more try."},{t:'lazy',f:()=>CQ(0)}])]),
  {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
-  {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and both keys were somewhere we couldn't reach.")]},
+  {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and so was the register drawer with the spare key in it.")]},
   {id:'stack',l:'Register stack',p:[78,50.5],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]}
  ],exit:{l:'Keep waiting'}},
@@ -187,8 +202,8 @@ const SCRIPT=[
  N("A road atlas lay open on the counter where no one had left it. There was a fresh purple stamp on the inside cover, still shining wet, and nobody was holding the stamp."),
  Sy('rafe',"It's still wet."),
  {t:'choice',o:[
-  {l:'Take a Polaroid of the stamp.',ops:[{t:'polaroid'},C('The photo slides out of the camera and slowly develops.'),CL('Photo of a stamp made with no one there'),Sy('sloane',"Good. Keep that."),BD('sloane')]},
-  {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},C("It's too late. The ink smudges onto Tamsin's fingertip and stays there, faintly purple, for the rest of the chapter."),C('Rafe hands her a tissue from his jacket pocket.'),BD('rafe')]}]},
+  {l:'Take a Polaroid of the stamp.',ops:[{t:'polaroid'},N('The photo slid out of the camera and slowly developed.'),CL('Photo of a stamp made with no one there'),Sy('sloane',"Good. Keep that."),BD('sloane')]},
+  {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},N("It was too late. The ink smudged onto my fingertip and stayed there, faintly purple."),N('Rafe handed me a tissue from his jacket pocket.'),BD('rafe')]}]},
  Sy('sloane',"Okay. Where are the books going?"),{t:'lazy',f:DEDUCE},
  N("Then the Finder's needle swung all the way around and pointed at the back of the shop, and it held there and didn't move again."),
  SEQ([{t:'set',k:'doorLine'},PAN(.69)]),
