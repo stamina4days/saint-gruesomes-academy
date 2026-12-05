@@ -32,8 +32,8 @@ const INTERVIEW={
    A question only comes up if the player found its card. Three cards to start; a wrong card is taken away for one more try.
    Right: the friend's line and a bond (the first right answer also stamps Book Smarts). Two misses: the line plays with no reward. */
 const QS=[
- {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
  {w:'rafe',q:"Could somebody have picked the lock on that case?",a:'No forced lock',ops:[Sy('rafe',"Then whoever opened it had a key, or didn't need one.")],rw:[BD('rafe')]},
+ {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
  {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[Sy('beck',"Seven books are gone, and not one of them went past that gate.")],rw:[BD('beck')]},
  {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
  {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
@@ -57,7 +57,7 @@ const DEDUCE=()=>[{t:'choice',o:[
 /* Sloane's proof pick shows 4 cards: the proving clue(s) the player has, plus wrong ones, in Case Board order */
 const PROOF_WRONG=['Spare key in the register','No forced lock','Insurer suspects an insider','Titles from the glass case','The gate works','Lights on after closing','Only this shop'];
 const proveCards=()=>{const right=S.clues.filter(c=>PROOF.test(c)),wrong=[...PROOF_WRONG,...S.clues].filter((c,i,a)=>a.indexOf(c)===i&&S.clues.includes(c)&&!PROOF.test(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[1].filter(c=>pick.includes(c))};
-const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCards().map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"Nobody stamps a due date in a book they're stealing. They stamp it in a book they're checking out."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
+const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCards().map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"There's no S.G. Library in Westhaven, and there won't be one in a hundred years either. Whatever's leaving those stamps isn't from here."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
