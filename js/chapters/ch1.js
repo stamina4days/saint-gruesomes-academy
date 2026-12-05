@@ -165,7 +165,7 @@ const SCRIPT=[
      Sy('odell',"The After Hours Agency! Put your money away. Tonight it's on me."),{t:'stamp',k:'nerve'},
      {t:'explore',hint:'Tap a sparkle to look around the arcade.',spots:[
       {id:'rally',l:'Hearse Rally',p:[59,48],ops:[N("Hearse Rally had a line four kids deep, and Beck got into it as if he'd been waiting all week, which he probably had.")]},
-      {id:'claw',l:'Claw machine',p:[15,55],ops:[{t:'pic',img:'ft_ch1_arcade'},N("I put one quarter into the claw machine and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on.")]},
+      {id:'claw',l:'Claw machine',p:[15,55],ops:[{t:'pic',img:'ft_ch1_arcade'},N("I put one quarter into the claw machine and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on."),IF(()=>!S.flags.spider2,[{t:'set',k:'spider2'},C('Got another Rubber Spider.')])]},
       {id:'nightbell',l:'Nightbell',p:[34,50],ops:[N("Nightbell stood by the door, plugged in and lit up, and the pale face in the castle window was only paint now."),Sy('odell',"Best earner in the place since you kids were here. I still don't want to know what you did to it.")]}
      ],exit:{l:'Head back to the shop'}}]},
    {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},N("Beck counted to fifty against a concrete pillar on the top level of the parking deck, and I hid behind a minivan until he'd walked right past me...twice."),{t:'stamp',k:'sneak'}]},
