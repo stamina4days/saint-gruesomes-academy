@@ -11,7 +11,7 @@
 
 /* ---------- art and timing ---------- */
 const INTRO_ART = [
-  'op_stamp', 'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
+  'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow', 'op_lake',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
@@ -69,16 +69,11 @@ function introDuo(base, alt, flashes) {
   );
   return s;
 }
-/* the open: Prince's stamp slams on the first beat */
-function shotStamp() {
-  const s = introShot(ibg('op_stamp'));
-  s.querySelector('.ibg').animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
-}
-/* the second beat: the invisible stamp has just come down, and the wet purple date is on the page */
+/* the open, two beats: the invisible stamp has just come down, and the wet purple date is on the page
+   (the start screen's AHA! stamp comes just before, so this is the only stamp in the intro) */
 function shotInk() {
   const s = introShot(ibg('op_ink', 'transform-origin:50% 62%'));
-  s.querySelector('.ibg').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
-  introGlitch();
+  s.querySelector('.ibg').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1.04)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
 }
 /* the Finder: Sloane's hand in the dark shop, flashing to her feathered hand on the other side */
 function shotFinder() {
@@ -365,13 +360,12 @@ function playIntro(onDone) {
     else setTimeout(wait, 15);
   })();
 }
-/* the shots, in beats: the stamp 0, the wet ink 1, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12,
+/* the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12,
    cast 12 to 28 (Sloane lands on the bass drop), the whole window 28, the reflection 30 to 36 (the song's break, then the lightning
    on the bass coming back at 32), team 36, the run, the case, the castle, the school, and the tease 40 to 52, the arched door 52 to 59, title 60, fade 64 */
 function introRun() {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
-  at(0, shotStamp);
-  at(1, shotInk);
+  at(0, shotInk);
   at(2, shotFinder);
   at(4, shotLine);
   at(6, shotStep);
