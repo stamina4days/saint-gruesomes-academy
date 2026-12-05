@@ -1,8 +1,8 @@
-/* The opening: a 40-second motion comic over the title music, like an anime opening.
+/* The opening: a motion comic of about 60 seconds over the title music, like an anime opening. intro_cast.js adds the side cast and the full schedule.
    Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms).
    Its first beat comes 215 ms in, but that's a pickup: the bars start on the second beat, so the intro counts from there.
    It plays every time the splash is tapped, and again from Extras, Replay Intro.
-   The only sound is the title music. Double tap anywhere to skip. With Flashes off in Options, the quick glitch cuts become plain cuts.
+   The title music plays under it, with a few sound hits added in intro_cast.js. Double tap to skip the first time, then a single tap after that. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
@@ -360,9 +360,8 @@ function playIntro(onDone) {
     else setTimeout(wait, 15);
   })();
 }
-/* the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12,
-   cast 12 to 28 (Sloane lands on the bass drop), the whole window 28, the reflection 30 to 36 (the song's break, then the lightning
-   on the bass coming back at 32), team 36, the run, the case, the castle, the school, and the tease 40 to 52, the arched door 52 to 59, title 60, fade 64 */
+/* the short schedule, without the side cast: intro_cast.js replaces it with the full one (see its header for every shot's beat).
+   Sloane lands on the bass drop at 12, and the reflection at 30 to 36 is the song's break, with the lightning on the bass coming back at 32. */
 function introRun() {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotInk);

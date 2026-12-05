@@ -2,7 +2,17 @@
    (one full phrase of the song) between the team and the montage. This makes the intro about 60 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
    the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 46, both sides 46 to 60, closing time 60 to 72,
-   the run, the case, the castle, the school, and the tease 72 to 84, the arched door 84 to 91, title 92, fade 96 */
+   the run, the case, the castle, the school, and the tease 72 to 84, the arched door 84 to 91, title 92, fade 96
+   CONTENTS (search for the dashed headings)
+     art
+     the Case Board
+     both sides
+     closing time
+     the title stamp
+     the desktop backdrop
+     skipping
+     the schedule */
+/* ---------- art ---------- */
 {
   const art = ['d_pryce', 'd_wren', 'd_dunmore', 'd_abernathy', 'd_gloam', 'd_linen', 'd_ottoline', 'd_pip', 'd_pruitt', 'd_dax', 'd_odell', 'bg_lowerlevel', 'bg_comics', 'bg_arcade'];
   INTRO_ART.push(...art);
@@ -11,6 +21,7 @@
     i.src = 'art/' + n + '.webp';
   });
 }
+/* ---------- the Case Board ---------- */
 /* the Case Board, six beats, a beat and a half on each suspect: the camera whips from suspect to suspect as the red string snaps tight between their Polaroids,
    then the string runs off to a blank Polaroid and the camera pulls back to show the whole board.
    Every move lands on the beat: each whip starts a little early so the camera arrives (and the string goes tight) right on it,
@@ -65,6 +76,7 @@ function shotBoard() {
   whip(3, 4.5);
   whip(4, 5.5, 1);
 }
+/* ---------- both sides ---------- */
 /* both sides, fourteen beats: one pair every two and a half beats (about a second and a half), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
    sliding in from the right on black, crossing at the slash; then all eight line up on either side of it */
 const ISIDES = [
@@ -116,6 +128,7 @@ function shotSides() {
     introT(2 * BEAT, introGlitch);
   });
 }
+/* ---------- closing time ---------- */
 /* closing time, twelve beats, about a second and a half (two and a half beats) on each, and four and a half for the last light: Mr. Pruitt at the security desk, Dax at the comic shop, Mr. Odell at the arcade, each place dimming
    as the beat ends, then the bookstore's last light goes out */
 const ICLOSE = [
@@ -144,6 +157,7 @@ function shotClosing() {
     introT(3.5 * BEAT, () => ihit('ui_tap', 1.6));
   });
 }
+/* ---------- the title stamp ---------- */
 /* the title's LONG OVERDUE stamp thumps down two beats in */
 {
   const title = shotTitle;
@@ -152,6 +166,7 @@ function shotClosing() {
     introT(2 * BEAT + 150, () => ihit('stamp', 0.8));
   };
 }
+/* ---------- the desktop backdrop ---------- */
 /* on a computer the tall shots play in a strip down the middle: behind it, a blurred, darkened copy of each shot fills the sides */
 {
   const shot = introShot;
@@ -170,6 +185,7 @@ function shotClosing() {
     return s;
   };
 }
+/* ---------- skipping ---------- */
 /* after the intro has played once on this device, one tap skips it (the first time it still takes two) */
 {
   const play = playIntro,
@@ -187,6 +203,8 @@ function shotClosing() {
     end();
   };
 }
+/* ---------- the schedule ---------- */
+/* every shot, in beats from the first bar */
 introRun = function () {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotInk);

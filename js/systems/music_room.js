@@ -1,7 +1,16 @@
 /* The Music Room (Extras) and the music credit: the game's seven tracks, each unlocked the first time it plays in the story (After Hours, the title
    track, is always there). A locked track offers a 10-second sample from its chorus. It plays through the same single music player as the game, so a track picked here replaces whatever
    was playing instead of playing over it, and leaving the room puts back the music that was playing when it opened.
-   Loaded after intro.js, which adds Replay Intro to Extras the same way. */
+   Loaded after intro.js, which adds Replay Intro to Extras the same way.
+   CONTENTS (search for the dashed headings)
+     the tracks
+     tracks that play once
+     samples
+     which tracks have been heard
+     the chapter end
+     the Music Room page
+     the Extras button and credits */
+/* ---------- the tracks ---------- */
 const ROOM_TRACKS = [
   ['title', 'After Hours', 'Title screen'],
   ['agency', 'The Agency Table', 'The agency'],
@@ -11,6 +20,7 @@ const ROOM_TRACKS = [
   ['school', "Saint Gruesome's", 'The school'],
   ['end', 'Case Closed', 'Chapter complete']
 ];
+/* ---------- tracks that play once ---------- */
 /* Case Closed plays once, not on a loop, when a chapter ends. It takes the place of the chapter-end thunk; the thunk still plays
    when music is off, or if the track can't load. It runs through the same single music player, so it fades out whatever was playing. */
 MUSIC_FILES.end = 'music/end.mp3';
@@ -57,8 +67,9 @@ function musicOnce(name, fallback) {
     });
 }
 let roomRedraw = null;
+/* ---------- samples ---------- */
 /* where each locked track's 10-second sample starts: the busiest, fullest stretch of the song (its chorus), not the opening */
-const SAMPLE_AT = { agency: 74, mall: 140, shop: 94, night: 75, school: 139 };
+const SAMPLE_AT = { agency: 74, mall: 140, shop: 94, night: 75, school: 139, end: 11 };
 let sample = null;
 /* a sample plays through its own short-lived channel after the music fades out, so the two never overlap;
    when it ends (or is stopped), whatever music was on comes back */
@@ -110,21 +121,24 @@ function samplePlay(n, redraw) {
       if (sample === me) sampleStop(true);
     });
 }
+/* ---------- which tracks have been heard ---------- */
 /* which tracks this device has heard, kept apart from save slots so starting over never locks them again */
 const roomHeard = () => new Set(['title', ...store.get('sg_heard', [])]);
+function markHeard(name) {
+  const h = roomHeard();
+  if (!h.has(name)) store.set('sg_heard', [...h, name].filter(n => n !== 'title'));
+}
 let roomOpen = false;
 {
   const play = musicPlay;
   musicPlay = function (name) {
-    if (name && !roomOpen && ROOM_TRACKS.some(t => t[0] === name)) {
-      const h = roomHeard();
-      if (!h.has(name)) store.set('sg_heard', [...h, name].filter(n => n !== 'title'));
-    }
+    if (name && !roomOpen && ROOM_TRACKS.some(t => t[0] === name)) markHeard(name);
     if (MUSIC_ONCE.has(name)) return musicOnce(name);
     return play(name);
   };
 }
-/* the chapter end: Case Closed instead of the thunk */
+/* ---------- the chapter end ---------- */
+/* Case Closed instead of the thunk */
 {
   const ce = cutEnd;
   cutEnd = function () {
@@ -138,13 +152,13 @@ let roomOpen = false;
     }
     if (soundMode < 2) thunk();
     else {
-      const h = roomHeard();
-      if (!h.has('end')) store.set('sg_heard', [...h, 'end'].filter(n => n !== 'title'));
+      markHeard('end');
       musicOnce('end', thunk);
     }
     return r;
   };
 }
+/* ---------- the Music Room page ---------- */
 function musicRoom(back, prev) {
   roomOpen = true;
   const heard = roomHeard(),
@@ -189,6 +203,7 @@ function musicRoom(back, prev) {
   if (soundMode < 2) items.unshift({ note: 'Music is off. Set Sound to ALL in Options to listen.' });
   showMenu('EXTRAS', 'Music Room', items, leave);
 }
+/* ---------- the Extras button and credits ---------- */
 {
   const _extras = extrasMenu;
   extrasMenu = function (back) {
