@@ -1,10 +1,30 @@
 /* Chapter Two: Transfer Students. Approved script, word for word.
    CONTENTS (search for the dashed headings)
+     meeting someone
      Pip's questions and the deduction
      the shop at night and the recap
      Card Questions
      clue counts
      the script */
+/* ---------- meeting someone ---------- */
+/* MEET(w, line): a narration line that brings a character on screen. Their name card shows with that line
+   if the player hasn't heard them speak yet; otherwise only their picture is up (set by the cutin before it). */
+const MEET=(w,line)=>Object.assign(line,{meet:w});
+{
+  const ex=exec;
+  exec=function(op,frame){
+    const r=ex(op,frame);
+    if(op&&op.meet){
+      S.seenN=S.seenN||[];
+      if(!S.seenN.includes(op.meet)){
+        S.seenN.push(op.meet);
+        const cs=panelEl.querySelector('.cutin');
+        showCard('ncard'+(cs&&cs.classList.contains('right')?' r':''),(CARDN[op.meet]||NAMES[op.meet])+(TAG[op.meet]?`<small>${TAG[op.meet]}</small>`:''));
+      }
+    }
+    return r;
+  };
+}
 /* ---------- Pip's questions and the deduction ---------- */
 /* questions for Pip in his room; the last one only shows if Tamsin caught him talking to the jars (Read People) */
 const PIPQ=lied=>[
@@ -182,13 +202,13 @@ const SCRIPT2=[
  Sy('sloane',"We're investigating a bookstore. The monster school is just where the clues are."),
  IF(()=>QS2.some(x=>S.clues.includes(x.a)),[{t:'howto',title:'CARD QUESTIONS',x:"A friend asks a question about the case. Pick the card that answers it. A right answer raises your bond with that friend. A wrong card is taken away, and you get one more try."},{t:'lazy',f:()=>CQ2(0)}]),
  {t:'bg',id:'shop'},{t:'clearp'},{t:'cal',x:'WED 4:00 PM'},{t:'cutin',w:'wren'},
- IF(()=>(S.met||[]).includes('wren'),[N("Wren was behind the register with a pencil between her teeth, pricing a box of used paperbacks, and she took the pencil out to say hi.")],[N("Mr. Pryce was out, so the girl at the register had to be Wren, the one who worked afternoons and Saturdays."),{t:'do',fn:()=>{S.met=S.met||[];S.met.push('wren')}}]),
+ IF(()=>(S.met||[]).includes('wren'),[MEET('wren',N("Wren was behind the register with a pencil between her teeth, pricing a box of used paperbacks, and she took the pencil out to say hi."))],[MEET('wren',N("Mr. Pryce was out, so the girl at the register had to be Wren, the one who worked afternoons and Saturdays.")),{t:'do',fn:()=>{S.met=S.met||[];S.met.push('wren')}}]),
  {t:'ask',hint:'Ask Wren.',o:[
   {l:'"How\'s Mr. Pryce holding up?"',ops:[Sy('wren',"He keeps saying he's fine. He goes over the receipts three times a night, like the numbers might change if he looks at them long enough.")]},
   {l:'"What would you do if the shop closed?"',ops:[Sy('wren',"Find out who bought it and ask them to keep me. It's the only bookstore in Westhaven."),BD('wren')]},
   {l:'"Have you found any more stamps?"',ops:[Sy('wren',"One this morning, in a book about knots. Mr. Pryce made me put it on the stack with the others.")]}],doneLabel:'Wrap up'},
  {t:'bg',id:'comics'},{t:'clearp'},{t:'cal',x:'WED 4:30 PM'},{t:'cutin',w:'dax'},
- N("Dax was taping a HALF OFF sign to the inside of his window."),
+ MEET('dax',N("Dax was taping a HALF OFF sign to the inside of his window.")),
  Sy('dax',"I've been in this mall twenty years. Every shop that's ever had a light under a door either got better or got gone."),{t:'set',k:'metDax'},
  N("Every grown-up in the mall had seen a line of blue light under a door at least once, but without a Finder, none of them could ever open one. When a shop with a light like that didn't have us, sooner or later it closed for good."),
  {t:'qcross'},
