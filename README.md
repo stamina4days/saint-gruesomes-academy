@@ -40,9 +40,9 @@ Chapter Two is locked for now and opens with a password. Chapters 3 through 10 a
 - **The handbook:** the agency's rules, how to cross a floatation portal, the Float Finder, your library cards, your oath, and your case notes.
 - **Case board and inventory:** every clue and item you collect, with a count of the chapter's clues found so far.
 - **Options:** sound, music volume, effects volume, vibration, text speed, text size, screen size, an easy-read font, and switches for screen shake and flashes. Delete All Data at the bottom erases everything the game keeps on the device for a fresh start.
-- **Opening:** a short motion comic introduces the team each time the game is opened. Double tap to skip, or replay it from Extras.
+- **Opening:** a short motion comic introduces the team and the suspects each time the game is opened. Double tap to skip the first time, then a single tap after that, or replay it from Extras.
 - **The crossing:** the trip through the floatation portal plays as a motion comic, and you open the door on the other side yourself. The trip home plays too: in full the first time, then a short version.
-- **Extras:** Achievements, the Scrapbook, Credits, and Replay Intro, from the main menu and the pause menu.
+- **Extras:** Achievements, the Scrapbook, Credits, Replay Intro, and the Music Room (each track unlocks the first time it plays in the story), from the main menu and the pause menu.
 
 ## Running it yourself
 
@@ -74,11 +74,14 @@ The story (`js/chapters/`)
 
 Menus and extras (`js/systems/`)
 - `menus.js`: the handbook, inventory, options, saves, menus, and chapter locks
+- `saves.js`: finding a save's place again after the script changes
 - `help.js`: How to Play
 - `achieve.js`: achievements, the Scrapbook, and what the game remembers across playthroughs
 - `ambient.js`: scene effects and portrait reactions
 - `secrets.js`: the hidden secrets and their page in the Scrapbook
 - `intro.js`: the opening motion comic (styles in `css/intro.css`)
+- `intro_cast.js`: the side cast in the opening, its sound hits, and the one-tap skip after the first viewing (styles in `css/intro_cast.css`)
+- `music_room.js`: the Music Room in Extras
 - `portal.js`: the floatation portal crossing and the trip home (styles in `css/portal.css`)
 - `sounds.js`: the recorded sound effects and background sound, with the coded sounds as a backup for any file that isn't there
 
