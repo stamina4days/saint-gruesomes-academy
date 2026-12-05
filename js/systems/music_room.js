@@ -9,7 +9,7 @@ const ROOM_TRACKS = [
   ['shop', 'Long Overdue', 'The bookstore'],
   ['night', 'Closing Time', 'The bookstore at night'],
   ['school', "Saint Gruesome's", 'The school'],
-  ['end', 'Case Closed', 'The end of a chapter']
+  ['end', 'Case Closed', 'Chapter complete']
 ];
 /* Case Closed plays once, not on a loop, when a chapter ends. It takes the place of the chapter-end thunk; the thunk still plays
    when music is off, or if the track can't load. It runs through the same single music player, so it fades out whatever was playing. */
