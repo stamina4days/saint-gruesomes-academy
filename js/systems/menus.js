@@ -1,4 +1,4 @@
-/* Handbook, inventory, options, saves, splash, and main menu.
+/* Handbook, inventory, options, saves, the splash, the main menu, Extras, and credits.
    CONTENTS (search for the dashed headings)
      start-up and title screen
      inventory and handbook
@@ -361,6 +361,46 @@ const LOCS = {
 };
 let CP = null,
   inGame = false;
+/* A save remembers its spot by line number, plus a fingerprint of the lines around it. If the script has changed since the save
+   was made (a line added or cut), loading finds those lines again instead of opening a line or two off. Saves made before
+   fingerprints have none and load by line number. */
+function opPrint(o) {
+  if (!o) return '';
+  let h = 0;
+  const t = JSON.stringify(o, (k, v) => (typeof v === 'function' ? String(v) : k === 'seen' ? undefined : v)) || '';
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+  return h.toString(36);
+}
+function spotPrint(ops, i) {
+  return [opPrint(ops[i - 1]), opPrint(ops[i]), opPrint(ops[i + 1])];
+}
+function findSpot(ops, i, fp) {
+  if (!fp || !ops) return i;
+  const score = j => spotPrint(ops, j).reduce((n, x, k) => n + (x === fp[k] ? (k === 1 ? 2 : 1) : 0), 0);
+  if (score(i) === 4) return i;
+  let best = i,
+    bestScore = 2;
+  for (let d = 1; d < ops.length; d++)
+    for (const j of [i - d, i + d]) {
+      if (j < 1 || j >= ops.length) continue;
+      const sc = score(j);
+      if (sc > bestScore) {
+        best = j;
+        bestScore = sc;
+        if (sc === 4) return best;
+      }
+    }
+  return best;
+}
+/* moves a save to where its fingerprint is found now, along with the sparkles it had already checked */
+function realignCP(cp) {
+  const at = findSpot(CHAPTERS[cp.ch || 1], cp.i, cp.fp),
+    shift = at - cp.i;
+  if (!shift) return cp;
+  const seen = {};
+  Object.keys(cp.seen || {}).forEach(k => (seen[+k + shift] = cp.seen[k]));
+  return Object.assign({}, cp, { i: at, seen });
+}
 function checkpoint(i) {
   if (i === 0) return;
   const seen = {};
@@ -371,6 +411,7 @@ function checkpoint(i) {
     v: 1,
     ch: CUR,
     i,
+    fp: spotPrint(SC(), i),
     S: JSON.parse(JSON.stringify(S)),
     seen,
     bg: curBg,
@@ -380,6 +421,7 @@ function checkpoint(i) {
   store.set('sg_save_auto', CP);
 }
 function loadCP(cp, recap) {
+  cp = realignCP(cp);
   setSkip(false);
   setAuto(false);
   Object.keys(S).forEach(k => delete S[k]);
@@ -443,7 +485,7 @@ function flash(t) {
   sfx.confirm();
   setTimeout(() => f.remove(), 1100);
 }
-/* ---------- menu pages: main menu, credits, new game, chapters, password ---------- */
+/* ---------- menu pages: main menu, extras, credits, new game, chapters, password ---------- */
 const menuEl = document.createElement('div');
 menuEl.className = 'menu';
 menuEl.hidden = true;
@@ -509,7 +551,8 @@ function mainMenu() {
     closeMenu
   );
 }
-/* Extras: Achievements, the Scrapbook, and Credits, kept off the main and pause menus so neither needs scrolling */
+/* Extras: Achievements, the Scrapbook, Credits, Replay Intro (intro.js), and the Music Room (music_room.js),
+   kept off the main and pause menus so neither needs scrolling */
 function extrasMenu(back) {
   const me = () => extrasMenu(back);
   showMenu(
@@ -518,14 +561,27 @@ function extrasMenu(back) {
     [
       { l: 'Achievements', s: achCount(), fn: () => achMenu(me) },
       { l: 'Scrapbook', s: bookCount(), fn: () => bookMenu(me) },
-      { l: 'Credits', fn: () => creditsMenu(me) }
+      { l: 'Credits', fn: () => creditsMenu(me) },
+      {
+        l: 'Replay Intro',
+        fn: () => {
+          const prev = Mus.want;
+          musicStop();
+          musicPlay('title');
+          playIntro(() => {
+            if (prev && prev !== 'title') musicPlay(prev);
+            me();
+          });
+        }
+      },
+      { l: 'Music Room', s: `${roomHeard().size} of ${ROOM_TRACKS.length}`, fn: () => musicRoom(me, Mus.want) }
     ],
     back
   );
 }
 function creditsMenu(back) {
   menuEl.hidden = false;
-  menuEl.innerHTML = `<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><div class="cr"><small>MUSIC AND SOUND EFFECTS</small><b>From Pixabay</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
+  menuEl.innerHTML = `<div class="mk">CREDITS</div><h2>Saint Gruesome's Academy: Long Overdue</h2><div class="credits"><p>Based on <i>The After Hours Agency</i> by P. D. Hubbard</p><div class="cr"><small>STORY AND CHARACTERS</small><b>P. D. Hubbard</b></div><div class="cr"><small>ART DIRECTION</small><b>P. D. Hubbard</b></div><div class="cr"><small>MUSIC</small><b>P. D. Hubbard</b></div><div class="cr"><small>SOUND EFFECTS</small><b>From Pixabay</b></div><p class="thx">Thanks for playing.</p></div><button class="mback">BACK</button>`;
   menuEl.querySelector('.mback').onclick = () => {
     sfx.pick();
     back();
@@ -692,7 +748,7 @@ function loadMenu(back) {
   items.push({ l: 'Move Saves', s: 'Back up your saves, or move them to another device', fn: () => moveMenu(back) });
   showMenu('CASE FILES', 'Load Game', items, back);
 }
-/* ---------- save codes (Move Saves) ---------- */
+/* ---------- save codes and save files (Move Saves) ---------- */
 /* Move Saves: everything the game keeps on this device (saves, achievements, Scrapbook, options) packed into one code,
    either downloaded as a save file (kept in Files or Drive, so clearing the browser loses nothing) or copied to paste on another device.
    The code is gzipped where the browser can (SG1.), plain otherwise (SG0.); text history is left out of the saves to keep it short. */
@@ -972,7 +1028,7 @@ function saveMenu(back = pauseMenu) {
     back
   );
 }
-/* ---------- Options page ---------- */
+/* ---------- Options page: Sound, Reading, and Screen pages, and Delete All Data ---------- */
 /* Options opens to three pages (Sound, Reading, Screen) so no page needs scrolling, plus Delete All Data */
 function optionsMenu(back) {
   showMenu(
