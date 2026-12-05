@@ -1,7 +1,7 @@
 /* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, thirty-two beats
    (one full phrase of the song) between the team and the montage. This makes the intro about 60 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
-   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 48, both sides 48 to 60, closing time 60 to 72,
+   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 46, both sides 46 to 60, closing time 60 to 72,
    the run, the case, the castle, the school, and the tease 72 to 84, the arched door 84 to 91, title 92, fade 96 */
 {
   const art = ['d_pryce', 'd_wren', 'd_dunmore', 'd_abernathy', 'd_gloam', 'd_linen', 'd_ottoline', 'd_pip', 'd_pruitt', 'd_dax', 'd_odell', 'bg_lowerlevel', 'bg_comics', 'bg_arcade'];
@@ -11,7 +11,7 @@
     i.src = 'art/' + n + '.webp';
   });
 }
-/* the Case Board, eight beats, two on each suspect: the camera whips from suspect to suspect as the red string snaps tight between their Polaroids,
+/* the Case Board, six beats, a beat and a half on each suspect: the camera whips from suspect to suspect as the red string snaps tight between their Polaroids,
    then the string runs off to a blank Polaroid and the camera pulls back to show the whole board.
    Every move lands on the beat: each whip starts a little early so the camera arrives (and the string goes tight) right on it,
    and on the beats in between the board gives a small push, so the camera moves with the music the whole time. */
@@ -59,13 +59,13 @@ function shotBoard() {
       const at = wrap.style.transform;
       wrap.animate([{ transform: `scale(1.05) ${at}` }, { transform: at }], { duration: 0.4 * BEAT, easing: 'ease-out' });
     });
-  [0, 1, 3, 5].forEach(push);
-  whip(1, 2);
-  whip(2, 4);
-  whip(3, 6);
-  whip(4, 7, 1);
+  [0, 1, 2, 4].forEach(push);
+  whip(1, 1.5);
+  whip(2, 3);
+  whip(3, 4.5);
+  whip(4, 5.5, 1);
 }
-/* both sides, twelve beats: one pair every two and a half beats (about a second and a half), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
+/* both sides, fourteen beats: one pair every two and a half beats (about a second and a half), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
    sliding in from the right on black, crossing at the slash; then all eight line up on either side of it */
 const ISIDES = [
   ['pryce', 'gloam'],
@@ -112,8 +112,8 @@ function shotSides() {
     top.innerHTML = row(0, ISIDES.map(p => p[0]));
     bot.innerHTML = row(1, ISIDES.map(p => p[1]));
     s.querySelectorAll('.irow').forEach((f, k) => iblink(f, 1 + [0, 0.5, 0.25, 0.75][k % 4]));
-    s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-in', fill: 'forwards' });
-    introT(BEAT, introGlitch);
+    s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
+    introT(2 * BEAT, introGlitch);
   });
 }
 /* closing time, twelve beats, about a second and a half (two and a half beats) on each, and four and a half for the last light: Mr. Pruitt at the security desk, Dax at the comic shop, Mr. Odell at the arcade, each place dimming
@@ -199,7 +199,7 @@ introRun = function () {
   at(30, shotMirror);
   at(36, shotTeam);
   at(40, shotBoard);
-  at(48, shotSides);
+  at(46, shotSides);
   at(60, shotClosing);
   at(72, shotMontage);
   at(84, shotArrive);
