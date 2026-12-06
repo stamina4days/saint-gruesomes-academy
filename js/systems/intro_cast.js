@@ -9,7 +9,6 @@
      both sides
      closing time
      the rescue
-     the title stamp
      the desktop backdrop
      skipping
      the schedule */
@@ -56,7 +55,6 @@ function shotBoard() {
   const whip = (k, land, z) => {
     const d = z === 1 ? 0.45 : 0.3;
     introT((land - d) * BEAT, () => {
-      ihit('whoosh', 0.6);
       wrap.animate([{ transform: wrap.style.transform }, { transform: (wrap.style.transform = z === 1 ? 'scale(1)' : cam(IBOARD[k])) }], {
         duration: d * BEAT,
         easing: 'cubic-bezier(.7,0,.3,1)',
@@ -97,8 +95,6 @@ function iblink(el, t) {
     setTimeout(() => el.classList.remove('blink'), 130);
   });
 }
-/* sound hits under the music: the game's own recordings, through the Effects volume, and nothing with Sound off */
-const ihit = (n, vol) => typeof sfxPlay === 'function' && sfxPlay(n, vol);
 function shotSides() {
   const s = introShot(`<div class="isw"><div class="iside itop"></div><div class="iside ibot"></div><div class="islash"></div></div>`, 'isides');
   const [top, bot] = s.querySelectorAll('.iside');
@@ -150,12 +146,11 @@ function shotClosing() {
   );
   introT(7.5 * BEAT, () => {
     const s = introShot(ibg('bg_shopnight', 'background-position:60% 50%'));
-    /* the light snaps off with a click on the fourth beat, and the dark shop fades to black */
+    /* the light snaps off on the fourth beat, and the dark shop fades to black */
     s.querySelector('.ibg').animate(
       [{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.777 }, { filter: 'brightness(.14)', offset: 0.79 }, { filter: 'brightness(0)', transform: 'scale(1)' }],
       { duration: 4.5 * BEAT, fill: 'forwards' }
     );
-    introT(3.5 * BEAT, () => ihit('ui_tap', 1.6));
   });
 }
 /* ---------- the rescue ---------- */
@@ -190,15 +185,6 @@ function shotRescue() {
     irescue.pause();
     introShot('', 'iblack');
   });
-}
-/* ---------- the title stamp ---------- */
-/* the title's LONG OVERDUE stamp thumps down two beats in */
-{
-  const title = shotTitle;
-  shotTitle = function () {
-    title();
-    introT(2 * BEAT + 150, () => ihit('stamp', 0.8));
-  };
 }
 /* ---------- the desktop backdrop ---------- */
 /* on a computer the tall shots play in a strip down the middle: behind it, a blurred, darkened copy of each shot fills the sides */

@@ -2,7 +2,7 @@
    Every cut lands on the title track's beat: After Hours runs 97 beats a minute (one beat is about 619 ms).
    Its first beat comes 215 ms in, but that's a pickup: the bars start on the second beat, so the intro counts from there.
    It plays every time the splash is tapped, and again from Replay Intro in Extras (its button is in menus.js).
-   The title music plays under it, with a few sound hits added in intro_cast.js. Double tap to skip the first time, then a single tap after that. With Flashes off in Options, the quick glitch cuts become plain cuts.
+   The title music plays under it, with no other sound. Double tap to skip the first time, then a single tap after that. With Flashes off in Options, the quick glitch cuts become plain cuts.
    CONTENTS (search for the dashed headings)
      art and timing
      shots
@@ -175,10 +175,11 @@ function shotShadow() {
   );
 }
 /* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
-   down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera pushes in on the reflection before the close-up. */
+   down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera starts a slow push in that never stops: the close-ups
+   are framed like this picture without Beck, so the push carries straight on through them (one steady zoom, never out and back in). */
 function shotWindow() {
-  const s = introShot(ibg('ch1_mirror', 'transform-origin:69% 51%'), 'imirror');
-  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(2.2)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
+  const s = introShot(ibg('ch1_mirror', 'transform-origin:60% 51%'), 'imirror');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'linear', fill: 'forwards' });
 }
 /* the last beats before the team, through the music's break: closer on the window, told in four pictures and a frame of black.
    Her reflection smiles at her (op_mirror1), the light in the hall dims and the reflection starts to laugh (op_mirror2), the light dies
@@ -193,7 +194,7 @@ const MIRROR = [
 ];
 function shotMirror() {
   const s = introShot(
-    `<div class="ibg imw" style="transform-origin:80% 50%">${MIRROR.map(([, n], k) =>
+    `<div class="ibg imw" style="transform-origin:74% 51%">${MIRROR.map(([, n], k) =>
       n ? ibg(n, k ? 'opacity:0' : '') : '<div class="ibg" style="background:#000;opacity:0"></div>'
     ).join('')}</div>`,
     'imirror'
@@ -206,7 +207,8 @@ function shotMirror() {
       f.getAnimations().forEach(x => x.cancel());
       f.style.opacity = MIRROR[k][0] === n ? 1 : 0;
     });
-  w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
+  /* the push carries on from the window shot at the same speed, then speeds up on the lightning */
+  w.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1.24)' }], { duration: 4 * BEAT, easing: 'linear', fill: 'forwards' });
   /* the break: the hall dims and the reflection laughs */
   introT(BEAT, () => fade('dim', 0.5 * BEAT));
   /* the light dies to nothing */
@@ -221,7 +223,7 @@ function shotMirror() {
   introT(4 * BEAT, () => {
     show('grin');
     introGlitch();
-    w.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1.16)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+    w.animate([{ transform: 'scale(1.24)' }, { transform: 'scale(1.4)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'forwards' });
   });
 }
 function shotTeam() {
