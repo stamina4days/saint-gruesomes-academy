@@ -238,7 +238,7 @@ function shotRescue() {
 /* ---------- the schedule ---------- */
 /* every shot, in beats from the first bar */
 introRun = function () {
-  const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
+  const at = introCue;
   at(0, shotInk);
   at(2, shotFinder);
   at(4, shotLine);
