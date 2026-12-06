@@ -18,7 +18,7 @@
   INTRO_ART.push(...art);
   art.forEach(n => {
     const i = new Image();
-    i.src = 'art/' + n + '.webp';
+    i.src = artPath(n);
   });
 }
 /* ---------- the Case Board ---------- */
@@ -42,7 +42,7 @@ function shotBoard() {
       IBOARD.map(
         ([w, x, y, r]) =>
           `<div class="ipol" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${r}deg)"><i></i>${
-            w ? `<div style="background-image:url(art/d_${w}.webp)"></div>` : '<div class="iq">?</div>'
+            w ? `<div style="background-image:url(${artPath(`d_${w}`)})"></div>` : '<div class="iq">?</div>'
           }</div>`
       ).join('') +
       `</div>`,
@@ -88,7 +88,7 @@ const ISIDES = [
 const inm = w => (typeof CARDN !== 'undefined' && CARDN[w]) || NAMES[w];
 /* a side character's picture with its blink and open-mouth frames stacked on top, so they can blink on a beat (as in the game) */
 const iface = (w, cls, style = '') =>
-  `<div class="iface ${cls}" style="${style}"><img src="art/d_${w}.webp" alt=""><img class="ife" src="art/d_${w}_e.webp" alt=""><img class="ifm" src="art/d_${w}_m.webp" alt=""></div>`;
+  `<div class="iface ${cls}" style="${style}"><img src="${artPath(`d_${w}`)}" alt=""><img class="ife" src="${artPath(`d_${w}_e`)}" alt=""><img class="ifm" src="${artPath(`d_${w}_m`)}" alt=""></div>`;
 function iblink(el, t) {
   introT(t * BEAT, () => {
     if (!el.isConnected) return;

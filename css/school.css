@@ -103,12 +103,12 @@
 
 /* ---------- The Chapter One window picture ---------- */
 /* the Chapter One window picture shows whole on tall screens, over a blurred copy, like the free-time pictures */
-#cut .cutbg[style*='art/ch1_mirror'] {
+#cut .cutbg[style*='/ch1_mirror'] {
   background-size: contain;
   background-repeat: no-repeat;
   animation: none;
 }
-#cut .cutbg[style*='art/ch1_mirror']::before {
+#cut .cutbg[style*='/ch1_mirror']::before {
   content: '';
   position: absolute;
   inset: -30px;

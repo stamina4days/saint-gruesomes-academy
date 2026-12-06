@@ -42,7 +42,7 @@ const HELP = [
       "Tap ITEMS to see what you're carrying.",
       'Your handbook is in there too, with the agency rules, the how-to pages, your library cards, and your case notes.'
     ],
-    `${HB_HUD('ITEMS')}<span class="tmk icon"><img src="art/i_book.webp" alt="" style="display:block;width:56px;height:56px;object-fit:contain"></span>`
+    `${HB_HUD('ITEMS')}<span class="tmk icon"><img src="art/items/i_book.webp" alt="" style="display:block;width:56px;height:56px;object-fit:contain"></span>`
   ],
   [
     'Friend Files',
@@ -104,7 +104,7 @@ const HELP = [
       "The game remembers what you've done across playthroughs, so clues and choices from earlier games still count.",
       'See them all under Extras, then Achievements, in the main menu or the pause menu.'
     ],
-    `<span class="tmk ach"><span class="ai"><img src="art/i_ink.webp" alt=""></span><span><small>ACHIEVEMENT UNLOCKED</small>???</span></span>`
+    `<span class="tmk ach"><span class="ai"><img src="art/items/i_ink.webp" alt=""></span><span><small>ACHIEVEMENT UNLOCKED</small>???</span></span>`
   ]
 ];
 function helpMenu(back) {
@@ -121,7 +121,7 @@ function helpMenu(back) {
 function helpCard(i, back) {
   const [t, w, ps, mk] = HELP[i];
   menuEl.hidden = false;
-  menuEl.innerHTML = `<div class="mk">TRAINING ${String(i + 1).padStart(2, '0')} OF ${HELP.length}</div><h2>${t}</h2><div class="tcard"><div class="tcoach"><img src="art/d_${w}.webp" alt=""><b>${NAMES[w]}</b></div><ul class="tlist">${ps.map(p => `<li>${p}</li>`).join('')}</ul><div class="tmock">${mk}</div></div><div class="tnav"><button id="tpv" ${i ? '' : 'disabled'}>‹ PREV</button><button id="tls">ALL</button><button id="tnx" ${i < HELP.length - 1 ? '' : 'disabled'}>NEXT ›</button></div>`;
+  menuEl.innerHTML = `<div class="mk">TRAINING ${String(i + 1).padStart(2, '0')} OF ${HELP.length}</div><h2>${t}</h2><div class="tcard"><div class="tcoach"><img src="${artPath(`d_${w}`)}" alt=""><b>${NAMES[w]}</b></div><ul class="tlist">${ps.map(p => `<li>${p}</li>`).join('')}</ul><div class="tmock">${mk}</div></div><div class="tnav"><button id="tpv" ${i ? '' : 'disabled'}>‹ PREV</button><button id="tls">ALL</button><button id="tnx" ${i < HELP.length - 1 ? '' : 'disabled'}>NEXT ›</button></div>`;
   $('#tpv').onclick = () => {
     sfx.pick();
     helpCard(i - 1, back);

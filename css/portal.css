@@ -99,8 +99,8 @@ html.noflash .px.pglitch .pshot {
   inset: 0;
   background: linear-gradient(170deg, transparent 38%, rgba(120, 230, 120, 0.85) 48%, rgba(200, 255, 170, 0.95) 50%, rgba(120, 230, 120, 0.85) 52%, transparent 62%) 0% 120% / 100% 300%
     no-repeat;
-  -webkit-mask: url(../art/cx_s_tamsin.webp) center / 100% 100% no-repeat;
-  mask: url(../art/cx_s_tamsin.webp) center / 100% 100% no-repeat;
+  -webkit-mask: url(../art/cutscenes/portal/cx_s_tamsin.webp) center / 100% 100% no-repeat;
+  mask: url(../art/cutscenes/portal/cx_s_tamsin.webp) center / 100% 100% no-repeat;
   mix-blend-mode: screen;
 }
 /* the change, upside down mid-spin: big enough to cover the corners while it turns */

@@ -58,7 +58,7 @@ const FILES = {
 const ART = { dax: false };
 (function () {
   let n = 0;
-  ['art/d_dax.webp', 'art/bg_comics.webp'].forEach(u => {
+  ['art/characters/dax/d_dax.webp', 'art/backgrounds/bg_comics.webp'].forEach(u => {
     const im = new Image();
     im.onload = () => {
       if (++n === 2) ART.dax = true;

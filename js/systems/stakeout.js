@@ -48,7 +48,7 @@ function duckRound(op) {
     oy = (ch - bh) / 2,
     x = Math.max(10, Math.min(96, ((ox + (bw * ix) / 100) / cw) * 100)),
     y = Math.max(20, Math.min(80, ((oy + (bh * iy) / 100) / ch) * 100));
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/bg_lowerlevel.webp);background-size:cover;background-position:${ix}% 50%"></div><div class="dk-hint">${op.at}</div><div class="dk-spot" style="left:${x}%;top:${y}%;bottom:auto;${x > 82 ? 'translate:-38% 0' : x < 18 ? 'translate:38% 0' : ''}">${op.at}</div><div class="dk-beam"></div><button class="dk-btn">DUCK</button>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/backgrounds/bg_lowerlevel.webp);background-size:cover;background-position:${ix}% 50%"></div><div class="dk-hint">${op.at}</div><div class="dk-spot" style="left:${x}%;top:${y}%;bottom:auto;${x > 82 ? 'translate:-38% 0' : x < 18 ? 'translate:38% 0' : ''}">${op.at}</div><div class="dk-beam"></div><button class="dk-btn">DUCK</button>`;
   const beam = cut.querySelector('.dk-beam'),
     spot = cut.querySelector('.dk-spot'),
     btn = cut.querySelector('.dk-btn');

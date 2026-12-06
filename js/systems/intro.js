@@ -34,7 +34,7 @@ let introOn = null;
 
 /* ---------- shots ---------- */
 const ibg = (img, extra = '') =>
-  `<div class="ibg" style="background-image:url(art/${img}.webp)${extra ? ';' + extra : ''}"></div>`;
+  `<div class="ibg" style="background-image:url(${artPath(img)})${extra ? ';' + extra : ''}"></div>`;
 /* the monster side of a character shot: a slanted cut from x1 at the top to x2 at the bottom, with a red band along it */
 const icut = (x1, x2) => `polygon(${x1}% 0, 140% 0, 140% 100%, ${x2}% 100%)`;
 const iband = (x1, x2) => `polygon(${x1 - 2}% 0, ${x1 + 2}% 0, ${x2 + 2}% 100%, ${x2 - 2}% 100%)`;
@@ -77,7 +77,7 @@ function shotInk() {
 }
 /* the Finder: Sloane's hand in the dark shop, flashing to her feathered hand on the other side */
 function shotFinder() {
-  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1]);
+  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1]);
   introT(30, () => s.querySelector('.xh').classList.add('on'));
 }
 /* the door: the closet door's line of light, flashing to the arched door opening */
@@ -100,8 +100,8 @@ const IFALL = {
 function introFall(set, ms, turn) {
   const [door, cast, dpos] = IFALL[set];
   const s = introShot(
-    `<div class="iwrap"><img class="ifd" style="${dpos}" src="art/${door}.webp" alt="">` +
-      cast.map(([w, x, y, wd]) => `<img class="ifs" style="left:${x}%;top:${y}%;width:${wd}%" src="art/${set}_s_${w}.webp" alt="">`).join('') +
+    `<div class="iwrap"><img class="ifd" style="${dpos}" src="${artPath(door)}" alt="">` +
+      cast.map(([w, x, y, wd]) => `<img class="ifs" style="left:${x}%;top:${y}%;width:${wd}%" src="${artPath(`${set}_s_${w}`)}" alt="">`).join('') +
       '</div>',
     'ifall'
   );
@@ -222,7 +222,7 @@ function shotMirror() {
 }
 function shotTeam() {
   const s = introShot(
-    `<div class="iwrap"><img class="iteam" src="art/tg_human.webp" alt=""><img class="iteam im" src="art/tg_monster.webp" alt=""></div>`,
+    `<div class="iwrap"><img class="iteam" src="art/ui/tg_human.webp" alt=""><img class="iteam im" src="art/ui/tg_monster.webp" alt=""></div>`,
     'iteamshot'
   );
   s.querySelector('.iwrap').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
@@ -339,7 +339,7 @@ function introT(ms, fn) {
 const introLoad = () => {
   INTRO_ART.forEach(n => {
     const i = new Image();
-    i.src = 'art/' + n + '.webp';
+    i.src = artPath(n);
   });
 };
 function playIntro(onDone) {

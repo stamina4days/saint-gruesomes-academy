@@ -12,7 +12,7 @@ const DEFS = `<defs><radialGradient id="gVig" cx=".5" cy=".5" r=".72"><stop offs
 const BG = { black: () => `<rect width="400" height="300" fill="#000"/>` };
 
 /* ---------- portraits and talking frames ---------- */
-const por = who => `<img class="pi" src="art/p_${who}.webp" alt="" draggable="false">`;
+const por = who => `<img class="pi" src="${artPath(`p_${who}`)}" alt="" draggable="false">`;
 const TEAMW = new Set(['tamsin', 'sloane', 'beck', 'rafe']),
   sideOf = w => (TEAMW.has(w) ? 'left' : 'right');
 const TALK = new Set([
@@ -36,7 +36,7 @@ const TALK = new Set([
 TALK.forEach(w =>
   ['', '_m', '_e'].forEach(x => {
     const i = new Image();
-    i.src = `art/d_${w}${x}.webp`;
+    i.src = `${artPath(`d_${w}${x}`)}`;
   })
 );
 /* talking frames: who can be one speaker or a list (two people talking over each other) */
@@ -106,12 +106,12 @@ const CY = (x, d) => {
 function phoneStack() {
   const cx = 1238,
     cy = CY(1238, 0.55);
-  return `<g><ellipse cx="${cx}" cy="${cy + 7}" rx="24" ry="3.4" fill="#160806" opacity=".6" filter="url(#ovB2)"/><image href="art/ov_phones.webp" x="${cx - 25}" y="${cy - 15}" width="50" height="27" preserveAspectRatio="none" transform="rotate(7 ${cx} ${cy})" style="filter:brightness(.85)"/></g>`;
+  return `<g><ellipse cx="${cx}" cy="${cy + 7}" rx="24" ry="3.4" fill="#160806" opacity=".6" filter="url(#ovB2)"/><image href="art/items/ov_phones.webp" x="${cx - 25}" y="${cy - 15}" width="50" height="27" preserveAspectRatio="none" transform="rotate(7 ${cx} ${cy})" style="filter:brightness(.85)"/></g>`;
 }
 function atlas() {
   const cx = 1168,
     cy = CY(1168, 0.55);
-  return `<g><ellipse cx="${cx}" cy="${cy + 8}" rx="36" ry="3.4" fill="#160806" opacity=".6" filter="url(#ovB2)"/><image href="art/ov_atlas.webp" x="${cx - 38}" y="${cy - 14}" width="76" height="26" preserveAspectRatio="none" transform="rotate(5 ${cx} ${cy})" style="filter:brightness(.78) sepia(.15)"/></g>`;
+  return `<g><ellipse cx="${cx}" cy="${cy + 8}" rx="36" ry="3.4" fill="#160806" opacity=".6" filter="url(#ovB2)"/><image href="art/items/ov_atlas.webp" x="${cx - 38}" y="${cy - 14}" width="76" height="26" preserveAspectRatio="none" transform="rotate(5 ${cx} ${cy})" style="filter:brightness(.78) sepia(.15)"/></g>`;
 }
 const PORTAL_DEFS = `<defs><filter id="ovB2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="ovB6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><filter id="ovB20" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
 <filter id="ovSoft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation=".35"/></filter>
@@ -144,7 +144,7 @@ function agencyOv() {
   if (F.gotLens) parts.push('<ellipse cx="867" cy="566" rx="70" ry="54"/>');
   if (F.finderTaken) parts.push('<rect x="1084" y="250" width="82" height="104" rx="18"/>');
   if (!parts.length) return '';
-  return `<defs><filter id="ovMk" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><mask id="mAg"><g fill="#fff" filter="url(#ovMk)">${parts.join('')}</g></mask></defs><image href="art/bg_agency_empty.webp" x="0" y="0" width="1672" height="941" preserveAspectRatio="xMidYMid slice" mask="url(#mAg)"/>`;
+  return `<defs><filter id="ovMk" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><mask id="mAg"><g fill="#fff" filter="url(#ovMk)">${parts.join('')}</g></mask></defs><image href="art/backgrounds/bg_agency_empty.webp" x="0" y="0" width="1672" height="941" preserveAspectRatio="xMidYMid slice" mask="url(#mAg)"/>`;
 }
 function overlays() {
   let o = PORTAL_DEFS;
@@ -179,7 +179,7 @@ function drawBg(id) {
     bgEl.setAttribute('viewBox', '0 0 1672 941');
     bgEl.innerHTML =
       DEFS +
-      `<image href="art/bg_${im}.webp" x="0" y="0" width="1672" height="941" preserveAspectRatio="xMidYMid slice"/>` +
+      `<image href="${artPath(`bg_${im}`)}" x="0" y="0" width="1672" height="941" preserveAspectRatio="xMidYMid slice"/>` +
       overlays() +
       `<rect width="1672" height="941" fill="url(#gVig)" opacity=".5"/>`;
   } else {
@@ -200,5 +200,5 @@ function porT(who) {
   if (!TALK.has(who)) return por(who);
   const m = S.flags && S.flags.monster && MON[who];
   const f = m || [`d_${who}`, `d_${who}_m`, `d_${who}_e`];
-  return `<span class="tp" data-w="${who.replace(/c$/, '')}"><img class="pi" src="art/${f[0]}.webp" alt="" draggable="false"><img class="pi tm_" src="art/${f[1]}.webp" alt="" draggable="false"><img class="pi te_" src="art/${f[2]}.webp" alt="" draggable="false"></span>`;
+  return `<span class="tp" data-w="${who.replace(/c$/, '')}"><img class="pi" src="${artPath(f[0])}" alt="" draggable="false"><img class="pi tm_" src="${artPath(f[1])}" alt="" draggable="false"><img class="pi te_" src="${artPath(f[2])}" alt="" draggable="false"></span>`;
 }

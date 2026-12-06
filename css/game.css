@@ -908,14 +908,14 @@ html.noflash .opt.nudge {
   outline: 4px solid var(--red);
 }
 /* full-screen pictures (free-time and sketch pictures show whole on tall screens, over a blurred copy) and their captions */
-#cut .cutbg[style*='art/ft_'],
-#cut .cutbg[style*='art/pip_sketch'] {
+#cut .cutbg[style*='/ft_'],
+#cut .cutbg[style*='/pip_sketch'] {
   background-size: contain;
   background-repeat: no-repeat;
   animation: none;
 }
-#cut .cutbg[style*='art/ft_']::before,
-#cut .cutbg[style*='art/pip_sketch']::before {
+#cut .cutbg[style*='/ft_']::before,
+#cut .cutbg[style*='/pip_sketch']::before {
   content: '';
   position: absolute;
   inset: -30px;
@@ -949,7 +949,7 @@ html.noflash .opt.nudge {
   z-index: 45;
   background:
     linear-gradient(rgba(6, 6, 10, 0.55), rgba(6, 6, 10, 0.75)),
-    url(../art/menu_bg.webp) center/cover no-repeat,
+    url(../art/ui/menu_bg.webp) center/cover no-repeat,
     #06060a;
   display: flex;
   flex-direction: column;
@@ -1228,7 +1228,7 @@ html.noflash .opt.nudge {
   margin: 28px auto 0;
   width: min(calc(var(--vw, 1vw) * 74), 300px);
   aspect-ratio: 800/1123;
-  background: url(../art/hb_cover.webp) center/100% 100% no-repeat;
+  background: url(../art/ui/hb_cover.webp) center/100% 100% no-repeat;
   filter: drop-shadow(10px 12px 0 #000);
   transform: rotate(-3deg);
   overflow: hidden;
@@ -1327,8 +1327,8 @@ html.noflash .opt.nudge {
   flex: 1;
   container-type: inline-size;
   background:
-    url(../art/paper_top.webp) 0 0/100% auto no-repeat local,
-    url(../art/paper_tile.webp) 0 12.5cqw/100% auto repeat-y local,
+    url(../art/ui/paper_top.webp) 0 0/100% auto no-repeat local,
+    url(../art/ui/paper_tile.webp) 0 12.5cqw/100% auto repeat-y local,
     #f3e3c3;
   color: #1b1b1b;
   padding: 14.4cqw 5cqw 6cqw 13cqw;
@@ -2305,7 +2305,7 @@ html.noflash .opt.nudge {
   width: 34%;
   margin: -17% 0 0 -17%;
   aspect-ratio: 1;
-  background: url(../art/x_needle.webp) 50% 48.8% / contain no-repeat;
+  background: url(../art/cutscenes/portal/x_needle.webp) 50% 48.8% / contain no-repeat;
   transform: rotate(-80deg);
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }

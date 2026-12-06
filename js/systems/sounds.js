@@ -49,7 +49,7 @@ const AMB_FOR = bg =>
 const SFXBUF = {},
   SFXRAW = {};
 Object.keys(SFX_FILES).forEach(n =>
-  fetch('sfx/' + n + '.mp3')
+  fetch(sfxPath(n))
     .then(r => (r.ok ? r.arrayBuffer() : null))
     .then(b => {
       if (b) {

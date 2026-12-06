@@ -668,7 +668,7 @@ function exec(op, frame) {
       return cutBook(op);
     case 'inset':
       return showCut(
-        `<div class="inset"><img src="art/bg_case.webp" alt="" style="display:block;width:100%"></div>`,
+        `<div class="inset"><img src="art/backgrounds/bg_case.webp" alt="" style="display:block;width:100%"></div>`,
         { tapAfter: 500 }
       );
     case 'polaroid':
@@ -788,11 +788,11 @@ function slamText(t) {
 }
 function cutTitle() {
   cut.hidden = false;
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/bg_agency.webp)"></div><div class="slash" style="top:36%"></div><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('THE AFTER HOURS AGENCY')}</div>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/backgrounds/bg_agency.webp)"></div><div class="slash" style="top:36%"></div><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('THE AFTER HOURS AGENCY')}</div>`;
   sfx.slam();
   setTimeout(() => {
     sfx.slam();
-    cut.innerHTML = `<div class="cutbg" style="background-image:url(art/bg_shop.webp)"></div><div class="folder"><div class="pol"><div style="background-image:url(art/bg_shop.webp)"></div></div><div class="ftitle">Long<br>Overdue</div><div class="fsub">LONG OVERDUE BOOKS<br>WESTHAVEN MALL, LOWER LEVEL</div><div class="aha">AHA!</div></div>`;
+    cut.innerHTML = `<div class="cutbg" style="background-image:url(art/backgrounds/bg_shop.webp)"></div><div class="folder"><div class="pol"><div style="background-image:url(art/backgrounds/bg_shop.webp)"></div></div><div class="ftitle">Long<br>Overdue</div><div class="fsub">LONG OVERDUE BOOKS<br>WESTHAVEN MALL, LOWER LEVEL</div><div class="aha">AHA!</div></div>`;
     setTimeout(() => {
       const t = document.createElement('div');
       t.className = 'tapc';
@@ -809,7 +809,7 @@ function cutTitle() {
 function cutCal(op) {
   sfx.clock();
   return showCut(
-    `${op.bg ? `<div class="cutbg" style="background-image:url(art/bg_${op.bg}.webp)"></div>` : ''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b ? `<div class="b">${op.b}</div>` : ''}${op.s ? `<div class="s">${op.s}</div>` : ''}${op.cards ? `<div class="cards">${op.cards.map(w => `<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>` : ''}</div>`,
+    `${op.bg ? `<div class="cutbg" style="background-image:url(${artPath(`bg_${op.bg}`)})"></div>` : ''}<div class="slash" style="top:20%;opacity:.85"></div><div class="calbig"><div class="d">${op.d}</div>${op.b ? `<div class="b">${op.b}</div>` : ''}${op.s ? `<div class="s">${op.s}</div>` : ''}${op.cards ? `<div class="cards">${op.cards.map(w => `<div class="card"><div class="p">${por(w)}</div>${NAMES[w]}</div>`).join('')}</div>` : ''}</div>`,
     { tapAfter: 1100 }
   );
 }
@@ -862,7 +862,7 @@ function cutPic(img, cap) {
   i.onload = () => {
     sfx.pick();
     capCut(
-      `<div class="cutbg" style="background-image:url(art/${img}.webp);filter:none;inset:0"></div>`,
+      `<div class="cutbg" style="background-image:url(${artPath(img)});filter:none;inset:0"></div>`,
       cap,
       cap ? 500 : 900
     );
@@ -871,18 +871,18 @@ function cutPic(img, cap) {
     if (cap) stack[stack.length - 1].i -= cap.length;
     next();
   };
-  i.src = `art/${img}.webp`;
+  i.src = `${artPath(img)}`;
   return 'wait';
 }
 function cutPolaroid(img) {
   sfx.polaroid();
-  return showCut(`<div class="polar2"><img src="art/${img || 'polaroid'}.webp" alt=""></div>`, {
+  return showCut(`<div class="polar2"><img src="${artPath(img || 'polaroid')}" alt=""></div>`, {
     tapAfter: 2600
   });
 }
 function cutChTitle(op) {
   cut.hidden = false;
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/${op.bg || 'bg_hall'}.webp)"></div><div class="slash" style="top:36%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(op.n)}</div><div class="slam" style="color:#000;font-size:clamp(26px,calc(var(--vw,1vw)*8),48px)">${slamText(op.title)}</div></div>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(${artPath(op.bg || 'bg_hall')})"></div><div class="slash" style="top:36%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(op.n)}</div><div class="slam" style="color:#000;font-size:clamp(26px,calc(var(--vw,1vw)*8),48px)">${slamText(op.title)}</div></div>`;
   sfx.slam();
   setTimeout(() => {
     const t = document.createElement('div');
@@ -904,7 +904,7 @@ function quickCross() {
   cut.hidden = false;
   sfx.thunk();
   hum(true);
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/x_dooro.webp);animation:qcz 1.5s ease-in both"></div><div class="xw2 go" style="position:absolute;inset:0;animation-delay:1.1s"></div>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/cutscenes/portal/x_dooro.webp);animation:qcz 1.5s ease-in both"></div><div class="xw2 go" style="position:absolute;inset:0;animation-delay:1.1s"></div>`;
   setTimeout(() => {
     hum(false);
     S.flags.monster = true;
@@ -949,7 +949,7 @@ function caught() {
   sfx.caught();
   clearBox();
   cut.hidden = false;
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/backgrounds/bg_hall.webp)"></div><div class="slash" style="top:30%"></div><div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 18px"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText('CAUGHT')}</div><div style="height:22px"></div><div class="opts" style="max-width:320px;margin:0 auto"><button class="opt go" id="cgD">RESTART THE DAY</button><button class="opt" id="cgL">LOAD GAME</button><button class="opt" id="cgM">MAIN MENU</button><button class="opt" id="cgQ">QUIT</button></div></div>`;
   const day = store.get('sg_save_day', null);
   const go = f => () => {
     sfx.pick();
@@ -1018,7 +1018,7 @@ function pickSlot(op) {
   'x_dooro'
 ].forEach(n => {
   const i = new Image();
-  i.src = 'art/' + n + '.webp';
+  i.src = artPath(n);
 });
 let HUM = null;
 function hum(m) {
@@ -1141,9 +1141,9 @@ function cutEnd() {
   const nextIn = !!CHAPTERS[CUR + 1],
     nextReady = nextIn && (CUR + 1 !== 2 || ch2Open());
   cut.hidden = false;
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(E.done)}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(${artPath(E.bg)})"></div><div class="slash" style="top:34%"></div><div style="position:relative;z-index:2"><div class="slam" style="text-shadow:5px 5px 0 #000">${slamText(E.done)}</div><div class="slam" style="color:#000">${slamText('COMPLETE')}</div></div>`;
   setTimeout(() => {
-    cut.innerHTML = `<div class="cutbg" style="background-image:url(art/${E.bg}.webp)"></div><img class="endhero" src="art/${E.hero}.webp" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText(E.next)}</div>
+    cut.innerHTML = `<div class="cutbg" style="background-image:url(${artPath(E.bg)})"></div><img class="endhero" src="${artPath(E.hero)}" alt=""><div style="position:relative;z-index:2;text-align:left;padding:20px 18px;align-self:flex-start;width:100%"><div class="kick">NEXT</div><div class="slam" style="text-align:left;padding:0;margin-top:8px;text-shadow:5px 5px 0 var(--red),9px 9px 0 #000">${slamText(E.next)}</div>
     <div class="board" style="position:static;background:rgba(10,9,14,.82);max-width:300px;margin:18px 0 0;text-align:left;padding:12px 14px;box-shadow:6px 6px 0 var(--red)">
     ${report()}<h3>STAMPS EARNED</h3>${stampsHtml()}<h3>LINES UNCOVERED</h3>${meters()}
     ${nextReady ? '<button class="opt go" id="nextch" style="margin-top:14px;width:100%">CONTINUE</button>' : `<div class="nextch" style="margin-top:14px"${nextIn ? '' : ' aria-disabled="true"'}><button class="opt" id="nextch"${nextIn ? '' : ' disabled'}>CONTINUE</button><span class="soon">COMING SOON</span></div>`}
@@ -1255,7 +1255,7 @@ function openFriends(w) {
   const n = linesOf(ffSel),
     L = FILES[ffSel] || [];
   board.innerHTML = `<h2>Friend files</h2><div class="ftabs">${fr.map(x => `<button class="${x === ffSel ? 'on' : ''}" data-w="${x}">${NAMES[x]}</button>`).join('')}<button disabled>? ? ?</button></div>
-  <div class="ffile"><div class="tab">FILE: ${NAMES[ffSel]}</div><div class="body"><div style="display:flex;gap:14px;align-items:flex-start"><div class="pol"><img class="pi" src="art/d_${ffSel}.webp" alt=""></div><div style="font:13px 'Courier Prime',monospace;padding-top:4px"><div><b>NAME:</b> ${NAMES[ffSel].charAt(0) + NAMES[ffSel].slice(1).toLowerCase()}</div><div style="margin-top:8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#b0263a">${n} OF ${FILE_LEN} LINES UNCOVERED</div></div></div>
+  <div class="ffile"><div class="tab">FILE: ${NAMES[ffSel]}</div><div class="body"><div style="display:flex;gap:14px;align-items:flex-start"><div class="pol"><img class="pi" src="${artPath(`d_${ffSel}`)}" alt=""></div><div style="font:13px 'Courier Prime',monospace;padding-top:4px"><div><b>NAME:</b> ${NAMES[ffSel].charAt(0) + NAMES[ffSel].slice(1).toLowerCase()}</div><div style="margin-top:8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;color:#b0263a">${n} OF ${FILE_LEN} LINES UNCOVERED</div></div></div>
   <div style="border-top:2px solid #b0263a;margin:12px 0 2px"></div>${Array.from({ length: FILE_LEN }, (_, i) => `<div class="row">${i < n && L[i] ? `<span>${L[i]}</span>` : `<i style="width:${[88, 72, 94, 64, 81, 76, 90, 68][i]}%"></i>`}</div>`).join('')}</div></div>
   <button class="opt go" id="cl" style="margin-top:18px;width:100%">CLOSE</button>`;
   board.querySelectorAll('.ftabs button[data-w]').forEach(

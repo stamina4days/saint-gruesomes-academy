@@ -34,7 +34,7 @@ const PORTAL_CHANGE = [
 const portalLoad = () => {
   PORTAL_ART.forEach(n => {
     const i = new Image();
-    i.src = 'art/' + n + '.webp';
+    i.src = artPath(n);
   });
 };
 
@@ -86,7 +86,7 @@ function portalBed(parts) {
 }
 
 /* ---------- shots ---------- */
-const pbg = (img, extra = '') => `<div class="ibg" style="background-image:url(art/${img}.webp)${extra ? ';' + extra : ''}"></div>`;
+const pbg = (img, extra = '') => `<div class="ibg" style="background-image:url(${artPath(img)})${extra ? ';' + extra : ''}"></div>`;
 
 /* ---------- the crossing ---------- */
 portalLoad();
@@ -155,7 +155,7 @@ function cutCross() {
 
   /* 1. the Finder (0 to 2.3s): the needle swings and holds, and the bookstore's sounds start rising */
   const finder = () => {
-    shot(pbg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh" id="pxh"><img src="art/x_hand.webp" alt=""><i class="nd"></i></div>', 'pfinder');
+    shot(pbg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh" id="pxh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'pfinder');
     stars.classList.add('on');
     oldWorld = portalBed([
       ['noise', 450, 0.6],
@@ -205,8 +205,8 @@ function cutCross() {
   /* 5. the slow turn under the door (8.5 to 11.2s); total silence at 10s */
   const tumble = () => {
     const s = shot(
-      `<div class="pwrap"><div class="pdoor"><img src="art/cx_s_door.webp" alt=""></div>` +
-        PORTAL_FALL.map(([w, x, y, wd]) => `<div class="pspr" style="left:${x}%;top:${y}%;width:${wd}%"><img src="art/cx_s_${w}.webp" alt=""></div>`).join('') +
+      `<div class="pwrap"><div class="pdoor"><img src="art/cutscenes/portal/cx_s_door.webp" alt=""></div>` +
+        PORTAL_FALL.map(([w, x, y, wd]) => `<div class="pspr" style="left:${x}%;top:${y}%;width:${wd}%"><img src="${artPath(`cx_s_${w}`)}" alt=""></div>`).join('') +
         '</div>',
       'ptumble'
     );
@@ -267,7 +267,7 @@ function cutCross() {
   };
   /* 7. Tamsin (13.6 to 14.8s): only a green shimmer runs over her, so the window still shows her for the first time */
   const her = () => {
-    const s = shot('<div class="pher"><img src="art/cx_s_tamsin.webp" alt=""><div class="pshim"></div></div>', 'ptumble');
+    const s = shot('<div class="pher"><img src="art/cutscenes/portal/cx_s_tamsin.webp" alt=""><div class="pshim"></div></div>', 'ptumble');
     s.querySelector('.pher').animate([{ transform: 'rotate(-30deg) scale(1)' }, { transform: 'rotate(15deg) scale(1.08)' }], {
       duration: 1200,
       easing: 'linear',
@@ -377,7 +377,7 @@ const HOME_FALL = [
 const HOME_CHANGE = [['sloane', 1], ['beck'], ['rafe', 1], ['tamsin']];
 HOME_ART.forEach(n => {
   const i = new Image();
-  i.src = 'art/' + n + '.webp';
+  i.src = artPath(n);
 });
 function portalHome() {
   const full = !S.flags.homeOnce;
@@ -525,8 +525,8 @@ function portalHome() {
   const tumble = () => {
     const d = full ? 3600 : 2200;
     const s = shot(
-      `<div class="pwrap"><div class="pdoor pdoor-r"><img src="art/rt_s_door.webp" alt=""></div>` +
-        HOME_FALL.map(([w, x, y, wd]) => `<div class="pspr" style="left:${x}%;top:${y}%;width:${wd}%"><img src="art/rt_s_${w}.webp" alt=""></div>`).join('') +
+      `<div class="pwrap"><div class="pdoor pdoor-r"><img src="art/cutscenes/portal/rt_s_door.webp" alt=""></div>` +
+        HOME_FALL.map(([w, x, y, wd]) => `<div class="pspr" style="left:${x}%;top:${y}%;width:${wd}%"><img src="${artPath(`rt_s_${w}`)}" alt=""></div>`).join('') +
         '</div>',
       'ptumble'
     );

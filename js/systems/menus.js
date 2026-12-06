@@ -87,7 +87,7 @@ const startTitle = () => {
   setTimeout(swap, 6000);
 })();
 /* ---------- inventory and handbook ---------- */
-const ICON = id => `<img src="art/i_${id.replace(/ /g, '_')}.webp" alt="">`;
+const ICON = id => `<img src="${artPath(`i_${id.replace(/ /g, '_')}`)}" alt="">`;
 function invItems() {
   const it = [
     {
@@ -193,13 +193,13 @@ const HB = [
   {
     tab: 'HOW TO CROSS',
     pages: [
-      `<h3>HOW TO CROSS A FLOATATION PORTAL</h3><div class="dg cr" style="margin-top:9cqw"><img src="art/hb_cross.webp" alt=""><b>FLOATATION<br>PORTAL</b></div>`
+      `<h3>HOW TO CROSS A FLOATATION PORTAL</h3><div class="dg cr" style="margin-top:9cqw"><img src="art/ui/hb_cross.webp" alt=""><b>FLOATATION<br>PORTAL</b></div>`
     ]
   },
   {
     tab: 'THE FINDER',
     pages: [
-      `<h3>THE FLOAT FINDER</h3><div class="dg"><img src="art/hb_finder.webp" alt=""><b style="left:85%;top:9.6%">CLIP</b><b style="left:83%;top:50.5%">NEEDLE</b><b style="left:83%;top:79.5%">GLASS</b></div>`
+      `<h3>THE FLOAT FINDER</h3><div class="dg"><img src="art/ui/hb_finder.webp" alt=""><b style="left:85%;top:9.6%">CLIP</b><b style="left:83%;top:50.5%">NEEDLE</b><b style="left:83%;top:79.5%">GLASS</b></div>`
     ]
   },
   {
@@ -458,7 +458,7 @@ function lastTime() {
   const L = (S.log || []).slice(-3);
   if (!L.length) return false;
   showCut(
-    `<div class="cutbg" style="background-image:url(art/bg_${curBg}.webp)"></div><div class="ltime"><div class="kick">LAST TIME</div>${L.map(([w]) => `<div class="tl${w ? '' : ' nar'}">${w ? '<b></b>' : ''}<p></p></div>`).join('')}</div>`,
+    `<div class="cutbg" style="background-image:url(${artPath(`bg_${curBg}`)})"></div><div class="ltime"><div class="kick">LAST TIME</div>${L.map(([w]) => `<div class="tl${w ? '' : ' nar'}">${w ? '<b></b>' : ''}<p></p></div>`).join('')}</div>`,
     { tapAfter: 500 }
   );
   cut.querySelectorAll('.tl').forEach((el, i) => {
@@ -707,7 +707,7 @@ function pwMenu(onOk, back) {
 function chapterMenu() {
   const open = ch2Open();
   menuEl.hidden = false;
-  menuEl.innerHTML = `<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${open ? `<button class="chc" id="ch2" style="background-image:url(art/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>` : `<div style="position:relative"><button class="chc lock" id="ch2" style="background-image:url(art/ch2_card.webp);cursor:pointer" aria-label="Chapter Two, coming soon"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></button><span class="soon">COMING SOON</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>04</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>05</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>06</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>07</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>08</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>09</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>10</b><span>???</span><em>COMING SOON</em></div></div><button class="mback">BACK</button>`;
+  menuEl.innerHTML = `<div class="mk">CASE FILES</div><h2>Chapter Select</h2><div class="chs"><button class="chc" id="ch1" style="background-image:url(art/ui/ch1_card.webp)"><span class="chsh"></span><span class="num">01</span><span class="play">PLAY</span><span class="tt"><b>Long Overdue</b><span>WESTHAVEN MALL · LOWER LEVEL</span></span></button>${open ? `<button class="chc" id="ch2" style="background-image:url(art/ui/ch2_card.webp)"><span class="chsh"></span><span class="num">02</span><span class="play">PLAY</span><span class="tt"><b>Transfer Students</b><span>SAINT GRUESOME'S ACADEMY</span></span></button>` : `<div style="position:relative"><button class="chc lock" id="ch2" style="background-image:url(art/ui/ch2_card.webp);cursor:pointer" aria-label="Chapter Two, coming soon"><span class="chsh"></span><span class="num">02</span><span class="tt"><b>???</b><span>LOCATION UNKNOWN</span></span></button><span class="soon">COMING SOON</span></div>`}<div class="chrow"><b>03</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>04</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>05</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>06</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>07</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>08</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>09</b><span>???</span><em>COMING SOON</em></div><div class="chrow"><b>10</b><span>???</span><em>COMING SOON</em></div></div><button class="mback">BACK</button>`;
   menuEl.querySelector('#ch1').onclick = () => {
     sfx.pick();
     closeMenu();

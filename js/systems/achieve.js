@@ -94,7 +94,7 @@ function achNext() {
   achBusy = true;
   const p = document.createElement('div');
   p.className = 'achpop';
-  p.innerHTML = `<span class="ai"><img src="art/${a.img}.webp" alt=""></span><span class="at"><small>ACHIEVEMENT UNLOCKED</small><b>${a.t}</b></span>`;
+  p.innerHTML = `<span class="ai"><img src="${artPath(a.img)}" alt=""></span><span class="at"><small>ACHIEVEMENT UNLOCKED</small><b>${a.t}</b></span>`;
   $('#app').appendChild(p);
   try {
     sfx.bond();
@@ -156,7 +156,7 @@ function achScan(op) {
         if (hasAll('ft', FT_ALL)) unlock('freetime');
       }
     };
-    i.src = `art/${img}.webp`;
+    i.src = `${artPath(img)}`;
     return cp(img, cap);
   };
 }
@@ -191,7 +191,7 @@ function achMenu(back) {
     a => {
       const g = !!GOT[a.id],
         sec = a.hide && !g;
-      return `<div class="ach${g ? ' on' : ''}"><span class="ai">${sec ? '<i>?</i>' : `<img src="art/${a.img}.webp" alt="">`}</span><span class="at"><b>${sec ? '???' : a.t}</b><small>${sec ? 'Keep playing to find this one.' : a.d}</small></span>${g ? '<em>UNLOCKED</em>' : ''}</div>`;
+      return `<div class="ach${g ? ' on' : ''}"><span class="ai">${sec ? '<i>?</i>' : `<img src="${artPath(a.img)}" alt="">`}</span><span class="at"><b>${sec ? '???' : a.t}</b><small>${sec ? 'Keep playing to find this one.' : a.d}</small></span>${g ? '<em>UNLOCKED</em>' : ''}</div>`;
     }
   ).join('')}</div><button class="mback">BACK</button>`;
   menuEl.querySelector('.mback').onclick = () => {
@@ -240,7 +240,7 @@ function bookMenu(back) {
         `<h3>${CH[c]}</h3><div class="sgrid">${BOOK.filter(b => b[2] === c)
           .map(([id, t]) =>
             seenPic(id)
-              ? `<button class="spic" data-id="${id}"><img src="art/${id}.webp" alt=""><span>${t}</span></button>`
+              ? `<button class="spic" data-id="${id}"><img src="${artPath(id)}" alt=""><span>${t}</span></button>`
               : `<div class="spic lock"><i>?</i><span>???</span></div>`
           )
           .join('')}</div>`
@@ -251,7 +251,7 @@ function bookMenu(back) {
       (b.onclick = () => {
         sfx.pick();
         const [id, t] = BOOK.find(x => x[0] === b.dataset.id);
-        menuEl.innerHTML = `<div class="mk">SCRAPBOOK</div><h2>${t}</h2><div class="sview"><img src="art/${id}.webp" alt=""></div><button class="mback">BACK</button>`;
+        menuEl.innerHTML = `<div class="mk">SCRAPBOOK</div><h2>${t}</h2><div class="sview"><img src="${artPath(id)}" alt=""></div><button class="mback">BACK</button>`;
         menuEl.querySelector('.mback').onclick = () => {
           sfx.pick();
           bookMenu(back);
