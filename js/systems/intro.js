@@ -13,9 +13,9 @@
 const INTRO_ART = [
   'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
-  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow1', 'op_shadow2', 'op_shadow3', 'op_shadow4',
+  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', ...Array.from({ length: 13 }, (_, k) => 'op_shadow' + (k + 1)),
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
-  'ch1_mirror', 'op_mirror1', 'op_mirror2', 'op_mirror3', 'op_mirror4',
+  'ch1_mirror', 'op_mirror1', 'op_mirror2', 'op_mirror3', 'op_mirror4', ...Array.from({ length: 14 }, (_, k) => 'op_glass' + (k + 1)),
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
   'op_ink', 'op_run', 'bg_case', 'op_castle', 'bg_hall', 'bg_class', 'bg_dorm', 'op_tease', 'bg_agency'
 ];
@@ -161,20 +161,20 @@ function shotFlash(i) {
   if (i === 2) return;
   shotShadow();
 }
-/* the shadow on the wall, two beats: in profile, she slowly turns toward the camera and smiles.
-   The frames come close together and each one fades in over the whole gap before the next, so the turn reads as one smooth motion;
-   the grin holds to the end. */
-const SHADOW_AT = [0, 0.28, 0.52, 0.76];
-const SHADOW_FADE = 0.26;
+/* the shadow on the wall, two beats: in profile, she turns toward the camera and smiles.
+   Thirteen frames (op_shadow1 to 13, the four drawn poses with in-betweens) play like animation, about 30 a second,
+   after a short hold on the profile; the grin holds to the end. */
+const SHADOW_N = 13,
+  SHADOW_HOLD = 0.4,
+  SHADOW_STEP = 33;
 function shotShadow() {
-  const s = introShot(`<div class="ibg ishw">${SHADOW_AT.map((t, k) => ibg('op_shadow' + (k + 1), k ? 'opacity:0' : '')).join('')}</div>`, 'iflash');
+  const s = introShot(`<div class="ibg ishw">${Array.from({ length: SHADOW_N }, (_, k) => ibg('op_shadow' + (k + 1), k ? 'opacity:0' : '')).join('')}</div>`, 'iflash');
   const w = s.querySelector('.ishw'),
     frames = [...w.querySelectorAll('.ibg')];
   w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 2 * INTRO_FLASH_MS, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   introGlitch();
-  SHADOW_AT.slice(1).forEach((t, k) =>
-    introT(t * BEAT, () => frames[k + 1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: SHADOW_FADE * BEAT, easing: 'linear', fill: 'forwards' }))
-  );
+  /* each frame covers the one before it, so there's never a gap between them */
+  frames.slice(1).forEach((f, k) => introT(SHADOW_HOLD * BEAT + k * SHADOW_STEP, () => (f.style.opacity = 1)));
 }
 /* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
    down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera starts a slow push in that never stops: the close-ups
@@ -183,17 +183,16 @@ function shotWindow() {
   const s = introShot(ibg('ch1_mirror', 'transform-origin:60% 51%'), 'imirror');
   s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'linear', fill: 'forwards' });
 }
-/* the last beats before the team, through the music's break: closer on the window, told in four pictures and a frame of black.
-   Her reflection smiles at her (op_mirror1), the light in the hall dims and the reflection starts to laugh (op_mirror2), the light dies
-   to total darkness, the reflection's claws come up in the dark (op_mirror3), and then lightning lights her up, sinister and glowing (op_mirror4).
-   Each frame is [name, picture]; 'black' is a frame of complete darkness. The pictures carry the storm, so nothing is drawn over them. */
-const MIRROR = [
-  ['stare', 'op_mirror1'],
-  ['dim', 'op_mirror2'],
-  ['black', ''],
-  ['dark', 'op_mirror3'],
-  ['grin', 'op_mirror4']
-];
+/* the last beats before the team, through the music's break: closer on the window, told in pictures and a frame of black.
+   Her reflection smiles at her (op_mirror1); the light in the hall dims and the reflection starts to laugh, in nine in-between frames
+   (op_glass1 to 9) that also carry the camera across to the dim picture's framing (op_mirror2); the light dies to total darkness;
+   the reflection's claws come up in the dark (op_mirror3); and the lightning swells in over five more in-betweens (op_glass10 to 14)
+   until it lights her up, sinister and glowing (op_mirror4).
+   Each frame is [name, picture]; 'black' is a frame of complete darkness. The pictures carry the storm, so nothing is drawn over them.
+   The in-betweens play like animation, about 30 a second, each one covering the one before it. */
+const GLASS = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => ['glass' + (from + k), 'op_glass' + (from + k)]);
+const MIRROR = [['stare', 'op_mirror1'], ...GLASS(1, 9), ['dim', 'op_mirror2'], ['black', ''], ['dark', 'op_mirror3'], ...GLASS(10, 14), ['grin', 'op_mirror4']];
+const MIRROR_STEP = 31;
 function shotMirror() {
   const s = introShot(
     `<div class="ibg imw" style="transform-origin:74% 51%">${MIRROR.map(([, n], k) =>
@@ -208,11 +207,15 @@ function shotMirror() {
     show = n => frames.forEach((f, k) => {
       f.getAnimations().forEach(x => x.cancel());
       f.style.opacity = MIRROR[k][0] === n ? 1 : 0;
-    });
+    }),
+    /* flip through the frames from one name to another, one every MIRROR_STEP ms, starting at ms */
+    flip = (ms, a, b) => {
+      for (let k = at(a); k <= at(b); k++) introT(ms + (k - at(a)) * MIRROR_STEP, () => (frames[k].style.opacity = 1));
+    };
   /* the push carries on from the window shot at the same speed, then speeds up on the lightning */
   w.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1.24)' }], { duration: 4 * BEAT, easing: 'linear', fill: 'forwards' });
   /* the break: the hall dims and the reflection laughs */
-  introT(BEAT, () => fade('dim', 0.5 * BEAT));
+  flip(BEAT, 'glass1', 'dim');
   /* the light dies to nothing */
   introT(2.9 * BEAT, () => fade('black', 0.3 * BEAT));
   /* in the dark, her claws come up */
@@ -221,6 +224,8 @@ function shotMirror() {
     frames[at('dark')].style.opacity = 0;
     fade('dark', 0.5 * BEAT);
   });
+  /* the lightning swells in, landing on the beat */
+  flip(4 * BEAT - 5 * MIRROR_STEP, 'glass10', 'glass14');
   /* lightning: every snake and her glowing eyes, turned on Tamsin */
   introT(4 * BEAT, () => {
     show('grin');
