@@ -1,7 +1,9 @@
 /* Staging: who stands where in each scene, kept apart from the script so the chapters stay easy to read and edit.
    Each entry names a line (the start of its text, a clock time for {t:'cal'}, or the first sparkle's id for {t:'explore'})
    and the sprite steps to run just before it.
-   Nothing is added to the chapters themselves, so saves and checkpoints are unaffected. A line that can't be found is skipped.
+   Lines are matched as they play, so this also works for scenes the script builds on the spot, like the suspect interviews.
+   Nothing is added to the chapters themselves, so saves and checkpoints are unaffected. A line that never plays does nothing.
+   'partner' stands for whichever friend Tamsin brought along to an interview.
    Sprite steps are the ones in sprites.js: {t:'sprite', w, pose, x, h, y, flip}, {t:'sprite', w, off:true}, and {t:'nosprites'}.
    CONTENTS (search for the dashed headings)
      the framing
@@ -35,37 +37,36 @@ const STAGE = {
     { at: 'And the gate by the door?', ops: [stg('rafe', 6)] },
     { at: 'Every book in this store has a tag in its spine.', ops: [stg('beck', 7)] },
     /* looking around the shop: the room is clear for the sparkles */
-    { explore: 'case', ops: [{ t: 'nosprites' }] }
+    { explore: 'case', ops: [{ t: 'nosprites' }] },
+    /* the suspect interviews: the partner stands on the left, turned toward the suspect on the right */
+    { at: "She had a pen behind each ear and a third in her hand", ops: [stg('partner', 1, 40, { flip: true })] },
+    { at: "If you're raising money for summer camp", ops: [stg('partner', 3)] },
+    { at: "When there's no forced lock and no alarm", ops: [stg('partner', 6)] },
+    { at: 'Wren was sixteen and had a college sweatshirt on', ops: [stg('partner', 1, 40, { flip: true })] },
+    { at: 'I know how it looks.', ops: [stg('partner', 6)] },
+    { at: "For five years I've offered Augustine a fair price", ops: [stg('partner', 7, 40, { flip: true })] },
+    { at: 'I walk this mall every evening for my knees.', ops: [stg('partner', 1)] }
   ]
 };
 
 /* ---------- matching lines to steps ---------- */
 {
-  const staged = new WeakMap();
-  const walk = (ops, list) => {
-    if (!Array.isArray(ops)) return;
-    ops.forEach(op => {
-      if (!op || typeof op !== 'object') return;
-      const hit = list.find(
-        e =>
-          (e.at && typeof op.x === 'string' && op.t !== 'cal' && op.x.startsWith(e.at)) ||
-          (e.cal && op.t === 'cal' && op.x === e.cal) ||
-          (e.explore && op.t === 'explore' && op.spots && op.spots[0] && op.spots[0].id === e.explore)
-      );
-      if (hit && !staged.has(op)) staged.set(op, hit.ops);
-      walk(op.ops, list);
-      walk(op.el, list);
-      if (Array.isArray(op.o)) op.o.forEach(c => walk(c && c.ops, list));
-    });
-  };
-  Object.keys(STAGE).forEach(n => {
-    const ch = CHAPTERS[n];
-    if (ch) walk(ch, STAGE[n]);
-  });
+  const hits = (e, op) =>
+    (e.at && typeof op.x === 'string' && op.t !== 'cal' && op.x.startsWith(e.at)) ||
+    (e.cal && op.t === 'cal' && op.x === e.cal) ||
+    (e.explore && op.t === 'explore' && op.spots && op.spots[0] && op.spots[0].id === e.explore);
+  const who = s => (s.w === 'partner' ? (S.partner ? Object.assign({}, s, { w: S.partner }) : null) : s);
   const ex = exec;
   exec = function (op, frame) {
-    const steps = op && staged.get(op);
-    if (steps) steps.forEach(s => ex(s, frame));
+    const list = typeof CUR !== 'undefined' && STAGE[CUR];
+    if (list && op && typeof op === 'object')
+      list.forEach(e => {
+        if (hits(e, op))
+          e.ops.forEach(s => {
+            const step = who(s);
+            if (step) ex(step, frame);
+          });
+      });
     return ex(op, frame);
   };
 }
