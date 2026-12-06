@@ -148,7 +148,7 @@ function shotClosing() {
     })
   );
   introT(7.5 * BEAT, () => {
-    const s = introShot(ibg('bg_shopnight', 'background-position:40% 50%'));
+    const s = introShot(ibg('bg_shopnight', 'background-position:60% 50%'));
     /* the light snaps off with a click on the fourth beat, and the dark shop fades to black */
     s.querySelector('.ibg').animate(
       [{ filter: 'brightness(1)', transform: 'scale(1.06)' }, { filter: 'brightness(1)', offset: 0.777 }, { filter: 'brightness(.14)', offset: 0.79 }, { filter: 'brightness(0)', transform: 'scale(1)' }],
