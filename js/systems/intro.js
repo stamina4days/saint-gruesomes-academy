@@ -13,7 +13,7 @@
 const INTRO_ART = [
   'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
-  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', ...Array.from({ length: 13 }, (_, k) => 'op_shadow' + (k + 1)),
+  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', ...Array.from({ length: 15 }, (_, k) => 'op_shadow' + (k + 1)),
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
   'ch1_mirror', 'op_mirror1', 'op_mirror2', 'op_mirror3', 'op_mirror4', ...Array.from({ length: 14 }, (_, k) => 'op_glass' + (k + 1)),
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
@@ -162,9 +162,9 @@ function shotFlash(i) {
   shotShadow();
 }
 /* the shadow on the wall, two beats: in profile, she turns toward the camera and smiles.
-   Thirteen frames (op_shadow1 to 13, the four drawn poses with in-betweens) play like animation, about 30 a second,
+   Fifteen frames (op_shadow1 to 15, the four drawn poses with in-betweens; the last turn into the grin is the biggest move, so it has five) play like animation, about 30 a second,
    after a short hold on the profile; the grin holds to the end. */
-const SHADOW_N = 13,
+const SHADOW_N = 15,
   SHADOW_HOLD = 0.4,
   SHADOW_STEP = 33;
 function shotShadow() {
