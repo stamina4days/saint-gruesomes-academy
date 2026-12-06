@@ -13,7 +13,7 @@
 const INTRO_ART = [
   'bg_shopnight', 'x_hand', 'x_needle', 'rt_finder', 'cx_line', 'rt_open', 'cx_step',
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
-  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow', 'op_lake',
+  'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow1', 'op_shadow2', 'op_shadow3', 'op_shadow4',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
   'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
@@ -135,7 +135,7 @@ function shotChar([w, name, wide]) {
   [h, m].forEach(l => l.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: d, fill: 'forwards', easing: 'ease-out' }));
   introT(d * 0.75, introGlitch);
 }
-/* the four beats into the drop: the carpet splits and falls on both sides, the shadow, the lake, and the fall */
+/* the four beats into the drop: the carpet splits and falls on both sides, the shadow turns and smiles (two beats), and the fall */
 const FLASHES = [0, 1, 2, 3];
 function shotFlash(i) {
   if (i === 0) {
@@ -157,13 +157,22 @@ function shotFlash(i) {
     introT((3 * BEAT) / 4, () => introFall('cx', BEAT / 4, 20));
     return;
   }
-  const s = introShot(ibg(i === 1 ? 'op_shadow' : 'op_lake'), 'iflash');
-  s.querySelector('.ibg').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
-    duration: INTRO_FLASH_MS,
-    easing: 'cubic-bezier(.2,.9,.2,1)',
-    fill: 'forwards'
-  });
+  /* the second beat is the shadow's too, so nothing new comes in */
+  if (i === 2) return;
+  shotShadow();
+}
+/* the shadow on the wall, two beats: in profile, she slowly turns toward the camera and smiles.
+   Each frame fades into the next so the turn reads like animation; the grin holds to the end. */
+const SHADOW_AT = [0, 0.5, 0.85, 1.2];
+function shotShadow() {
+  const s = introShot(`<div class="ibg ishw">${SHADOW_AT.map((t, k) => ibg('op_shadow' + (k + 1), k ? 'opacity:0' : '')).join('')}</div>`, 'iflash');
+  const w = s.querySelector('.ishw'),
+    frames = [...w.querySelectorAll('.ibg')];
+  w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 2 * INTRO_FLASH_MS, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   introGlitch();
+  SHADOW_AT.slice(1).forEach((t, k) =>
+    introT(t * BEAT, () => frames[k + 1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, easing: 'ease-in-out', fill: 'forwards' }))
+  );
 }
 /* two beats on the whole window, zooming in on the reflection, before the close-up */
 function shotWindow() {
