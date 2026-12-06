@@ -87,7 +87,7 @@ const SCRIPT2=[
  N("Beck slapped both hands on top of his head and found them there, tall and pointed and covered in the same sandy fur as his hair."),
  N("Rafe touched the two short horns curling out of his own hair, very carefully, the way you'd press on a bruise to see if it still hurt."),
  N("A pair of black wings had grown out of the back of Sloane's blazer, and the tips hung almost to her knees."),
- N("Dark feathers had grown along the back of Sloane's neck and out from under her sleeves, but she didn't reach for them. She was watching the Finder in her palm, and its needle pointed back the way we'd come."),
+ N("Dark feathers ran along the back of her neck and out from under her sleeves, but she didn't reach for them. She was watching the Finder in her palm, and its needle pointed back the way we'd come."),
  Sy('sloane',"We stay together, we don't talk to anybody we don't have to, and we're back through that door by eleven."),
  {t:'choice',o:[
   {l:'"What if somebody asks who we are?"',ops:[Sy('sloane',"Then I'll answer. You just nod and agree."),BD('sloane')]},
@@ -209,7 +209,7 @@ const SCRIPT2=[
   {l:'"What would you do if the shop closed?"',ops:[Sy('wren',"Find out who bought it and ask them to keep me. It's the only bookstore in Westhaven."),BD('wren')]},
   {l:'"Have you found any more stamps?"',ops:[Sy('wren',"One this morning, in a book about knots. Mr. Pryce made me put it on the stack with the others.")]}],doneLabel:'Wrap up'},
  {t:'bg',id:'comics'},{t:'clearp'},{t:'cal',x:'WED 4:30 PM'},{t:'cutin',w:'dax'},
- MEET('dax',N("Dax was taping a HALF OFF sign to the inside of his window.")),
+ MEET('dax',N("Dax was taping a HALF OFF sign to the bargain bin by his window.")),
  Sy('dax',"I've been in this mall twenty years. Every shop that's ever had a light under a door either got better or got gone."),{t:'set',k:'metDax'},
  N("Every grown-up in the mall had seen a line of blue light under a door at least once, but without a Finder, none of them could ever open one. When a shop with a light like that didn't have us, sooner or later it closed for good."),
  /* Wednesday evening: free time, then the stakeout at closing (the mini-game is in js/systems/stakeout.js) */
