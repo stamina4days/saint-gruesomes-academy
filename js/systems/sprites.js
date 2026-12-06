@@ -3,11 +3,14 @@
    At Saint Gruesome's the monster-form sprites are used instead, named sp_<who>_m_<pose>.webp (sp_beck_m_2).
    Script steps it adds:
      {t:'sprite', w:'beck', pose:2, x:70}   puts Beck's pose 2 in the scene, centered 70% of the way across the background.
-                                            Optional: h (height, as a share of the screen, 0 to 100, default 64),
+                                            Optional: h (height, as a share of the screen, default 64; over 100 stands them
+                                            close to the camera), y (how far their feet sit above the bottom, default 3;
+                                            below zero crops them at the knees or waist, the way a visual novel does),
                                             flip:true (faces the other way). If Beck is already standing there,
                                             he changes pose in place unless a new x is given.
      {t:'sprite', w:'beck', off:true}       takes Beck out of the scene
      {t:'nosprites'}                        clears everyone
+   While a character's cut-in portrait is on screen ({t:'cutin'}), their sprite steps out, and it comes back on {t:'clearp'}.
    Sprites leave the scene on their own when the background changes, and come back when a save is loaded.
    A missing sprite file is skipped, the same as a missing picture.
    CONTENTS (search for the dashed headings)
@@ -50,7 +53,8 @@ const SPR_LIGHT = {
   piproom: 'brightness(.65) saturate(.85)'
 };
 /* ---------- drawing the sprites ---------- */
-let sprLayer = null;
+let sprLayer = null,
+  sprHide = null;
 function sprEl() {
   if (!sprLayer || !sprLayer.isConnected) {
     sprLayer = document.createElement('div');
@@ -82,8 +86,11 @@ function sprDraw() {
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     e.style.left = s.x + '%';
     e.style.height = s.h + '%';
+    e.style.bottom = (s.y != null ? s.y : 3) + '%';
     e.style.filter = SPR_LIGHT[curBg] || '';
     e.classList.toggle('flip', !!s.flip);
+    /* while someone's big cut-in portrait is up, their sprite steps out so they aren't on screen twice */
+    e.classList.toggle('gone', sprHide === s.w);
   });
 }
 /* ---------- the script steps ---------- */
@@ -102,6 +109,7 @@ function sprDraw() {
             pose: op.pose || 1,
             x: op.x != null ? op.x : old ? old.x : 50,
             h: op.h || (old && old.h) || 64,
+            y: op.y != null ? op.y : old && old.y != null ? old.y : 3,
             flip: op.flip != null ? !!op.flip : old ? old.flip : false
           };
         if (old) S.spr[i] = s;
@@ -116,6 +124,14 @@ function sprDraw() {
       return;
     }
     if (op && op.t === 'bg') S.spr = [];
+    if (op && op.t === 'cutin') {
+      sprHide = op.w;
+      sprDraw();
+    }
+    if (op && op.t === 'clearp' && sprHide) {
+      sprHide = null;
+      sprDraw();
+    }
     return ex(op, frame);
   };
 }
