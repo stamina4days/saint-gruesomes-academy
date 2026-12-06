@@ -155,36 +155,20 @@ function shotClosing() {
 }
 /* ---------- the rescue ---------- */
 /* the last shot before the title, seven beats: a glimpse of a rescue later in the story, on a cliff above a broken rope bridge.
-   It's a short video (op_rescue.mp4, slowed to fill the seven beats), not a picture: the camera pans across it from Sloane carrying
-   Tamsin over to Rafe and Beck on the rock, then everything cuts to black for a beat before the title.
-   op_rescue.webp is its first frame, shown underneath while the video loads (and behind the strip on a computer). */
-const IRESCUE_SRC = 'art/cutscenes/opening/op_rescue.mp4';
-const irescue = document.createElement('video');
-irescue.src = IRESCUE_SRC;
-irescue.muted = true;
-irescue.playsInline = true;
-irescue.setAttribute('playsinline', '');
-irescue.preload = 'auto';
-irescue.className = 'irv';
-irescue.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:15% 50%;z-index:2';
-INTRO_ART.push('op_rescue');
+   op_rescue is a wide picture, so the camera pans slowly across it on a phone, from Sloane carrying Tamsin over to Rafe and Beck
+   on the rock, pushing in a little as it goes, then everything cuts to black for a beat before the title. */
 function shotRescue() {
-  const s = introShot(ibg('op_rescue', 'background-position:15% 50%'), 'iflash');
-  s.appendChild(irescue);
-  try {
-    irescue.currentTime = 0;
-    const p = irescue.play();
-    if (p && p.catch) p.catch(() => {});
-  } catch (e) {}
-  const pan = [{ objectPosition: '15% 50%' }, { objectPosition: '85% 50%' }];
-  irescue.animate(pan, { duration: 7 * BEAT, easing: 'ease-in-out', fill: 'forwards' });
-  s.querySelector('.ibg').animate([{ backgroundPosition: '15% 50%' }, { backgroundPosition: '85% 50%' }], { duration: 7 * BEAT, easing: 'ease-in-out', fill: 'forwards' });
+  const s = introShot(ibg('op_rescue', 'background-position:36% 50%;transform-origin:50% 50%'), 'iflash');
+  s.querySelector('.ibg').animate(
+    [
+      { backgroundPosition: '36% 50%', transform: 'scale(1)' },
+      { backgroundPosition: '78% 50%', transform: 'scale(1.08)' }
+    ],
+    { duration: 7 * BEAT, easing: 'ease-in-out', fill: 'forwards' }
+  );
   introGlitch();
   /* everything goes dark for a beat before the title */
-  introT(7 * BEAT, () => {
-    irescue.pause();
-    introShot('', 'iblack');
-  });
+  introT(7 * BEAT, () => introShot('', 'iblack'));
 }
 /* ---------- the desktop backdrop ---------- */
 /* on a computer the tall shots play in a strip down the middle: behind it, a blurred, darkened copy of each shot fills the sides */
@@ -220,7 +204,6 @@ function shotRescue() {
   };
   endIntro = function () {
     if (introOn) store.set('sg_intro_seen', true);
-    irescue.pause();
     end();
   };
 }

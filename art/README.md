@@ -9,5 +9,3 @@ Upload pictures anywhere in this folder. The sorter moves each one into the fold
 - cutscenes/portal/ for cx_, rt_, and x_
 - items/ for i_ and ov_
 - ui/ for tg_, hb_, menu_, paper_, stamp, and the chapter cards
-
-Videos are not sorted: upload them straight into the folder the game looks in (the opening's rescue clip lives in cutscenes/opening/).
