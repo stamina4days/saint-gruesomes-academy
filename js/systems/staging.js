@@ -29,6 +29,9 @@ const STAGE = {
     { at: 'Pack up. We leave in ten.', ops: [stg('sloane', 5)] },
     /* packing up: the room is clear so every sparkle can be seen */
     { cal: 'MON 3:45 PM', ops: [{ t: 'nosprites' }] },
+    /* the lower level: the three of them by the escalators, then the room clears for the sparkles */
+    { at: 'We still had five minutes, so Sloane let us look around', ops: [stg('beck', 1, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 6, 64)] },
+    { explore: 'desk', ops: [{ t: 'nosprites' }] },
     /* Long Overdue Books: meeting Mr. Pryce (he has no full-body sprite yet, so he's in his talking portrait) */
     { at: 'A tall man in a brown cardigan was waiting for us', ops: [stg('sloane', 1, 36, { h: 104 }), stg('beck', 1, 50), stg('rafe', 1, 64)] },
     { at: "We're the After Hours Agency. Our ages are irrelevant.", ops: [stg('sloane', 3)] },
