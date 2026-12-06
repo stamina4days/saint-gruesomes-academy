@@ -45,7 +45,14 @@ const STAGE = {
     { at: 'Wren was sixteen and had a college sweatshirt on', ops: [stg('partner', 1, 40, { flip: true })] },
     { at: 'I know how it looks.', ops: [stg('partner', 6)] },
     { at: "For five years I've offered Augustine a fair price", ops: [stg('partner', 7, 40, { flip: true })] },
-    { at: 'I walk this mall every evening for my knees.', ops: [stg('partner', 1)] }
+    { at: 'I walk this mall every evening for my knees.', ops: [stg('partner', 1)] },
+    /* the food court: Sloane splits the team into pairs */
+    { at: "We split into pairs and meet back at the shop at nine.", ops: [stg('beck', 1, 36), stg('sloane', 5, 50, { h: 104 }), stg('rafe', 1, 64)] },
+    /* the free hour: Sloane heads back to the agency on her own */
+    { at: 'I have invoices to send at the agency.', ops: [stg('sloane', 3, 50, { h: 104 })] },
+    /* the Quarter Moon: Mr. Odell waves them in (Sloane is at the agency) */
+    { at: 'The After Hours Agency! Put your money away.', ops: [stg('beck', 2, 42), stg('rafe', 4, 58)] },
+    { explore: 'rally', ops: [{ t: 'nosprites' }] }
   ]
 };
 
