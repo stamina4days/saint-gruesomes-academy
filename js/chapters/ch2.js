@@ -213,7 +213,7 @@ const SCRIPT2=[
  Sy('dax',"I've been in this mall twenty years. Every shop that's ever had a light under a door either got better or got gone."),{t:'set',k:'metDax'},
  N("Every grown-up in the mall had seen a line of blue light under a door at least once, but without a Finder, none of them could ever open one. When a shop with a light like that didn't have us, sooner or later it closed for good."),
  /* Wednesday evening: free time, then the stakeout at closing (the mini-game is in js/systems/stakeout.js) */
- {t:'calflip',bg:'food',d:'WED',b:'FREE TIME',s:'6:00 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'WED 6:00 PM'},
+ {t:'calflip',bg:'food',d:'WED',b:'FREE TIME',s:'8:00 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'WED 8:00 PM'},
  {t:'choice',o:[
   {l:'Eat dinner with Beck at the food court',ops:[{t:'pic',img:'ft_ch2_eve_beck'},N("Beck ordered two corn dogs and a slushie, then spent the whole meal explaining why corn dogs didn't count as hotdogs."),BD('beck')]},
   {l:'Watch the sun go down with Rafe',ops:[{t:'pic',img:'ft_ch2_eve_rafe'},N("Rafe sat on the wall at the top of the parking deck and sketched the sun going down behind the water tower, and he let me shade in the sky."),BD('rafe')]},
