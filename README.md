@@ -63,6 +63,7 @@ Styles (`css/`)
 
 The engine (`js/engine/`)
 - `display.js`: screen detection and fit
+- `assets.js`: where every picture, song, and sound effect lives, looked up by name (written automatically, see below)
 - `core.js`: game state, library cards, friend files, and character names
 - `sound.js`: sound effects, character voices, and music
 - `art.js`: backgrounds, portraits, talking frames, and scene overlays
@@ -88,6 +89,26 @@ Menus and extras (`js/systems/`)
 Everything else
 - `sw.js` and `manifest.webmanifest`: home-screen install and offline play
 - `icons/`: the app icon, browser icons, and the picture shown when the link is shared
-- `art/`: backgrounds, portraits and talking frames, cutscene art, scene pictures, and item icons
 - `music/`: the background tracks and Case Closed, the chapter-end theme
-- `sfx/`: the sound effects (MP3s named in `js/systems/sounds.js`)
+- `tools/sort_assets.py` and `.github/workflows/assets.yml`: keep the art and sound folders sorted and the file lists up to date (see below)
+
+## Art and sound folders
+
+Pictures (`art/`)
+- `characters/<name>/`: everyone's talking frames (`d_`), small portraits (`p_`), and monster-form talking frames (`m_`), one folder per character
+- `backgrounds/`: every room and place (`bg_`)
+- `scenes/`: free-time pictures (`ft_`), case Polaroids, and other full-screen story pictures
+- `cutscenes/opening/` and `cutscenes/portal/`: the opening motion comic (`op_`) and the portal crossing and trip home (`cx_`, `rt_`, `x_`)
+- `items/`: item icons (`i_`) and objects placed in scenes (`ov_`)
+- `ui/`: menus, the handbook, the title screen, and chapter cards
+
+Sound effects (`sfx/`)
+- `ambient/`: background sound (`amb_`)
+- `ui/`: menu sounds (`ui_`)
+- `story/`: everything else
+
+### Adding or replacing a file
+
+Upload new pictures straight into `art/` and new sound effects straight into `sfx/`. A minute or two later, GitHub sorts each one into its folder by the start of its name, adds it to the game's file lists, and updates the offline download, so nothing else needs to change. Uploading a file with the same name as one already in the game replaces the old one.
+
+The game asks for files by name only, never by folder, so files can move between folders without breaking anything. The folder rules are at the top of `tools/sort_assets.py`. A picture whose name doesn't match a rule stays wherever it was uploaded and still works.
