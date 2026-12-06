@@ -1,0 +1,55 @@
+/* The splash's loading line and tap prompt (js/systems/preload.js). The stamp itself is styled in game.css. */
+
+/* the loading line under the name: fills as the intro and Chapter One load, then fades out */
+#splash .sp-load {
+  width: 180px;
+  height: 2px;
+  margin-top: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  opacity: 0;
+  animation: spFade 0.5s 2.05s ease forwards;
+  transition: opacity 0.4s;
+}
+#splash .sp-load i {
+  display: block;
+  height: 100%;
+  background: #e0182d;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+#splash.ready .sp-load {
+  animation: none;
+  opacity: 0;
+}
+/* the tap prompt waits for the loading (game.css would otherwise fade it in on a timer) */
+#splash .sp-tap {
+  animation: none;
+  opacity: 0;
+  /* the letter spacing trails after the last letter, so this keeps the words centered */
+  padding-left: 0.3em;
+}
+/* once everything is loaded: the stamp thumps once and the prompt fades in and slowly breathes */
+#splash.ready .sp-tap {
+  animation:
+    spFade 0.6s 0.25s ease forwards,
+    spPulse 2.4s 0.85s ease-in-out infinite;
+}
+#splash.ready .sp-box {
+  animation: spThump 0.4s ease-out;
+}
+html.noshake #splash.ready .sp-box {
+  animation: none;
+}
+@keyframes spThump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

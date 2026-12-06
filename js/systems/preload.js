@@ -1,0 +1,55 @@
+/* The splash does the loading: while the AHA! stamp is up, the intro's pictures load first, then the title music and everything
+   Chapter One uses, so nothing pops in late once the game starts. The red line under the name fills as they arrive.
+   When it's full (and the stamp has finished landing), the stamp thumps once and TAP TO OPEN THE CASE fades in.
+   A tap works at any time: it never waits for the loading, which carries on behind the intro.
+   If loading is slow, the prompt shows anyway after READY_BY ms so nobody thinks the game is frozen. */
+(function () {
+  const sp = $('#splash');
+  if (!sp) return;
+  const bar = sp.querySelector('.sp-load i'),
+    art = ASSET_PATHS.art,
+    /* pictures only Chapter Two uses: these load later, when they're needed */
+    CH2_ONLY = /^(sp_\w+_m_\d|m_|ft_ch2_|ch2_|d_(gloam|linen|ottoline|pip)|p_(gloam|linen|ottoline|pip|gorgon)|bg_(piproom|dorm_dawn|stacks|atrium)|pip_sketch)/,
+    first = [...new Set(INTRO_ART)].filter(n => art[n]),
+    rest = Object.keys(art).filter(n => !CH2_ONLY.test(n) && !first.includes(n)),
+    queue = [...first, ...rest],
+    total = queue.length + 1,
+    keep = [],
+    STAMP_DONE = 2600,
+    READY_BY = 10000,
+    PARALLEL = 8,
+    t0 = Date.now();
+  let got = 0,
+    loaded = false,
+    shown = false;
+  const ready = () => {
+    if (shown || !document.body.contains(sp)) return;
+    shown = true;
+    sp.classList.add('ready');
+  };
+  const tick = () => {
+    got++;
+    if (bar) bar.style.transform = `scaleX(${got / total})`;
+    if (got >= total && !loaded) {
+      loaded = true;
+      setTimeout(ready, Math.max(0, STAMP_DONE - (Date.now() - t0)));
+    }
+  };
+  const next = () => {
+    const n = queue.shift();
+    if (!n) return;
+    const i = new Image();
+    i.onload = i.onerror = () => {
+      tick();
+      next();
+    };
+    i.src = artPath(n);
+    keep.push(i);
+  };
+  for (let k = 0; k < PARALLEL; k++) next();
+  fetch(musicPath('title'))
+    .then(r => r.blob())
+    .catch(() => {})
+    .then(tick);
+  setTimeout(ready, READY_BY);
+})();
