@@ -167,7 +167,9 @@ function shotFlash(i) {
    after a short hold on the profile; the grin holds to the end. */
 const SHADOW_N = 15,
   SHADOW_HOLD = 0.4,
-  SHADOW_STEP = 33;
+  SHADOW_STEP = 33,
+  /* the patch of light that stays on: the lamp above her and her shadow on the wall (on the screen, after the picture is cropped to fit) */
+  SHADOW_LIT = { r: '36% 42%', at: '80% 36%' };
 function shotShadow() {
   const s = introShot(`<div class="ibg ishw">${Array.from({ length: SHADOW_N }, (_, k) => ibg('op_shadow' + (k + 1), k ? 'opacity:0' : '')).join('')}</div>`, 'iflash');
   const w = s.querySelector('.ishw'),
@@ -176,6 +178,17 @@ function shotShadow() {
   introGlitch();
   /* each frame covers the one before it, so there's never a gap between them */
   frames.slice(1).forEach((f, k) => introT(SHADOW_HOLD * BEAT + k * SHADOW_STEP, () => (f.style.opacity = 1)));
+  /* on the grin, the other lights in the hall stutter and go out; only the lamp over her stays on */
+  const dark = document.createElement('div');
+  dark.className = 'ibg';
+  dark.style.cssText = `opacity:0;background:radial-gradient(ellipse ${SHADOW_LIT.r} at ${SHADOW_LIT.at}, transparent 0%, transparent 42%, rgba(0,0,0,.86) 100%)`;
+  w.appendChild(dark);
+  introT(SHADOW_HOLD * BEAT + (SHADOW_N - 1) * SHADOW_STEP + 60, () =>
+    dark.animate(
+      OPT.flash ? [{ opacity: 0 }, { opacity: 0.6, offset: 0.15 }, { opacity: 0.1, offset: 0.3 }, { opacity: 0.75, offset: 0.5 }, { opacity: 0.35, offset: 0.62 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 0.45 * BEAT, easing: 'linear', fill: 'forwards' }
+    )
+  );
 }
 /* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
    down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera pushes in and lands exactly on the first close-up:
