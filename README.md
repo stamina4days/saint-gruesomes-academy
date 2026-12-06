@@ -81,6 +81,7 @@ Menus and extras (`js/systems/`)
 - `intro.js`: the opening motion comic (styles in `css/intro.css`)
 - `intro_cast.js`: the side cast in the opening, its sound hits, and the one-tap skip after the first viewing (styles in `css/intro_cast.css`)
 - `music_room.js`: the Music Room in Extras
+- `stakeout.js`: the stakeout mini-game in Chapter Two, hiding from Mr. Pruitt's flashlight at closing time
 - `portal.js`: the floatation portal crossing and the trip home (styles in `css/portal.css`)
 - `sounds.js`: the recorded sound effects and background sound, with the coded sounds as a backup for any file that isn't there
 

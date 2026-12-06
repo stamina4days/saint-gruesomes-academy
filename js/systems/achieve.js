@@ -211,6 +211,10 @@ const BOOK = [
   ['ft_ch2_rafe', 'Go with Rafe to Second Printing Comics', 2],
   ['ft_ch2_sloane', 'Walk with Sloane to pay the rent', 2],
   ['ft_ch2_shop', 'Help out at Long Overdue Books', 2],
+  ['ft_ch2_eve_beck', 'Eat dinner with Beck at the food court', 2],
+  ['ft_ch2_eve_rafe', 'Watch the sun go down with Rafe', 2],
+  ['ft_ch2_eve_sloane', 'Help Sloane with the agency money', 2],
+  ['ft_ch2_eve_dax', "Dig through Dax's half-off bin", 2],
   ['pip_sketch', "Rafe's sketch of Pip", 2],
   ['polaroid_sticker', 'The price sticker', 2]
 ];
