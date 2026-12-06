@@ -31,7 +31,7 @@ const INTERVIEW={
   Sy('abernathy',"I walk this mall every evening for my knees. Last Tuesday his lights were still on at half past nine."),
   {t:'ask',o:[{l:'"Was anybody inside?"',ops:[Sy('abernathy',"The window glare was too bright to see, and I don't press my nose to glass."),CL('Lights on after closing')]},
     {l:'"Would you still buy the Greaves book?"',ops:[Sy('abernathy',"Tonight, if he'd let me."),CL('Abernathy wants the Greaves book')]},
-    ...(sk('book')?[{l:'"Why that book, out of all of them?"',ops:[Sy('abernathy',"My wife read it to me the winter we were married, one ghost a night. Her copy fell apart years ago, and Augustine's is the only other one I've ever seen."),{t:'stamp',k:'read'}]}]:[])],doneLabel:'Wrap up'}]
+    ...(sk('book')?[{l:'"Why that book, out of all of them?"',ops:[Sy('abernathy',"My wife read it to me the winter we were married, one ghost a night. Her copy fell apart years ago, and Augustine's is the only other one I've ever seen."),{t:'stamp',k:'book'}]}]:[])],doneLabel:'Wrap up'}]
 };
 
 /* ---------- Card Questions ---------- */
@@ -88,6 +88,9 @@ const CH_POSSIBLE={1:ch1Possible};
 {const bb=$('#bb'),open=bb.onclick;bb.onclick=()=>{open();const f=CH_POSSIBLE[CUR],c=f&&board.querySelector('.ccount');if(c)c.textContent=c.textContent.replace(/OF \d+/,'OF '+f())}}
 {const base=report;report=function(){const h=base(),f=CH_POSSIBLE[CUR];return f?h.replace(/(<span>Clues found<\/span><b>)(\d+) of \d+/,(m,a,n)=>`${a}${n} of ${f()}`):h}}
 /* ---------- the script ---------- */
+/* the shop can't be left until the case is understood: the stamps, the gate test, and how the case opens (no forced lock, or the spare key) */
+const SHOP_KEY=()=>S.clues.includes('Spare key in the register')||S.clues.includes('No forced lock');
+const SHOP_DONE=()=>!!S.flags.stamps&&S.clues.includes('The gate works')&&SHOP_KEY();
 const SCRIPT=[
  /* Scene 1 */
  {t:'title'},{t:'bg',id:'agency'},{t:'cal',x:'MON 3:40 PM'},
@@ -174,8 +177,10 @@ const SCRIPT=[
      {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]},
      {l:'"Are the stamps only in the expensive books?"',ops:[Sy('pryce',"No, they're in anything. Cookbooks. A dog-training guide. Last week it was a crossword collection."),N('Rafe wrote something down.'),CL('Stamps in cheap books, thefts in expensive ones'),{t:'stamp',k:'book'}]},
      {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for twenty-five years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
-  {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},N('I taped the inside cover of every stamped book on the stack, and Rafe counted them out loud: nine.')]}
- ],exit:{l:'Talk to Mr. Pryce',c:()=>!!S.flags.stamps}},
+  {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},N('I taped the inside cover of every stamped book on the stack, and Rafe counted them out loud: nine.')]},
+  {id:'askkey',l:'Ask Mr. Pryce',p:[84,58],c:()=>S.flags.stamps&&!SHOP_KEY(),ops:[{t:'ask',hint:'Ask Mr. Pryce.',o:[
+    {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]}],doneLabel:"That's all for now"}]}
+ ],exit:{l:'Talk to Mr. Pryce',c:SHOP_DONE}},
  {t:'cutin',w:'sloane',side:'left'},
  Sy('sloane',"Once we take your case, consider it solved. You're just waiting for a result and an invoice."),
  Sy('sloane',"I'll decide after tonight if we're taking the case or not."),
