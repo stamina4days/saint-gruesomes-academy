@@ -2,12 +2,13 @@
    (one full phrase of the song) between the team and the montage. This makes the intro about 60 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
    the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 46, both sides 46 to 60, closing time 60 to 72,
-   the run, the case, the castle, the school, and the tease 72 to 84, the arched door 84 to 91, title 92, fade 96
+   the run, the case, the castle, the school, and the tease 72 to 84, the rescue 84 to 91, title 92, fade 96
    CONTENTS (search for the dashed headings)
      art
      the Case Board
      both sides
      closing time
+     the rescue
      the title stamp
      the desktop backdrop
      skipping
@@ -157,6 +158,39 @@ function shotClosing() {
     introT(3.5 * BEAT, () => ihit('ui_tap', 1.6));
   });
 }
+/* ---------- the rescue ---------- */
+/* the last shot before the title, seven beats: a glimpse of a rescue later in the story, on a cliff above a broken rope bridge.
+   It's a short video (op_rescue.mp4, slowed to fill the seven beats), not a picture: the camera pans across it from Sloane carrying
+   Tamsin over to Rafe and Beck on the rock, then everything cuts to black for a beat before the title.
+   op_rescue.webp is its first frame, shown underneath while the video loads (and behind the strip on a computer). */
+const IRESCUE_SRC = 'art/cutscenes/opening/op_rescue.mp4';
+const irescue = document.createElement('video');
+irescue.src = IRESCUE_SRC;
+irescue.muted = true;
+irescue.playsInline = true;
+irescue.setAttribute('playsinline', '');
+irescue.preload = 'auto';
+irescue.className = 'irv';
+irescue.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:15% 50%;z-index:2';
+INTRO_ART.push('op_rescue');
+function shotRescue() {
+  const s = introShot(ibg('op_rescue', 'background-position:15% 50%'), 'iflash');
+  s.appendChild(irescue);
+  try {
+    irescue.currentTime = 0;
+    const p = irescue.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  const pan = [{ objectPosition: '15% 50%' }, { objectPosition: '85% 50%' }];
+  irescue.animate(pan, { duration: 7 * BEAT, easing: 'ease-in-out', fill: 'forwards' });
+  s.querySelector('.ibg').animate([{ backgroundPosition: '15% 50%' }, { backgroundPosition: '85% 50%' }], { duration: 7 * BEAT, easing: 'ease-in-out', fill: 'forwards' });
+  introGlitch();
+  /* everything goes dark for a beat before the title */
+  introT(7 * BEAT, () => {
+    irescue.pause();
+    introShot('', 'iblack');
+  });
+}
 /* ---------- the title stamp ---------- */
 /* the title's LONG OVERDUE stamp thumps down two beats in */
 {
@@ -200,6 +234,7 @@ function shotClosing() {
   };
   endIntro = function () {
     if (introOn) store.set('sg_intro_seen', true);
+    irescue.pause();
     end();
   };
 }
@@ -220,10 +255,7 @@ introRun = function () {
   at(46, shotSides);
   at(60, shotClosing);
   at(72, shotMontage);
-  at(84, shotArrive);
-  at(86, shotReach);
-  at(87, shotGrab);
-  at(88, shotOpenDoor);
+  at(84, shotRescue);
   at(92, shotTitle);
   at(96, () => endIntro());
 };
