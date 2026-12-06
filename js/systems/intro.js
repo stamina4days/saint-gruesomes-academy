@@ -177,11 +177,31 @@ function shotShadow() {
   frames.slice(1).forEach((f, k) => introT(SHADOW_HOLD * BEAT + k * SHADOW_STEP, () => (f.style.opacity = 1)));
 }
 /* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
-   down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera starts a slow push in that never stops: the close-ups
-   are framed like this picture without Beck, so the push carries straight on through them (one steady zoom, never out and back in). */
+   down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera pushes in and lands exactly on the first close-up:
+   op_mirror1 is a piece of ch1_mirror (its pixel u sits at MIRROR_IN.at + MIRROR_IN.k * u in ch1_mirror), so the push is worked out
+   from the screen size to end on that framing, at the scale and origin shotMirror starts from. The cut is invisible, and the push
+   eases into the same speed shotMirror carries on at, so it reads as one shot. */
+const MIRROR_IN = { wide: [788, 1400], close: [788, 1707], k: 0.605, at: [115.3, 201.5], scale: 1.08, origin: [0.74, 0.51] };
 function shotWindow() {
-  const s = introShot(ibg('ch1_mirror', 'transform-origin:60% 51%'), 'imirror');
-  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'linear', fill: 'forwards' });
+  const el = introOn.el,
+    W = el.clientWidth,
+    H = el.clientHeight,
+    M = MIRROR_IN,
+    /* how each picture sits on the screen (background-size: cover, centered) */
+    fit = ([iw, ih]) => {
+      const k = Math.max(W / iw, H / ih);
+      return { k, d: [(W - iw * k) / 2, (H - ih * k) / 2] };
+    },
+    a = fit(M.wide),
+    b = fit(M.close),
+    s = (M.scale * b.k) / (a.k * M.k),
+    /* the origin that makes the wide picture, at scale s, line up with the close-up at its starting scale and origin */
+    o = [0, 1].map(i => {
+      const O2 = M.origin[i] * (i ? H : W);
+      return (O2 * (1 - M.scale) + M.scale * b.d[i] - s * (a.d[i] + a.k * M.at[i])) / (1 - s);
+    });
+  const sh = introShot(ibg('ch1_mirror', `transform-origin:${o[0]}px ${o[1]}px`), 'imirror');
+  sh.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: `scale(${s})` }], { duration: 2 * BEAT, easing: 'cubic-bezier(.45,0,.55,.9)', fill: 'forwards' });
 }
 /* the last beats before the team, through the music's break: closer on the window, told in pictures and a frame of black.
    Her reflection smiles at her (op_mirror1); the light in the hall dims and the reflection starts to laugh, in nine in-between frames
