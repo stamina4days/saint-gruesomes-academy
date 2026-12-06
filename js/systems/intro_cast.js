@@ -76,8 +76,10 @@ function shotBoard() {
   whip(4, 5.5, 1);
 }
 /* ---------- both sides ---------- */
-/* both sides, fourteen beats: one pair every two and a half beats (about a second and a half), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
-   sliding in from the right on black, crossing at the slash; then all eight line up on either side of it.
+/* both sides, fourteen beats, like the character cuts in an anime opening: the eight side characters burst in one at a time,
+   a beat and a quarter each, alternating the mall (on red) and Saint Gruesome's (on black and violet). Each one punches in big,
+   cropped off the edge of the frame, over speed lines and halftone dots, with their name running huge up the far side.
+   Then all eight line up on either side of the slash, with two dark ??? silhouettes standing behind each row for the cast still to come.
    The mall pictures sit low enough that the slash cuts them off, so none of their bottom edges show. */
 const ISIDES = [
   ['pryce', 'gloam'],
@@ -85,6 +87,7 @@ const ISIDES = [
   ['wren', 'ottoline'],
   ['abernathy', 'pip']
 ];
+const ICAST_BEATS = 1.25;
 const inm = w => (typeof CARDN !== 'undefined' && CARDN[w]) || NAMES[w];
 /* a side character's picture with its blink and open-mouth frames stacked on top, so they can blink on a beat (as in the game) */
 const iface = (w, cls, style = '') =>
@@ -96,31 +99,55 @@ function iblink(el, t) {
     setTimeout(() => el.classList.remove('blink'), 130);
   });
 }
+/* a cast member still to come: a dark full-body shape with a question mark (horns on the school side). It stands tall enough
+   that the slash (or the bottom of the screen) cuts it off, the same way it cuts off everyone in front of it */
+const isil = (school, style) =>
+  `<div class="isil${school ? ' isil-s' : ''}" style="${style}"><svg viewBox="0 0 100 230" aria-hidden="true">` +
+  (school ? '<path d="M37 18 L30 0 L44 12 Z M63 18 L70 0 L56 12 Z"/>' : '') +
+  '<ellipse cx="50" cy="26" rx="15" ry="18"/><path d="M43 40 L57 40 L58 50 C74 52 84 58 86 72 L90 130 L80 132 L76 92 L72 132 L74 230 L54 230 L50 150 L46 230 L26 230 L28 132 L24 92 L20 132 L10 130 L14 72 C16 58 26 52 42 50 Z"/>' +
+  '<text x="50" y="35" text-anchor="middle">?</text></svg></div>';
 function shotSides() {
-  const s = introShot(`<div class="isw"><div class="iside itop"></div><div class="iside ibot"></div><div class="islash"></div></div>`, 'isides');
-  const [top, bot] = s.querySelectorAll('.iside');
-  const slide = (el, from) => el.animate([{ transform: `translateX(${from}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 0.3 * BEAT, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
-  ISIDES.forEach(([m, a], k) =>
-    introT(2.5 * k * BEAT, () => {
-      top.innerHTML = `${iface(m, 'ipair')}<div class="iname isn"><span>${inm(m)}</span></div>`;
-      bot.innerHTML = `${iface(a, 'ipair')}<div class="iname isn"><span>${inm(a)}</span></div>`;
-      const fm = top.querySelector('.iface'),
-        fa = bot.querySelector('.iface');
-      slide(fm, -70);
-      slide(fa, 70);
-      /* each blinks once while their names are up, a beat apart; Pip grins instead */
-      iblink(fm, 1);
-      if (a === 'pip') introT(1.5 * BEAT, () => fa.classList.add('grin'));
-      else iblink(fa, 2);
-      if (k) introGlitch();
+  /* the eight solo cuts, mall and school in turn */
+  const order = ISIDES.flatMap(([m, a]) => [[m, 0], [a, 1]]);
+  order.forEach(([w, school], k) =>
+    introT(k * ICAST_BEATS * BEAT, () => {
+      const left = k % 2 === 0,
+        s = introShot(
+          `<div class="icw2"><div class="ispd"></div><div class="ihalf"></div><div class="ibig">${inm(w)}</div>` +
+            iface(w, 'ihero', left ? 'left:-24%' : 'right:-24%') +
+            `<div class="iname isn2"><span>${inm(w)}</span></div></div>`,
+          `icast ${school ? 'icast-s' : 'icast-m'} ${left ? 'icast-l' : 'icast-r'}`
+        ),
+        hero = s.querySelector('.ihero'),
+        d = ICAST_BEATS * BEAT;
+      /* punch in from the side, then a slow push for the rest of the cut */
+      hero.animate(
+        [
+          { transform: `translateX(${left ? -28 : 28}%) scale(1.18)`, opacity: 0 },
+          { transform: 'none', opacity: 1, offset: 0.22 },
+          { transform: 'scale(1.05)' }
+        ],
+        { duration: d, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }
+      );
+      s.querySelector('.ibig').animate([{ transform: 'translateY(18%)' }, { transform: 'translateY(-6%)' }], { duration: d, easing: 'ease-out', fill: 'forwards' });
+      s.querySelector('.ispd').animate([{ transform: 'scale(1.3) rotate(-4deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: d, easing: 'ease-out', fill: 'forwards' });
+      if (w === 'pip') introT(0.6 * BEAT, () => hero.classList.add('grin'));
+      else iblink(hero, 0.7);
+      introGlitch();
     })
   );
+  /* the lineup: everyone on either side of the slash, with two silhouettes still to come on each side */
   introT(10 * BEAT, () => {
+    const s = introShot(`<div class="isw"><div class="iside itop"><div class="ihalf"></div></div><div class="iside ibot"><div class="ihalf"></div></div><div class="islash"></div></div>`, 'isides');
+    const [top, bot] = s.querySelectorAll('.iside');
     introGlitch();
+    /* the silhouettes stand in a row behind, between the faces; the eight stand in front where they always have */
+    const back = side =>
+      [14, 50].map((x, k) => isil(side, `left:${x}%;--d:${k * 0.25 * BEAT}ms;bottom:${side ? 0 : 30}%`)).join('');
     const row = (side, ws) =>
-      ws.map((w, k) => iface(w, 'irow', `left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${40 + 2 * k}%`}`)).join('');
-    top.innerHTML = row(0, ISIDES.map(p => p[0]));
-    bot.innerHTML = row(1, ISIDES.map(p => p[1]));
+      ws.map((w, k) => iface(w, 'irow', `left:${-6 + 22 * k}%;--d:${(k + 1) * 0.125 * BEAT}ms${side ? '' : `;bottom:${40 + 2 * k}%`}`)).join('');
+    top.insertAdjacentHTML('beforeend', back(0) + row(0, ISIDES.map(p => p[0])));
+    bot.insertAdjacentHTML('beforeend', back(1) + row(1, ISIDES.map(p => p[1])));
     s.querySelectorAll('.irow').forEach((f, k) => iblink(f, 1 + [0, 0.5, 0.25, 0.75][k % 4]));
     s.querySelector('.isw').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: 4 * BEAT, easing: 'ease-in', fill: 'forwards' });
     introT(2 * BEAT, introGlitch);

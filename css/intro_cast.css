@@ -137,6 +137,139 @@
   bottom: 0;
   animation: slam 0.25s var(--d) both;
 }
+.isil {
+  position: absolute;
+  width: 36%;
+  bottom: 0;
+  animation: slam 0.25s var(--d) both;
+}
+/* cast still to come: dark shapes with a question mark */
+.isil svg {
+  display: block;
+  width: 100%;
+  fill: #000;
+  opacity: 0.82;
+}
+.isil text {
+  font: 400 22px Anton, sans-serif;
+  fill: var(--red);
+}
+.isil-s svg {
+  fill: #2a1d3a;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(160, 110, 255, 0.55));
+}
+.isil-s text {
+  fill: #c9a8ff;
+}
+.isides .ihalf {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.22) 1.3px, transparent 1.8px) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(160deg, #000 0%, transparent 60%);
+  mask: linear-gradient(160deg, #000 0%, transparent 60%);
+}
+.isides .ibot .ihalf {
+  background-image: radial-gradient(circle, rgba(170, 120, 255, 0.16) 1.3px, transparent 1.8px);
+  -webkit-mask: linear-gradient(340deg, #000 0%, transparent 60%);
+  mask: linear-gradient(340deg, #000 0%, transparent 60%);
+}
+
+/* ---------- the solo cuts: one character at a time, anime-opening style ---------- */
+.icast .icw2 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.icast-m .icw2 {
+  background: radial-gradient(ellipse at 30% 60%, #ff3a4c 0%, var(--red) 45%, #7a0610 100%);
+}
+.icast-s .icw2 {
+  background: radial-gradient(ellipse at 70% 60%, #3b2457 0%, #1a1224 50%, #07050b 100%);
+}
+/* speed lines burst out from behind the character */
+.icast .ispd {
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(0, 0, 0, 0.2) 0deg 1.4deg, transparent 1.4deg 6deg);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 18%, #000 55%);
+  mask: radial-gradient(circle at 50% 50%, transparent 18%, #000 55%);
+}
+.icast-s .ispd {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(170, 120, 255, 0.16) 0deg 1.4deg, transparent 1.4deg 6deg);
+}
+.icast-l .ispd {
+  left: -55%;
+  right: -5%;
+}
+.icast-r .ispd {
+  left: -5%;
+  right: -55%;
+}
+.icast .ihalf {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.28) 1.4px, transparent 1.9px) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(to top, #000 0%, transparent 55%);
+  mask: linear-gradient(to top, #000 0%, transparent 55%);
+}
+.icast-s .ihalf {
+  background-image: radial-gradient(circle, rgba(170, 120, 255, 0.2) 1.4px, transparent 1.9px);
+}
+/* the name, huge and outlined, running up the far side */
+.icast .ibig {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  writing-mode: vertical-rl;
+  font: 400 clamp(90px, calc(var(--vw, 1vw) * 30), 220px)/0.9 Anton, sans-serif;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  text-align: center;
+}
+.icast-l .ibig {
+  right: -2%;
+}
+.icast-r .ibig {
+  left: -2%;
+  transform: rotate(180deg);
+}
+.icast-s .ibig {
+  -webkit-text-stroke-color: rgba(201, 168, 255, 0.45);
+}
+.iface.ihero {
+  position: absolute;
+  bottom: 0;
+  width: 128%;
+  filter: drop-shadow(0 0 0 #000) drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.45));
+}
+.icast-s .iface.ihero {
+  filter: drop-shadow(0 0 14px rgba(160, 110, 255, 0.45));
+}
+.iname.isn2 {
+  top: 8%;
+  bottom: auto;
+  z-index: 4;
+}
+.icast-l .iname.isn2 {
+  left: auto;
+  right: 5%;
+  transform: rotate(-6deg);
+}
+.icast-r .iname.isn2 {
+  left: 5%;
+}
+.iname.isn2 span {
+  font-size: clamp(32px, calc(var(--vw, 1vw) * 10), 56px);
+  animation-delay: 0.08s;
+}
+.icast-s .iname.isn2 span {
+  background: #fff;
+  color: #15121b;
+  box-shadow: 8px 8px 0 #6d3fb0;
+}
 
 /* ---------- closing time: a place in the mall, its owner on a red band across the bottom ---------- */
 .iclose .icband {
