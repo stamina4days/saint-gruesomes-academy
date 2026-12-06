@@ -190,6 +190,7 @@ const SCRIPT=[
  {t:'slot',cal:'MON 5:00 PM'},{t:'slot',cal:'MON 7:00 PM'},
  SEQ([{t:'calflip',bg:'food',d:'MON',b:'FREE TIME',s:'8:00 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'MON 8:00 PM'},
   N("The second interview ended a little before eight, which left almost an hour, and Sloane said we could spend it however we liked as long as we were back at the shop by nine."),
+  Sy('sloane',"I have invoices to send at the agency. Don't make me come looking for you."),
   {t:'choice',o:[
    {l:'Late games at the Quarter Moon',ops:[{t:'bg',id:'arcade'},{t:'clearp'},
      N("The Quarter Moon's orange sign was the brightest thing on the second level, and every machine inside was lit and running at once, with a line at the prize counter that reached halfway to the door."),
