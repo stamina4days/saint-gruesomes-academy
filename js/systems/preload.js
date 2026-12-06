@@ -3,13 +3,28 @@
    When it's full (and the stamp has finished landing), the stamp thumps once and TAP TO OPEN THE CASE fades in.
    A tap works at any time: it never waits for the loading, which carries on behind the intro.
    If loading is slow, the prompt shows anyway after READY_BY ms so nobody thinks the game is frozen. */
+/* pictures only Chapter Two uses: these load later, during the first crossing at the end of Chapter One */
+const CH2_ONLY = /^(sp_\w+_m_\d|m_|ft_ch2_|ch2_|d_(gloam|linen|ottoline|pip)|p_(gloam|linen|ottoline|pip|gorgon)|bg_(piproom|dorm_dawn|stacks|atrium)|pip_sketch)/;
+/* Chapter Two's pictures and the school music, loaded quietly (portal.js calls this when the first crossing starts) */
+let ch2Loading = null;
+function loadChapterTwo() {
+  if (ch2Loading) return;
+  ch2Loading = Object.keys(ASSET_PATHS.art)
+    .filter(n => CH2_ONLY.test(n))
+    .map(n => {
+      const i = new Image();
+      i.src = artPath(n);
+      return i;
+    });
+  fetch(musicPath('school'))
+    .then(r => r.blob())
+    .catch(() => {});
+}
 (function () {
   const sp = $('#splash');
   if (!sp) return;
   const bar = sp.querySelector('.sp-load i'),
     art = ASSET_PATHS.art,
-    /* pictures only Chapter Two uses: these load later, when they're needed */
-    CH2_ONLY = /^(sp_\w+_m_\d|m_|ft_ch2_|ch2_|d_(gloam|linen|ottoline|pip)|p_(gloam|linen|ottoline|pip|gorgon)|bg_(piproom|dorm_dawn|stacks|atrium)|pip_sketch)/,
     first = [...new Set(INTRO_ART)].filter(n => art[n]),
     rest = Object.keys(art).filter(n => !CH2_ONLY.test(n) && !first.includes(n)),
     queue = [...first, ...rest],

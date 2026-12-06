@@ -5,7 +5,8 @@
    catches a green shimmer, so the window still shows her for the first time. They land upright in front of a closed
    door, and the player opens it.
    This is the {t:'cross'} step (cutCross). Styles are in css/portal.css.
-   Double tap to skip, except at the door, where one tap opens it. Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
+   Double tap to skip, except at the door, where one tap opens it. The very first time it plays on a device it can't be skipped
+   (not even with SKIP on), because Chapter Two's pictures and music load behind it (loadChapterTwo in preload.js). Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
    CONTENTS (search for the dashed headings)
      art
      sound
@@ -89,6 +90,8 @@ function portalBed(parts) {
 const pbg = (img, extra = '') => `<div class="ibg" style="background-image:url(${artPath(img)})${extra ? ';' + extra : ''}"></div>`;
 
 /* ---------- the crossing ---------- */
+/* set once the first crossing has played on this device (after that it can be skipped) */
+const CROSSED_KEY = 'sg_crossed';
 portalLoad();
 function cutCross() {
   musicStop();
@@ -96,12 +99,19 @@ function cutCross() {
   spotsEl.innerHTML = '';
   panelEl.innerHTML = '';
   portalLoad();
+  /* the first crossing on this device plays all the way through while Chapter Two loads */
+  let first = false;
+  try {
+    first = !localStorage.getItem(CROSSED_KEY);
+  } catch (e) {}
+  if (first && typeof loadChapterTwo === 'function') loadChapterTwo();
   cut.hidden = false;
   cut.innerHTML = '<div class="px"><div class="xm" id="pxm"></div><div class="pxskip">' + SKIP_LABEL + '</div></div>';
   const root = cut.querySelector('.px'),
     stars = root.querySelector('#pxm'),
     skipTag = root.querySelector('.pxskip'),
     timers = [];
+  if (first) skipTag.style.display = 'none';
   let done = false,
     waiting = false,
     opening = false,
@@ -333,6 +343,9 @@ function cutCross() {
     hum(false);
     cut.hidden = true;
     cut.innerHTML = '';
+    try {
+      localStorage.setItem(CROSSED_KEY, '1');
+    } catch (e) {}
     next();
   };
 
@@ -353,9 +366,9 @@ function cutCross() {
     root.addEventListener('click', () => {
       if (opening) return;
       if (waiting) open();
-      else skipTap();
+      else if (!first) skipTap();
     });
-    if (skipping) end();
+    if (skipping && !first) end();
   }, 700);
   return 'wait';
 }
