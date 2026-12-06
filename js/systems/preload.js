@@ -1,6 +1,6 @@
 /* The splash does the loading: while the AHA! stamp is up, the intro's pictures load first, then the title music and everything
-   Chapter One uses, so nothing pops in late once the game starts. The red line under the name fills as they arrive.
-   When it's full (and the stamp has finished landing), the stamp thumps once and TAP TO OPEN THE CASE fades in.
+   Chapter One uses, so nothing pops in late once the game starts.
+   The ink rising in LOADING shows how far it has got. When it's full (and the stamp has finished landing), the stamp thumps once and TAP TO OPEN THE CASE fades in.
    A tap works at any time: it never waits for the loading, which carries on behind the intro.
    If loading is slow, the prompt shows anyway after READY_BY ms so nobody thinks the game is frozen. */
 /* pictures only Chapter Two uses: these load later, during the first crossing at the end of Chapter One */
@@ -23,7 +23,7 @@ function loadChapterTwo() {
 (function () {
   const sp = $('#splash');
   if (!sp) return;
-  const bar = sp.querySelector('.sp-load i'),
+  const lvl = sp.querySelector('.sp-level'),
     art = ASSET_PATHS.art,
     first = [...new Set(INTRO_ART)].filter(n => art[n]),
     rest = Object.keys(art).filter(n => !CH2_ONLY.test(n) && !first.includes(n)),
@@ -44,9 +44,11 @@ function loadChapterTwo() {
   };
   const tick = () => {
     got++;
-    if (bar) bar.style.transform = `scaleX(${got / total})`;
+    /* the ink climbs from just under the letters (116) to just over them (40) */
+    if (lvl) lvl.style.setProperty('--lvl', 116 - 76 * (got / total) + 'px');
     if (got >= total && !loaded) {
       loaded = true;
+      sp.classList.add('full');
       setTimeout(ready, Math.max(0, STAMP_DONE - (Date.now() - t0)));
     }
   };

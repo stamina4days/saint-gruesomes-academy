@@ -1,25 +1,66 @@
 /* The splash's loading line and tap prompt (js/systems/preload.js). The stamp itself is styled in game.css. */
 
-/* the loading line under the name: fills as the intro and Chapter One load, then fades out */
-#splash .sp-load {
-  width: 180px;
-  height: 2px;
-  margin-top: 22px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
+/* LOADING in thick hollow letters under the name: ink drips down into the word and fills it from the bottom as the intro and
+   Chapter One load, like the extra ink from the stamp draining into it. The fill level is set by preload.js. */
+#splash .sp-ink {
+  width: min(300px, 78vw);
+  height: auto;
+  margin-top: 4px;
+  overflow: visible;
   opacity: 0;
   animation: spFade 0.5s 2.05s ease forwards;
   transition: opacity 0.4s;
 }
-#splash .sp-load i {
-  display: block;
-  height: 100%;
-  background: #e0182d;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease-out;
+#splash .sp-word {
+  fill: none;
+  stroke: #e0182d;
+  stroke-width: 3.6;
+  stroke-linejoin: round;
 }
-#splash.ready .sp-load {
+#splash .sp-level {
+  /* empty: the wave sits just under the letters; full: above them */
+  transform: translateY(var(--lvl, 116px));
+  transition: transform 0.35s ease-out;
+}
+#splash .sp-wave {
+  fill: #e0182d;
+  animation: spSlosh 1.6s linear infinite;
+}
+@keyframes spSlosh {
+  to {
+    transform: translateX(150px);
+  }
+}
+#splash .sp-drip {
+  fill: #e0182d;
+  opacity: 0;
+  transform: translate(var(--x), 2px);
+  animation: spDrip 1.8s var(--d) cubic-bezier(0.55, 0, 0.9, 0.5) infinite;
+}
+@keyframes spDrip {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x), 2px) scale(0.6, 0.9);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(var(--x), 6px) scale(1.2, 1.6);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(var(--x), 56px) scale(1.25, 1.9);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), 62px) scale(2, 0.4);
+  }
+}
+#splash.ready .sp-ink {
+  animation: none;
+  opacity: 0;
+}
+#splash.full .sp-drip {
   animation: none;
   opacity: 0;
 }

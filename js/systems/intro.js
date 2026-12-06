@@ -7,6 +7,7 @@
      art and timing
      shots
      playing and skipping
+     keeping time with the music
      every visit */
 
 /* ---------- art and timing ---------- */
@@ -361,6 +362,60 @@ function dblSkip(label, onSkip) {
     }, 1500);
   };
 }
+/* ---------- keeping time with the music ---------- */
+/* The big cuts follow the music itself, not a stopwatch: sound.js starts the title track 0.03 s into the file, and the moment it does,
+   Mus.t0 records where the song's 0:00 falls on the audio clock. Each cut then waits until that beat is actually coming out of the
+   speaker (getOutputTimestamp allows for the delay on phones and Bluetooth headphones) and lands on the next screen frame.
+   Replaying the intro restarts the song, so the two always start together. With the music off, the cuts fall back to plain timers. */
+{
+  let src = Mus.src;
+  Object.defineProperty(Mus, 'src', {
+    get: () => src,
+    set(v) {
+      src = v;
+      Mus.t0 = v && AC ? AC.currentTime - 0.03 : null;
+    }
+  });
+}
+/* where the song is now, as heard (in seconds on the audio clock) */
+function heardNow() {
+  const a = AC;
+  if (a.getOutputTimestamp) {
+    const ts = a.getOutputTimestamp();
+    if (ts && ts.contextTime > 0) return ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+  }
+  return a.currentTime - (a.outputLatency || a.baseLatency || 0);
+}
+/* run fn on beat b of the intro (beat 0 is the song's second beat, 215 ms + one beat in) */
+function introCue(b, fn) {
+  const o = introOn;
+  if (!o.clock) return introT(INTRO_START + b * BEAT, fn);
+  o.cues.push({ t: o.clock + (INTRO_START + b * BEAT) / 1000, fn });
+  if (o.cues.length > 1) return;
+  let last = heardNow(),
+    lastAt = performance.now();
+  (function tick() {
+    if (introOn !== o) return;
+    const now = heardNow() + 0.008,
+      at = performance.now();
+    /* if the audio clock stops moving (the phone paused the sound), the rest of the cuts go back to plain timers */
+    if (now - 0.008 !== last) {
+      last = now - 0.008;
+      lastAt = at;
+    } else if (at - lastAt > 400) {
+      o.clock = 0;
+      o.cues.splice(0).forEach(c => introT(Math.max(0, (c.t - last) * 1000), c.fn));
+      return;
+    }
+    while (o.cues.length) {
+      o.cues.sort((x, y) => x.t - y.t);
+      if (o.cues[0].t > now) break;
+      o.cues.shift().fn();
+      if (introOn !== o) return;
+    }
+    if (o.cues.length) requestAnimationFrame(tick);
+  })();
+}
 function introT(ms, fn) {
   const o = introOn;
   o.timers.push(
@@ -382,21 +437,24 @@ function playIntro(onDone) {
   el.className = 'intro';
   el.innerHTML = `<div class="iskip">${SKIP_LABEL}</div>`;
   $('#app').appendChild(el);
-  introOn = { el, timers: [], onDone };
+  introOn = { el, timers: [], onDone, cues: [], clock: 0 };
   el.addEventListener('click', dblSkip(el.querySelector('.iskip'), () => endIntro()));
   /* start on the song's first beat: wait for the title track to begin playing (up to 3 seconds, or right away with music off) */
   const me = introOn,
     t0 = Date.now();
   (function wait() {
     if (introOn !== me) return;
-    if (Mus.src || soundMode < 2 || Date.now() - t0 > 3000) introRun();
+    if (Mus.src && Mus.t0 != null) {
+      me.clock = Mus.t0;
+      introRun();
+    } else if (soundMode < 2 || !AC || Date.now() - t0 > 3000) introRun();
     else setTimeout(wait, 15);
   })();
 }
 /* the short schedule, without the side cast: intro_cast.js replaces it with the full one (see its header for every shot's beat).
    Sloane lands on the bass drop at 12, and the reflection at 30 to 36 is the song's break, with the lights dying to black just before 34 and the lightning on 34. */
 function introRun() {
-  const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
+  const at = introCue;
   at(0, shotInk);
   at(2, shotFinder);
   at(4, shotLine);
