@@ -23,7 +23,7 @@ const INTRO_ART = [
 const INTRO_CAST = [
   ['sloane', 'SLOANE', 1],
   ['beck', 'BECK'],
-  ['rafe', 'RAFE', 1],
+  ['rafe', 'RAFE'],
   ['tamsin', 'TAMSIN']
 ];
 const BEAT = 60000 / 97,
