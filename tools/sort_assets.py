@@ -5,9 +5,9 @@ GitHub runs this automatically (see .github/workflows/assets.yml) whenever art, 
 It can also be run by hand from the top folder of the game: python3 tools/sort_assets.py
 
 What it does:
-  1. Moves any picture uploaded straight into art/ (or any sound uploaded straight into sfx/) into its folder,
-     based on the start of its name (see the rules below). A file with the same name as one already in a folder
-     replaces it, so uploading a new d_beck.webp into art/ swaps out the old one.
+  1. Moves any picture uploaded into art/ (or any sound uploaded into sfx/) into its folder, based on the start of
+     its name (see the rules below), even if it was uploaded into the wrong folder. A file with the same name as one
+     already in a folder replaces it, so uploading a new d_beck.webp swaps out the old one.
   2. Writes js/engine/assets.js, the list the game uses to find every file by name.
   3. Writes the offline list in sw.js, and changes its cache name whenever any picture or song changes,
      so players always get the newest art.
@@ -89,20 +89,21 @@ notes = []
 
 
 def sort_top(top, exts, folder_for):
-    """Move files sitting directly in top/ into their folders."""
+    """Move every file that isn't in its folder into it: files uploaded straight into top/,
+    and files uploaded into the wrong folder. The misplaced copy is the newer upload, so it replaces the one already in place."""
     if not os.path.isdir(top):
         return
-    for f in sorted(os.listdir(top)):
-        src = f'{top}/{f}'
-        if not (os.path.isfile(src) and f.lower().endswith(exts)):
-            continue
+    for src in walk(top, exts):
+        f = os.path.basename(src)
         folder = folder_for(stem_of(f))
         if not folder:
-            notes.append(f'left {src} where it is (no folder rule for that name)')
+            if os.path.dirname(src) == top:
+                notes.append(f'left {src} where it is (no folder rule for that name)')
             continue
         dest_dir = f'{top}/{folder}'
+        if os.path.dirname(src) == dest_dir:
+            continue
         os.makedirs(dest_dir, exist_ok=True)
-        # a file with the same name anywhere else in top/ is the old copy: the new upload replaces it
         for old in walk(top, exts):
             if old != src and stem_of(old) == stem_of(f):
                 os.remove(old)
