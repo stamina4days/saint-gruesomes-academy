@@ -77,7 +77,8 @@ function shotBoard() {
 }
 /* ---------- both sides ---------- */
 /* both sides, fourteen beats: one pair every two and a half beats (about a second and a half), a mall suspect sliding in from the left on red and someone from Saint Gruesome's
-   sliding in from the right on black, crossing at the slash; then all eight line up on either side of it */
+   sliding in from the right on black, crossing at the slash; then all eight line up on either side of it.
+   The mall pictures sit low enough that the slash cuts them off, so none of their bottom edges show. */
 const ISIDES = [
   ['pryce', 'gloam'],
   ['dunmore', 'linen'],
@@ -117,7 +118,7 @@ function shotSides() {
   introT(10 * BEAT, () => {
     introGlitch();
     const row = (side, ws) =>
-      ws.map((w, k) => iface(w, 'irow', `left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${47 + 2 * k}%`}`)).join('');
+      ws.map((w, k) => iface(w, 'irow', `left:${-6 + 22 * k}%;--d:${k * 0.125 * BEAT}ms${side ? '' : `;bottom:${40 + 2 * k}%`}`)).join('');
     top.innerHTML = row(0, ISIDES.map(p => p[0]));
     bot.innerHTML = row(1, ISIDES.map(p => p[1]));
     s.querySelectorAll('.irow').forEach((f, k) => iblink(f, 1 + [0, 0.5, 0.25, 0.75][k % 4]));

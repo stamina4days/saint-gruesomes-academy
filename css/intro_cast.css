@@ -89,9 +89,10 @@
   height: 100%;
   width: auto;
 }
+/* the mall picture sits low enough that the slash cuts it off, so its bottom edge is never seen */
 .itop .ipair {
   left: -2%;
-  bottom: 47%;
+  bottom: 40%;
 }
 .ibot .ipair {
   right: -2%;
