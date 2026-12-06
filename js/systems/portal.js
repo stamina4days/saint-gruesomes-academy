@@ -8,8 +8,9 @@
    Where two pictures show the same place, the camera carries straight on from one to the next and the new picture dissolves in
    (PORTAL_MATCH), so the crossing plays as one continuous shot: the closet door opens, the floor cracks and drops, and on the far side
    one steady push runs from the landing up to her hand on the door.
-   Double tap to skip, except at the door, where one tap opens it. The very first time it plays on a device it can't be skipped
-   (not even with SKIP on), because Chapter Two's pictures and music load behind it (loadChapterTwo in preload.js). Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
+   Opening the door is always the player's tap: skipping (a double tap, or SKIP) jumps straight to her hand on the door, never past it.
+   Chapter Two's pictures and music load behind the crossing (loadChapterTwo in preload.js), and the door only becomes tappable
+   once they're in, so nothing is announced and Chapter Two has no wait. The very first time it plays on a device it can't be skipped at all. Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
    CONTENTS (search for the dashed headings)
      art
      sound
@@ -110,12 +111,12 @@ function cutCross() {
   spotsEl.innerHTML = '';
   panelEl.innerHTML = '';
   portalLoad();
-  /* the first crossing on this device plays all the way through while Chapter Two loads */
+  /* the first crossing on this device plays all the way through; every crossing loads Chapter Two behind it */
   let first = false;
   try {
     first = !localStorage.getItem(CROSSED_KEY);
   } catch (e) {}
-  if (first && typeof loadChapterTwo === 'function') loadChapterTwo();
+  const ch2 = typeof loadChapterTwo === 'function' ? loadChapterTwo() : Promise.resolve();
   cut.hidden = false;
   cut.innerHTML = '<div class="px"><div class="xm" id="pxm"></div><div class="pxskip">' + SKIP_LABEL + '</div></div>';
   const root = cut.querySelector('.px'),
@@ -126,6 +127,7 @@ function cutCross() {
   let done = false,
     waiting = false,
     opening = false,
+    reached = false,
     reachTo = 1,
     oldWorld = null,
     newWorld = null;
@@ -349,18 +351,44 @@ function cutCross() {
   };
   /* 9. her hand to the handle: the player opens it */
   const reach = () => {
+    reached = true;
     const m = match('door3>door4', 1, [0.8, 0.45]),
-      s = shot(pbg('cx_door3', `transform-origin:${m.origin}`) + '<div class="pring"></div><div class="phint">Open the door.</div>', 'pdoorshot', 220);
+      s = shot(pbg('cx_door3', `transform-origin:${m.origin}`), 'pdoorshot', 220);
     reachTo = m.sc;
-    /* put the ring on the handle wherever the picture is cropped */
-    const r = s.getBoundingClientRect(),
-      sc = Math.max(r.width / 788, r.height / 1400),
-      ring = s.querySelector('.pring');
-    ring.style.left = (r.width - 788 * sc) / 2 + 0.92 * 788 * sc + 'px';
-    ring.style.top = (r.height - 1400 * sc) / 2 + 0.43 * 1400 * sc + 'px';
-    waiting = true;
     skipTag.style.opacity = 0;
-    if (skipping) T(300, open);
+    /* the ring and the prompt only come up (and the door only opens) once Chapter Two has loaded, or after 20 seconds at most */
+    let shown = false;
+    const ready = () => {
+      if (shown || done) return;
+      shown = true;
+      s.insertAdjacentHTML('beforeend', '<div class="pring"></div><div class="phint">Open the door.</div>');
+      /* put the ring on the handle wherever the picture is cropped */
+      const r = s.getBoundingClientRect(),
+        sc = Math.max(r.width / 788, r.height / 1400),
+        ring = s.querySelector('.pring');
+      ring.style.left = (r.width - 788 * sc) / 2 + 0.92 * 788 * sc + 'px';
+      ring.style.top = (r.height - 1400 * sc) / 2 + 0.43 * 1400 * sc + 'px';
+      waiting = true;
+    };
+    ch2.then(() => setTimeout(ready, 250));
+    T(20000, ready);
+  };
+  /* skipping jumps to her hand on the door; the rest of the way in stays the player's to open */
+  const skipToDoor = () => {
+    if (reached || opening || done) return;
+    timers.splice(0).forEach(clearTimeout);
+    if (oldWorld) oldWorld.stop();
+    oldWorld = null;
+    hum(false);
+    stars.classList.remove('on', 'far');
+    if (!newWorld) {
+      newWorld = portalBed([
+        ['noise', 4000, 0.07, 'highpass'],
+        ['noise', 700, 0.04]
+      ]);
+      if (newWorld) newWorld.to(1, 1.5);
+    }
+    reach();
   };
   /* 10. the door opens onto the other side */
   const open = () => {
@@ -415,13 +443,13 @@ function cutCross() {
   T(17500, reach);
   setTimeout(() => {
     if (done) return;
-    const skipTap = dblSkip(skipTag, end);
+    const skipTap = dblSkip(skipTag, skipToDoor);
     root.addEventListener('click', () => {
       if (opening) return;
       if (waiting) open();
-      else if (!first) skipTap();
+      else if (!first && !reached) skipTap();
     });
-    if (skipping && !first) end();
+    if (skipping && !first) skipToDoor();
   }, 700);
   return 'wait';
 }
