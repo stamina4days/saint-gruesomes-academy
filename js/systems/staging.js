@@ -65,7 +65,14 @@ const STAGE = {
     (e.at && typeof op.x === 'string' && op.t !== 'cal' && op.x.startsWith(e.at)) ||
     (e.cal && op.t === 'cal' && op.x === e.cal) ||
     (e.explore && op.t === 'explore' && op.spots && op.spots[0] && op.spots[0].id === e.explore);
-  const who = s => (s.w === 'partner' ? (S.partner ? Object.assign({}, s, { w: S.partner }) : null) : s);
+  /* 'partner' becomes whoever came along; Sloane stands at her usual height (h 104) like everywhere else */
+  const who = s => {
+    if (s.w !== 'partner') return s;
+    if (!S.partner) return null;
+    const p = Object.assign({}, s, { w: S.partner });
+    if (S.partner === 'sloane' && p.h === STG_CLOSE.h) p.h = 104;
+    return p;
+  };
   const ex = exec;
   exec = function (op, frame) {
     const list = typeof CUR !== 'undefined' && STAGE[CUR];
