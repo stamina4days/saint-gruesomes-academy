@@ -1,5 +1,6 @@
 /* Staging: who stands where in each scene, kept apart from the script so the chapters stay easy to read and edit.
-   Each entry names a line (the start of its text, or a clock time for {t:'cal'}) and the sprite steps to run just before it.
+   Each entry names a line (the start of its text, a clock time for {t:'cal'}, or the first sparkle's id for {t:'explore'})
+   and the sprite steps to run just before it.
    Nothing is added to the chapters themselves, so saves and checkpoints are unaffected. A line that can't be found is skipped.
    Sprite steps are the ones in sprites.js: {t:'sprite', w, pose, x, h, y, flip}, {t:'sprite', w, off:true}, and {t:'nosprites'}.
    CONTENTS (search for the dashed headings)
@@ -25,7 +26,16 @@ const STAGE = {
     { at: 'So he should call mall security.', ops: [stg('beck', 6)] },
     { at: 'Pack up. We leave in ten.', ops: [stg('sloane', 5)] },
     /* packing up: the room is clear so every sparkle can be seen */
-    { cal: 'MON 3:45 PM', ops: [{ t: 'nosprites' }] }
+    { cal: 'MON 3:45 PM', ops: [{ t: 'nosprites' }] },
+    /* Long Overdue Books: meeting Mr. Pryce (he has no full-body sprite yet, so he's in his talking portrait) */
+    { at: 'A tall man in a brown cardigan was waiting for us', ops: [stg('sloane', 1, 36, { h: 104 }), stg('beck', 1, 50), stg('rafe', 1, 64)] },
+    { at: "We're the After Hours Agency. Our ages are irrelevant.", ops: [stg('sloane', 3)] },
+    { at: "It's the results that matter.", ops: [stg('beck', 5)] },
+    { at: 'Augustine Pryce. Come and look at this.', ops: [stg('beck', 1)] },
+    { at: 'And the gate by the door?', ops: [stg('rafe', 6)] },
+    { at: 'Every book in this store has a tag in its spine.', ops: [stg('beck', 7)] },
+    /* looking around the shop: the room is clear for the sparkles */
+    { explore: 'case', ops: [{ t: 'nosprites' }] }
   ]
 };
 
@@ -36,7 +46,12 @@ const STAGE = {
     if (!Array.isArray(ops)) return;
     ops.forEach(op => {
       if (!op || typeof op !== 'object') return;
-      const hit = list.find(e => (e.at && typeof op.x === 'string' && op.t !== 'cal' && op.x.startsWith(e.at)) || (e.cal && op.t === 'cal' && op.x === e.cal));
+      const hit = list.find(
+        e =>
+          (e.at && typeof op.x === 'string' && op.t !== 'cal' && op.x.startsWith(e.at)) ||
+          (e.cal && op.t === 'cal' && op.x === e.cal) ||
+          (e.explore && op.t === 'explore' && op.spots && op.spots[0] && op.spots[0].id === e.explore)
+      );
       if (hit && !staged.has(op)) staged.set(op, hit.ops);
       walk(op.ops, list);
       walk(op.el, list);
