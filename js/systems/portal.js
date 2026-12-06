@@ -155,7 +155,7 @@ function cutCross() {
 
   /* 1. the Finder (0 to 2.3s): the needle swings and holds, and the bookstore's sounds start rising */
   const finder = () => {
-    shot(pbg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh" id="pxh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'pfinder');
+    shot(pbg('bg_shopnight', 'filter:brightness(.3);background-position:60% 50%') + '<div class="xh" id="pxh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'pfinder');
     stars.classList.add('on');
     oldWorld = portalBed([
       ['noise', 450, 0.6],
