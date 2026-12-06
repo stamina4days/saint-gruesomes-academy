@@ -9,3 +9,16 @@
   font-size: 13px;
   padding: 4px 7px 4px 6px;
 }
+
+/* The clock across the top: the day and time never get squeezed under the buttons. On a phone the clock and the four buttons
+   only just fit side by side, so everything up there is a little tighter. */
+.cal {
+  flex-shrink: 0;
+}
+html[data-screen='phone'] .cal {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+html[data-screen='phone'] .hud .hb {
+  padding: 0 5px;
+}
