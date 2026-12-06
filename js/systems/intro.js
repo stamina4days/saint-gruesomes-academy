@@ -15,7 +15,7 @@ const INTRO_ART = [
   'op_sloane_h', 'op_sloane_m', 'op_beck_h', 'op_beck_m', 'op_rafe_h', 'op_rafe_m', 'op_tamsin_h', 'op_tamsin_m',
   'cx_fall0', 'rt_fall0', 'cx_fall', 'rt_fall', 'op_shadow1', 'op_shadow2', 'op_shadow3', 'op_shadow4',
   'cx_s_door', 'cx_s_tamsin', 'cx_s_beck', 'cx_s_sloane', 'cx_s_rafe', 'rt_s_door', 'rt_s_sloane', 'rt_s_tamsin', 'rt_s_beck', 'rt_s_rafe',
-  'ch1_mirror', 'op_mirror', 'op_mirror2', 'op_mirror5',
+  'ch1_mirror', 'op_mirror1', 'op_mirror2', 'op_mirror3', 'op_mirror4',
   'tg_human', 'tg_monster', 'cx_door1', 'rt_walk', 'cx_door3', 'cx_door4', 'cx_door5',
   'op_ink', 'op_run', 'bg_case', 'op_castle', 'bg_hall', 'bg_class', 'bg_dorm', 'op_tease', 'bg_agency'
 ];
@@ -174,59 +174,54 @@ function shotShadow() {
     introT(t * BEAT, () => frames[k + 1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, easing: 'ease-in-out', fill: 'forwards' }))
   );
 }
-/* two beats on the whole window, zooming in on the reflection, before the close-up */
+/* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
+   down the hall (ch1_mirror, the same picture as the end of Chapter One). The camera pushes in on the reflection before the close-up. */
 function shotWindow() {
-  const s = introShot(ibg('ch1_mirror', 'transform-origin:72% 52%') + '<div class="rain"></div>', 'imirror');
-  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(2.4)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
+  const s = introShot(ibg('ch1_mirror', 'transform-origin:69% 51%'), 'imirror');
+  s.querySelector('.ibg').animate([{ transform: 'scale(1)' }, { transform: 'scale(2.2)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' });
 }
-/* the last beat before the team: Tamsin and her gorgon reflection in the window, through the music's break.
-   op_mirror: she stares out at the player. op_mirror2: on the break, her eyes slide to Tamsin.
-   On the drop, one lightning strike lights that same look cold white, then the light dies down to almost nothing.
-   The grin is saved for after the dark: the screen goes black, and two beats later the lights come back on
-   the fanged grin with every snake turned toward Tamsin (op_mirror5).
-   Each frame is [name, picture, filter]; the strike, half-lit, and dark frames are op_mirror2 with the light changed. */
+/* the last beats before the team, through the music's break: closer on the window, told in four pictures and a frame of black.
+   Her reflection smiles at her (op_mirror1), the light in the hall dims and the reflection starts to laugh (op_mirror2), the light dies
+   to total darkness, the reflection's claws come up in the dark (op_mirror3), and then lightning lights her up, sinister and glowing (op_mirror4).
+   Each frame is [name, picture]; 'black' is a frame of complete darkness. The pictures carry the storm, so nothing is drawn over them. */
 const MIRROR = [
-  ['stare', 'op_mirror', ''],
-  ['slide', 'op_mirror2', ''],
-  ['strike', 'op_mirror2', 'grayscale(.75) brightness(1.35) contrast(1.25)'],
-  ['half', 'op_mirror2', 'grayscale(.5) brightness(.55)'],
-  ['dark', 'op_mirror2', 'brightness(.13)'],
-  ['grin', 'op_mirror5', '']
+  ['stare', 'op_mirror1'],
+  ['dim', 'op_mirror2'],
+  ['black', ''],
+  ['dark', 'op_mirror3'],
+  ['grin', 'op_mirror4']
 ];
 function shotMirror() {
   const s = introShot(
-    `<div class="ibg imw">${MIRROR.map(([, n, f], k) => ibg(n, (k ? 'opacity:0' : '') + (f ? `;filter:${f}` : ''))).join('')}</div><div class="rain"></div>` +
-      `<div class="ibg" style="background:#000;opacity:0;z-index:4"></div>`,
+    `<div class="ibg imw" style="transform-origin:80% 50%">${MIRROR.map(([, n], k) =>
+      n ? ibg(n, k ? 'opacity:0' : '') : '<div class="ibg" style="background:#000;opacity:0"></div>'
+    ).join('')}</div>`,
     'imirror'
   );
   const w = s.querySelector('.imw'),
     frames = [...w.querySelectorAll('.ibg')],
-    black = s.lastElementChild,
-    show = n => frames.forEach((f, k) => (f.style.opacity = MIRROR[k][0] === n ? 1 : 0));
+    at = n => MIRROR.findIndex(f => f[0] === n),
+    fade = (n, ms) => frames[at(n)].animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }),
+    show = n => frames.forEach((f, k) => {
+      f.getAnimations().forEach(x => x.cancel());
+      f.style.opacity = MIRROR[k][0] === n ? 1 : 0;
+    });
   w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.03)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
-  /* the break: her eyes slide toward Tamsin */
-  introT(BEAT, () => {
-    frames[1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' });
+  /* the break: the hall dims and the reflection laughs */
+  introT(BEAT, () => fade('dim', 0.5 * BEAT));
+  /* the light dies to nothing */
+  introT(2.9 * BEAT, () => fade('black', 0.3 * BEAT));
+  /* in the dark, her claws come up */
+  introT(3.3 * BEAT, () => {
+    show('black');
+    frames[at('dark')].style.opacity = 0;
+    fade('dark', 0.5 * BEAT);
   });
-  /* the drop: one strike of lightning, and the light dies */
-  introT(2 * BEAT, () => {
-    frames[1].getAnimations().forEach(x => x.cancel());
-    show(OPT.flash ? 'strike' : 'slide');
-    introGlitch();
-    w.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.08)' }], { duration: 2 * BEAT, easing: 'ease-out', fill: 'forwards' });
-  });
-  introT(2 * BEAT + 140, () => show('slide'));
-  introT(2 * BEAT + 320, () => show('half'));
-  introT(2 * BEAT + 500, () => show('dark'));
-  /* the light dies, then nothing */
-  introT(2.9 * BEAT, () => black.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.6 * BEAT, easing: 'ease-in', fill: 'forwards' }));
-  /* the lights come back on: every snake is looking at Tamsin */
+  /* lightning: every snake and her glowing eyes, turned on Tamsin */
   introT(4 * BEAT, () => {
     show('grin');
-    black.getAnimations().forEach(x => x.cancel());
-    black.style.opacity = 0;
     introGlitch();
-    w.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1.18)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+    w.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1.16)' }], { duration: 2 * BEAT, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   });
 }
 function shotTeam() {
@@ -291,12 +286,12 @@ function shotOpenDoor() {
   /* everything goes dark for a beat before the title */
   introT(3 * BEAT, () => introShot('', 'iblack'));
 }
-/* the title card: the gorgon's grin behind red and black shards, the three words slammed down one per half beat
+/* the title card: the gorgon's sinister grin behind red and black shards, the three words slammed down one per half beat
    like ransom-note cutouts, and a library stamp, LONG OVERDUE, thumped across them on the third beat */
 function shotTitle() {
   const d = ms => `animation-delay:${ms}ms`;
   const s = introShot(
-    `${ibg('op_mirror5', 'transform-origin:62% 28%;background-position:60% 10%')}<div class="ithalf"></div>` +
+    `${ibg('op_mirror4', 'transform-origin:75% 30%;background-size:180% auto;background-position:100% 71%')}<div class="ithalf"></div>` +
       `<div class="itshard itk" style="${d(0)}"></div><div class="itshard itr" style="${d(80)}"></div>` +
       `<div class="itkick" style="${d(1200)}">THE AFTER HOURS AGENCY</div>` +
       `<div class="itwords">` +
@@ -370,7 +365,7 @@ function playIntro(onDone) {
   })();
 }
 /* the short schedule, without the side cast: intro_cast.js replaces it with the full one (see its header for every shot's beat).
-   Sloane lands on the bass drop at 12, and the reflection at 30 to 36 is the song's break, with the lightning on the bass coming back at 32. */
+   Sloane lands on the bass drop at 12, and the reflection at 30 to 36 is the song's break, with the lights dying to black just before 34 and the lightning on 34. */
 function introRun() {
   const at = (b, fn) => introT(INTRO_START + b * BEAT, fn);
   at(0, shotInk);
