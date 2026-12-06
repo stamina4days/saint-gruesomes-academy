@@ -11,7 +11,7 @@ const sk=k=>((S.skills||{})[k]||0)>0;
 const INTERVIEW={
  dunmore:()=>[{t:'bg',id:'food'},
   N("She had a pen behind each ear and a third in her hand, and she didn't look up when we sat down across from her."),
-  Sy('dunmore',"If you're selling candy for your school, I already bought some from the last three of you."),
+  Sy('dunmore',"If you're raising money for summer camp, I already gave to the last three of you."),
   Sy('tamsin',"We're looking into the thefts at Long Overdue Books."),
   Sy('dunmore',"So am I. That's seven claims in three weeks, which is a lot of bad luck for one small shop."),
   Sy('dunmore',"When there's no forced lock and no alarm, it's almost always somebody on the inside. Somebody with a key."),
