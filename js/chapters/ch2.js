@@ -218,7 +218,7 @@ const SCRIPT2=[
   {l:'Eat dinner with Beck at the food court',ops:[{t:'pic',img:'ft_ch2_eve_beck'},N("Beck ordered two corn dogs and a slushie, then spent the whole meal explaining why corn dogs didn't count as hotdogs."),BD('beck')]},
   {l:'Watch the sun go down with Rafe',ops:[{t:'pic',img:'ft_ch2_eve_rafe'},N("Rafe sat on the wall at the top of the parking deck and sketched the sun going down behind the water tower, and he let me shade in the sky."),BD('rafe')]},
   {l:'Help Sloane with the agency money',ops:[{t:'bg',id:'agency'},{t:'pic',img:'ft_ch2_eve_sloane'},N("Sloane spread the agency's money across the table in neat piles and counted it twice, and when she got the same number both times, she wrote it down and didn't say what it was."),BD('sloane')]},
-  {l:"Dig through Dax's half-off bin",ops:[{t:'bg',id:'comics'},{t:'pic',img:'ft_ch2_eve_dax'},N("Everything in the window was half off, so I dug through the bargain bin until I found a beat-up book about famous unsolved mysteries for a dollar."),{t:'stamp',k:'book'}]}]},
+  {l:"Dig through Dax's half-off bin",ops:[{t:'bg',id:'comics'},{t:'pic',img:'ft_ch2_eve_dax'},N("Everything in the bin was half off, so I dug through it until I found an old comic with a fox and a raven on the cover for a dollar."),{t:'stamp',k:'book'}]}]},
  {t:'calflip',bg:'lowerlevel',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},{t:'bg',id:'lowerlevel'},{t:'dim'},{t:'clearp'},{t:'cal',x:'WED 9:00 PM'},
  N("By nine the mall was closing, and Mr. Pruitt had started walking the lower level with his flashlight, checking every shop door on his way past Long Overdue."),
  Sy('sloane',"If he sees us, he walks us out, and we lose a whole night."),
