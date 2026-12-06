@@ -82,6 +82,7 @@ Menus and extras (`js/systems/`)
 - `intro.js`: the opening motion comic (styles in `css/intro.css`)
 - `intro_cast.js`: the side cast in the opening, its sound hits, and the one-tap skip after the first viewing (styles in `css/intro_cast.css`)
 - `music_room.js`: the Music Room in Extras
+- `sprites.js`: full-body sprites standing in scenes, with each room's light
 - `stakeout.js`: the stakeout mini-game in Chapter Two, hiding from Mr. Pruitt's flashlight at closing time
 - `portal.js`: the floatation portal crossing and the trip home (styles in `css/portal.css`)
 - `sounds.js`: the recorded sound effects and background sound, with the coded sounds as a backup for any file that isn't there
@@ -95,7 +96,7 @@ Everything else
 ## Art and sound folders
 
 Pictures (`art/`)
-- `characters/<name>/`: everyone's talking frames (`d_`), small portraits (`p_`), and monster-form talking frames (`m_`), one folder per character
+- `characters/<name>/`: everyone's talking frames (`d_`), small portraits (`p_`), and monster-form talking frames (`m_`), and full-body sprites (`sp_`, with `sp_<name>_m_` for monster form), one folder per character
 - `backgrounds/`: every room and place (`bg_`)
 - `scenes/`: free-time pictures (`ft_`), case Polaroids, and other full-screen story pictures
 - `cutscenes/opening/` and `cutscenes/portal/`: the opening motion comic (`op_`) and the portal crossing and trip home (`cx_`, `rt_`, `x_`)
