@@ -1,0 +1,47 @@
+# Sorts newly uploaded art and sound files into their folders and updates the game's file lists.
+# Runs on its own after every upload to art/, music/, or sfx/ (the script that does the work is tools/sort_assets.py).
+name: Sort files and update lists
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'art/**'
+      - 'music/**'
+      - 'sfx/**'
+      - 'tools/sort_assets.py'
+      - '.github/workflows/assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: sort-assets
+  cancel-in-progress: false
+jobs:
+  sort:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sort files and update lists
+        run: |
+          if [ -f tools/migrate_paths.py ]; then python3 tools/migrate_paths.py; fi
+          python3 tools/sort_assets.py
+      - name: Save the changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Everything was already sorted."
+            exit 0
+          fi
+          git commit -q -m "Sort uploaded files and update file lists"
+          for i in 1 2 3; do
+            git pull -q --rebase && git push -q && break
+            sleep 5
+          done
+          # changes saved by this robot don't rebuild the site on their own, so ask for a rebuild
+          curl -s -o /dev/null -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
