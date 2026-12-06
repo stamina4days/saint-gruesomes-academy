@@ -92,7 +92,7 @@ const SCRIPT2=[
  {t:'choice',o:[
   {l:'"What if somebody asks who we are?"',ops:[Sy('sloane',"Then I'll answer. You just nod and agree."),BD('sloane')]},
   {l:'"Can I see the tail?"',ops:[Sy('beck',"No. Maybe. Give me a minute, I almost got it."),BD('beck')]},
-  {l:'Look at my own hands.',ops:[N("My hands had turned a pale, mossy green, and when I lifted one toward my hair, something in my hair lifted its head to meet it."),Sy('rafe',"I think they like you."),BD('rafe')]}]},
+  {l:'Look at my own hands.',ops:[N("My hands had turned a dull olive green, and when I lifted one toward my hair, something in my hair lifted its head to meet it."),Sy('rafe',"I think they like you."),BD('rafe')]}]},
  N("Footsteps came down the hall toward us, slow and even, and a tall woman in a high-collared black dress stepped out of the lamplight with a ledger tucked under one arm."),
  Sy('gloam',"There you are. The coach from Bogwillow was due at sundown."),
  N("She ran one long finger down a page of the ledger and tapped the bottom of it four times, once for each of us."),
