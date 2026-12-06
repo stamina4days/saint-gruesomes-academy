@@ -162,8 +162,10 @@ function shotFlash(i) {
   shotShadow();
 }
 /* the shadow on the wall, two beats: in profile, she slowly turns toward the camera and smiles.
-   Each frame fades into the next so the turn reads like animation; the grin holds to the end. */
-const SHADOW_AT = [0, 0.5, 0.85, 1.2];
+   The frames come close together and each one fades in over the whole gap before the next, so the turn reads as one smooth motion;
+   the grin holds to the end. */
+const SHADOW_AT = [0, 0.28, 0.52, 0.76];
+const SHADOW_FADE = 0.26;
 function shotShadow() {
   const s = introShot(`<div class="ibg ishw">${SHADOW_AT.map((t, k) => ibg('op_shadow' + (k + 1), k ? 'opacity:0' : '')).join('')}</div>`, 'iflash');
   const w = s.querySelector('.ishw'),
@@ -171,7 +173,7 @@ function shotShadow() {
   w.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 2 * INTRO_FLASH_MS, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
   introGlitch();
   SHADOW_AT.slice(1).forEach((t, k) =>
-    introT(t * BEAT, () => frames[k + 1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, easing: 'ease-in-out', fill: 'forwards' }))
+    introT(t * BEAT, () => frames[k + 1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: SHADOW_FADE * BEAT, easing: 'linear', fill: 'forwards' }))
   );
 }
 /* two beats on the whole window: Tamsin, a gorgon now, facing her reflection in the purple stained glass, with Beck at the trash can
