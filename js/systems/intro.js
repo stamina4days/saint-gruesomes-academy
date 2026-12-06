@@ -77,7 +77,7 @@ function shotInk() {
 }
 /* the Finder: Sloane's hand in the dark shop, flashing to her feathered hand on the other side */
 function shotFinder() {
-  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3)') + '<div class="xh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1]);
+  const s = introDuo(ibg('bg_shopnight', 'filter:brightness(.3);background-position:60% 50%') + '<div class="xh"><img src="art/cutscenes/portal/x_hand.webp" alt=""><i class="nd"></i></div>', 'rt_finder', [1]);
   introT(30, () => s.querySelector('.xh').classList.add('on'));
 }
 /* the door: the closet door's line of light, flashing to the arched door opening */
