@@ -5,6 +5,9 @@
    catches a green shimmer, so the window still shows her for the first time. They land upright in front of a closed
    door, and the player opens it.
    This is the {t:'cross'} step (cutCross). Styles are in css/portal.css.
+   Where two pictures show the same place, the camera carries straight on from one to the next and the new picture dissolves in
+   (PORTAL_MATCH), so the crossing plays as one continuous shot: the closet door opens, the floor cracks and drops, and on the far side
+   one steady push runs from the landing up to her hand on the door.
    Double tap to skip, except at the door, where one tap opens it. The very first time it plays on a device it can't be skipped
    (not even with SKIP on), because Chapter Two's pictures and music load behind it (loadChapterTwo in preload.js). Flashes and the light are kept soft; with Flashes off in Options, there are no glitches.
    CONTENTS (search for the dashed headings)
@@ -32,6 +35,14 @@ const PORTAL_CHANGE = [
   ['beck'],
   ['rafe', 1]
 ];
+/* how pictures that show the same place line up, so the camera can carry straight on from one to the next:
+   [k, x, y] means the next picture's pixel u sits at (x, y) + k * u in the one before it (measured from the art; all are 788 by 1400) */
+const PORTAL_MATCH = {
+  'line>step': [0.9588, 3.4, -2.5],
+  'door1>door2': [0.8254, 76.8, 122.7],
+  'door2>door3': [0.8574, 56, 17.5],
+  'door3>door4': [0.7869, 14.3, 107.7]
+};
 const portalLoad = () => {
   PORTAL_ART.forEach(n => {
     const i = new Image();
@@ -115,6 +126,7 @@ function cutCross() {
   let done = false,
     waiting = false,
     opening = false,
+    reachTo = 1,
     oldWorld = null,
     newWorld = null;
   const T = (ms, f) =>
@@ -123,13 +135,37 @@ function cutCross() {
         if (!done) f();
       }, ms)
     );
-  const shot = (html, cls = '') => {
+  /* a new shot replaces the old one; with fade (ms), it dissolves in over the old one, which keeps moving underneath until it's covered */
+  const shot = (html, cls = '', fade = 0) => {
     const s = document.createElement('div');
     s.className = 'pshot ' + cls;
     s.innerHTML = html;
-    root.querySelectorAll('.pshot').forEach(o => o.remove());
+    const old = [...root.querySelectorAll('.pshot')];
+    if (fade) {
+      s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade, easing: 'linear', fill: 'forwards' });
+      setTimeout(() => old.forEach(o => o.remove()), fade + 30);
+    } else old.forEach(o => o.remove());
     root.insertBefore(s, skipTag);
     return s;
+  };
+  /* where to point the camera so a picture ends exactly on the framing the next picture starts with (see PORTAL_MATCH) */
+  const match = (key, nextScale = 1, nextOrigin = [0.5, 0.5]) => {
+    const [k, tx, ty] = PORTAL_MATCH[key],
+      W = root.clientWidth,
+      H = root.clientHeight,
+      fit = () => {
+        const z = Math.max(W / 788, H / 1400);
+        return { z, d: [(W - 788 * z) / 2, (H - 1400 * z) / 2] };
+      },
+      a = fit(),
+      b = fit(),
+      sc = (nextScale * b.z) / (a.z * k),
+      t = [tx, ty],
+      o = [0, 1].map(i => {
+        const O2 = nextOrigin[i] * (i ? H : W);
+        return (O2 * (1 - nextScale) + nextScale * b.d[i] - sc * (a.d[i] + a.z * t[i])) / (1 - sc);
+      });
+    return { sc, origin: `${o[0]}px ${o[1]}px` };
   };
   const glitch = () => {
     if (!OPT.flash) return;
@@ -183,8 +219,9 @@ function cutCross() {
   };
   /* 2. the line of light (2.3 to 4.5s) */
   const line = () => {
-    const s = shot(pbg('cx_line') + '<div class="pglow"></div>');
-    push(s.querySelector('.ibg'), 1, 1.1, 2200, 'ease-in');
+    const m = match('line>step', 1, [0.56, 0.4]),
+      s = shot(pbg('cx_line', `transform-origin:${m.origin}`) + '<div class="pglow"></div>');
+    push(s.querySelector('.ibg'), 1, m.sc, 2200, 'ease-in');
     s.querySelector('.pglow').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], { duration: 2200, fill: 'forwards' });
     tone(880, 1.2, 'sine', 0.03);
     tone(1320, 1.2, 'sine', 0.015, 0.2);
@@ -192,8 +229,8 @@ function cutCross() {
   };
   /* 3. stepping through (4.5 to 6.7s): the camera follows them into the light */
   const step = () => {
-    const s = shot(pbg('cx_step', 'transform-origin:56% 40%') + '<div class="pwhite"></div>');
-    push(s.querySelector('.ibg'), 1, 1.7, 2200, 'cubic-bezier(.5,0,.8,.4)');
+    const s = shot(pbg('cx_step', 'transform-origin:56% 40%') + '<div class="pwhite"></div>', '', 260);
+    push(s.querySelector('.ibg'), 1, 1.7, 2200, 'cubic-bezier(.35,.3,.8,.4)');
     s.querySelector('.pwhite').animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 0.35 }], { duration: 2200, fill: 'forwards' });
     hum(true);
     T(600, () => hum('swell'));
@@ -201,10 +238,11 @@ function cutCross() {
   };
   /* 4. the floor gives (6.7s), then falls away (7.4 to 8.5s): the loudest the bookstore gets */
   const fall = () => {
-    const s = shot(pbg('cx_fall'));
+    const s = shot(pbg('cx_fall'), '', 160);
     flash('#fff', 450);
+    /* it starts on the cracked floor's last framing (the two pictures line up), then drops away */
     s.querySelector('.ibg').animate(
-      [{ transform: 'scale(1.14) translateY(-2%)' }, { transform: 'scale(1) translateY(1%)' }],
+      [{ transform: 'scale(1.06)' }, { transform: 'scale(1) translateY(1%)' }],
       { duration: 1800, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }
     );
     shake(6, 380);
@@ -289,9 +327,15 @@ function cutCross() {
   };
   /* 8. landing (14.8s): upright in front of the closed door, stone underfoot */
   const land = () => {
-    const s = shot(pbg('cx_door1'), 'pdoorshot');
+    const m = match('door1>door2'),
+      s = shot(pbg('cx_door1', `transform-origin:${m.origin}`), 'pdoorshot');
     flash('#9fd4ff', 380);
-    push(s.querySelector('.ibg'), 1.1, 1, 1500, 'cubic-bezier(.2,.9,.25,1)');
+    /* the landing jolt, then one steady push toward the door that the next two pictures carry on */
+    s.querySelector('.ibg').animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)', offset: 0.22 }, { transform: `scale(${m.sc})` }], {
+      duration: 1500,
+      easing: 'ease-in-out',
+      fill: 'forwards'
+    });
     shake(8, 420);
     sfx.land();
     tone(49, 1.6, 'sine', 0.16);
@@ -299,13 +343,15 @@ function cutCross() {
     stars.classList.remove('far');
   };
   const closer = () => {
-    const s = shot(pbg('cx_door2'), 'pdoorshot');
-    push(s.querySelector('.ibg'), 1.06, 1, 1200);
+    const m = match('door2>door3'),
+      s = shot(pbg('cx_door2', `transform-origin:${m.origin}`), 'pdoorshot', 220);
+    push(s.querySelector('.ibg'), 1, m.sc, 1200, 'linear');
   };
   /* 9. her hand to the handle: the player opens it */
   const reach = () => {
-    const s = shot(pbg('cx_door3') + '<div class="pring"></div><div class="phint">Open the door.</div>', 'pdoorshot');
-    push(s.querySelector('.ibg'), 1.04, 1, 900);
+    const m = match('door3>door4', 1, [0.8, 0.45]),
+      s = shot(pbg('cx_door3', `transform-origin:${m.origin}`) + '<div class="pring"></div><div class="phint">Open the door.</div>', 'pdoorshot', 220);
+    reachTo = m.sc;
     /* put the ring on the handle wherever the picture is cropped */
     const r = s.getBoundingClientRect(),
       sc = Math.max(r.width / 788, r.height / 1400),
@@ -321,18 +367,25 @@ function cutCross() {
     if (opening) return;
     opening = true;
     waiting = false;
-    const s = shot(pbg('cx_door4'), 'pdoorshot');
-    sfx.doorCreak();
-    push(s.querySelector('.ibg'), 1, 1.03, 600);
-    T(600, () => {
-      const o = shot(pbg('cx_door5', 'transform-origin:80% 45%') + '<div class="pwhite pblue"></div>', 'pdoorshot');
-      push(o.querySelector('.ibg'), 1, 1.35, 1300, 'cubic-bezier(.5,0,.8,.4)');
+    /* the camera snaps in on her hand, landing on the grab picture's framing */
+    const cur = root.querySelector('.pdoorshot .ibg');
+    if (cur) push(cur, 1, reachTo, 170, 'ease-in');
+    root.querySelectorAll('.pring, .phint').forEach(e => e.remove());
+    T(170, () => {
+      const s = shot(pbg('cx_door4', 'transform-origin:80% 45%'), 'pdoorshot', 90);
+      sfx.doorCreak();
+      push(s.querySelector('.ibg'), 1, 1.03, 600, 'linear');
+    });
+    T(770, () => {
+      /* the same framing as the grab, so the door swings open without a jump */
+      const o = shot(pbg('cx_door5', 'transform-origin:80% 45%') + '<div class="pwhite pblue"></div>', 'pdoorshot', 140);
+      push(o.querySelector('.ibg'), 1.03, 1.35, 1300, 'cubic-bezier(.4,.1,.8,.4)');
       o.querySelector('.pblue').animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 0.45 }], { duration: 1300, fill: 'forwards' });
       tone(880, 1.4, 'sine', 0.03);
       tone(1320, 1.4, 'sine', 0.015, 0.15);
       if (newWorld) newWorld.to(0.5, 1.2);
     });
-    T(2000, end);
+    T(2170, end);
   };
   const end = () => {
     if (done) return;
