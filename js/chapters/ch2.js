@@ -166,22 +166,22 @@ const SCRIPT2=[
   {id:'board',l:'Chalkboard',p:[55,30],ops:[N("Professor Linen had written the day's lesson on the board in letters so faded that I had to squint to read them.")]},
   {id:'cup',l:'Teacup',p:[52,51],ops:[N("Every time Professor Linen passed the teacup on his desk, he dipped the loose end of one bandage into it and tucked it back in.")]}
  ],exit:{l:'Head out to the hall'}},
- {t:'bg',id:'hall'},{t:'clearp'},
+ {t:'bg',id:'hall'},{t:'clearp'},{t:'cutin2',l:'pip',r:'ottoline'},
  N("Ottoline was waiting outside the classroom door with her clipboard."),
  Sy('ottoline',"Your beds weren't slept in last night."),
  Sy('pip',"Bogwillow kids always sleep on the roof their first night. Everybody knows that."),
  Sy('ottoline',"Nobody knows that."),
  Sy('pip',"Well, now you do."),
- N("Ottoline wrote something down and walked away, and Pip's glow came back a little brighter than before."),
+ N("Ottoline wrote something down and walked away, and Pip's glow came back a little brighter than before."),{t:'clearp'},
  {t:'explore',hint:'Tap a sparkle to look around with Pip.',spots:[
-  {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),CL('The school library stamps everything'),{t:'set',k:'tLib'}]},
+  {id:'lib',l:'Library doors',p:[47,60],ops:[N("From behind the library doors came a slow, steady thunk, a pause, and another thunk."),{t:'cutin',w:'pip'},Sy('pip',"That's Madame Ossaline. She stamps everything that lands on her desk. She stamped me once."),N("Sloane's hand went to the Finder on her belt."),CL('The school library stamps everything'),{t:'set',k:'tLib'},{t:'clearp'}]},
   {id:'caf',l:'Cafeteria',p:[61,47],ops:[N("Two older girls at the end of a long table had their heads together, and the taller one was saying that her roommate had woken up with a shadow, a real one, that followed her around all day."),CL('A student woke up with a shadow'),IF(()=>!S.flags.tCaf,[{t:'set',k:'tCaf'},{t:'stamp',k:'read'}])]},
   {id:'trophy',l:'Trophy case',p:[14,50],ops:[N("The cups were for things like Loudest Howl, Best Lurking, and Most Improved Haunting. Somebody had polished all of them except one.")]},
   {id:'attic',l:'Attic stairs',p:[86,70],ops:[N("The air at the bottom of the attic stairs was so cold that my breath came out in a cloud. Pip steered around it without looking, the way you'd step around a crack in the sidewalk."),CL('Cold air at the attic stairs'),{t:'set',k:'tStairs'}]},
   {id:'portraits',l:'Portraits',p:[90,30],ops:[N("The portraits along the hall were of past headmistresses, and every one of them had Headmistress Gloam's eyes.")]},
   {id:'lockers',l:'Lockers',p:[32,45],ops:[N("Deep claw marks ran across the locker doors in sets of three and four, and Pip said the werewolf seniors made them on purpose, for luck.")]}
  ],exit:{l:'Keep walking',c:()=>S.flags.tLib&&S.flags.tStairs}},
- N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
+ {t:'cutin',w:'pip'},N("We were halfway down the east stairs when Pip's glow went out completely, and for a few seconds the only light on the landing came from the lamps below us."),
  Sy('pip',"Sorry. It's been doing that."),
  Sy('beck',"Doing what?"),
  Sy('pip',"Going out. It started last week. It usually comes back."),
@@ -191,7 +191,7 @@ const SCRIPT2=[
   {l:'"Does it hurt?"',ops:[Sy('pip',"No. It's just embarrassing. Wisps are supposed to be the ones who light the way."),BD('pip')]},
   {l:'"Who\'s Bart?"',ops:[Sy('pip',"Second floor. Vampire. You'll hear him before you see him."),BD('pip')]},
   {l:'"Maybe you need more sleep."',ops:[Sy('pip',"Wisps don't sleep. We just sort of dim.")]}]},
- {t:'bell'},
+ {t:'clearp'},{t:'bell'},
  N("The dawn bell rang while we were still on the stairs, and Sloane didn't have to say anything."),
  IF(()=>S.item==='Masking tape',[N("The library doors were the last thing we passed on the way to the closet, so I pressed a strip of masking tape across the gap between them, down low where nobody would look."),{t:'set',k:'libTaped'}]),
  {t:'monster',on:false},SEQ([SHOPF({doorLine:false,doorFull:false}),{t:'bg',id:'shopnight'}]),{t:'clearp'},{t:'cal',x:'TUE 10:58 PM'},
@@ -224,10 +224,10 @@ const SCRIPT2=[
     {t:'choice',o:[{l:'Use the magnifying glass',ops:[
      N("Under the glass, the printing turned into the torn corner of a price sticker, with the end of a barcode on one side, VERDUE BO across the top, and SEE OWNER FOR PRICE printed underneath."),
      CL('Long Overdue price sticker in Pip\'s room'),
-     Sy('pip',"That? It was just there one night when I got back from dinner. I don't know what it is."),
+     {t:'cutin',w:'pip'},Sy('pip',"That? It was just there one night when I got back from dinner. I don't know what it is."),
      IF(()=>((S.skills||{}).read||0)>0,[N("He said it to the jars instead of to me.")]),
      IF(()=>((S.skills||{}).read||0)>0,[PIPASK(true)],[PIPASK(false)]),
-     {t:'set',k:'scrap'}]}]}]}
+     {t:'set',k:'scrap'},{t:'clearp'}]}]}]}
  ],exit:{l:'Look at the photo',c:()=>!!S.flags.scrap}},
  {t:'polaroid',img:'polaroid_sticker'},
  N("Sloane held the Polaroid up to the lamp while it developed, and the four of us leaned in until our heads were touching. Something from Long Overdue Books had made it all the way to the top of the north tower, and it had gotten here before we did."),
