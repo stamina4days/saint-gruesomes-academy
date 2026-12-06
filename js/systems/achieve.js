@@ -41,7 +41,7 @@ const ACH = [
     d: "Uncover at least one line in every friend's file.",
     img: 'i_spider'
   },
-  { id: 'freetime', t: 'Free Time Well Spent', d: 'See all eight free-time pictures.', img: 'ft_ch1_beck' }
+  { id: 'freetime', t: 'Free Time Well Spent', d: 'See all twelve free-time pictures.', img: 'ft_ch1_beck' }
 ];
 const ALL_FRIENDS = ['sloane', 'beck', 'rafe', 'wren', 'dax', 'pip', 'ottoline'];
 const FT_ALL = [
@@ -52,7 +52,11 @@ const FT_ALL = [
   'ft_ch2_beck',
   'ft_ch2_rafe',
   'ft_ch2_shop',
-  'ft_ch2_sloane'
+  'ft_ch2_sloane',
+  'ft_ch2_eve_beck',
+  'ft_ch2_eve_rafe',
+  'ft_ch2_eve_sloane',
+  'ft_ch2_eve_dax'
 ];
 /* ---------- what this device remembers ---------- */
 const MEM = Object.assign(
