@@ -22,8 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # ---------- where each kind of picture goes ----------
-# characters: d_ (talking portraits), p_ (small portraits), m_ (monster-form talking portraits), one folder per person
-CHAR_PREFIXES = ('d_', 'p_', 'm_')
+# characters: d_ (talking portraits), p_ (small portraits), m_ (monster-form talking portraits), sp_ (full-body sprites), one folder per person
+CHAR_PREFIXES = ('d_', 'p_', 'm_', 'sp_')
 # a few portrait names that belong in someone else's folder
 CHAR_ALIAS = {'sloanec': 'sloane', 'gorgon': 'tamsin'}
 # everything else, by the start of the name (checked in order; the first match wins)
