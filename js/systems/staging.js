@@ -102,8 +102,10 @@ const STAGE = {
     /* the free hour: Sloane heads back to the agency on her own */
     { at: 'I have invoices to send at the agency.', ops: [stg('sloane', 3, 50, { h: 104 })] },
     /* the Quarter Moon: Mr. Odell waves them in (Sloane is at the agency) */
-    { at: 'The After Hours Agency! Put your money away.', ops: [stg('beck', 2, 42), stg('rafe', 4, 58)] },
+    { at: 'The After Hours Agency! Put your money away.', ops: [stg('beck', 2, 34), stg('rafe', 4, 48), adl('odell', 2, 64)] },
     { explore: 'rally', ops: [{ t: 'nosprites' }] },
+    /* Nightbell: Mr. Odell with a strip of prize tickets, then the room clears again for the sparkles */
+    { at: 'Best earner in the place since you kids were here.', ops: [adl('odell', 8, 62)] },
     /* the dark shop at 9:40: Sloane on the floor with the Finder */
     { at: 'We sat on the floor between Mystery and Travel', ops: [sit('sloane', 9, 50, { h: 58 })] },
     /* the stakeout at 9:55: whoever Tamsin sits with, on the floor */
