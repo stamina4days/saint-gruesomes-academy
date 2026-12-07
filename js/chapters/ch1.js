@@ -15,6 +15,9 @@ const INTERVIEW={
   Sy('tamsin',"We're looking into the thefts at Long Overdue Books."),
   Sy('dunmore',"So am I. That's seven claims in three weeks, which is a lot of bad luck for one small shop."),
   Sy('dunmore',"When there's no forced lock and no alarm, it's almost always somebody on the inside. Somebody with a key."),
+  {t:'lie',w:'dunmore',x:"And whoever's leaving those stamps is marking which books to take next.",a:'Stamps in cheap books, thefts in expensive ones',
+   ok:[Sy('dunmore',"Cookbooks and crossword books?"),N("She flipped back two pages in her notepad and frowned at whatever she'd written there."),Sy('dunmore',"Then I don't know what the stamps are for, and I don't like not knowing."),CL("The stamps aren't marking targets"),{t:'stamp',k:'read'}],
+   no:[Sy('dunmore',"I've been doing this for twenty years. I know what I'm looking at.")]},
   {t:'ask',o:[{l:'"Do you think it\'s Wren?"',ops:[Sy('dunmore',"I'm not going to speculate with a bunch of children."),CL('Insurer suspects an insider')]},
     {l:'"Has anyone else\'s shop had thefts like this?"',ops:[Sy('dunmore',"Not in this mall. Not this year."),CL('Only this shop')]},
     ...(sk('read')?[{l:'"You said \'almost always.\' When isn\'t it?"',ops:[Sy('dunmore',"When a customer has very quick hands. But customers don't carry keys, and whoever's doing this has one."),{t:'stamp',k:'read'}]}]:[])],doneLabel:'Wrap up'}],
@@ -22,8 +25,12 @@ const INTERVIEW={
   N('Wren was sixteen and had a college sweatshirt on, though not from a college anybody in Westhaven had gone to. She kept shelving while she talked, and she shelved faster when we said the word "stolen."'),
   Sy('wren',"I know how it looks. I'm the only other person who can open that register."),
   Sy('wren',"I need this job. I'm saving for school, and nobody else in this mall hires on Saturdays at the hours I need."),
+  {t:'lie',w:'wren',x:"Nobody but me and Mr. Pryce ever goes near that case.",a:['Book-shaped cufflink under the case','Wren opens the case for Abernathy'],
+   ok:[N("Wren stopped shelving with a book still in her hand."),Sy('wren',"That's Mr. Abernathy's."),Sy('wren',"He comes in Saturday mornings, before Mr. Pryce gets here, and I let him sit with the Greaves book. He never touches anything else. He just reads it."),CL('Wren opens the case for Abernathy'),{t:'stamp',k:'read'}],
+   no:[Sy('wren',"I don't know what you want me to say.")]},
   Sy('wren',"I'm the one who found the first stamp, you know. Three weeks ago, in a cookbook. I thought somebody was playing a joke on me."),
   {t:'ask',o:[{l:'"Did anything else strange happen that morning?"',ops:[Sy('wren',"The heat was off in the whole store, but only for an hour."),CL('First stamp, three weeks ago')]},
+    {l:'"What happens to you if the shop closes?"',ops:[Sy('wren',"I lose my job, and Westhaven loses the only bookstore it has.")]},
     ...(sk('book')?[{l:'"Which cookbook was it?"',ops:[Sy('wren',"Soups of the Lower Valley. Nobody's bought it in two years, and Mr. Pryce says some of those soups would outlive us both."),{t:'stamp',k:'book'}]}]:[])],doneLabel:'Wrap up'}],
  abernathy:()=>[{t:'bg',id:'fountain'},
   IF(()=>S.partner==='beck',[N("He wore a bow tie on a Monday, which Beck pointed out to me later, twice.")]),
@@ -78,13 +85,15 @@ CH_CLUES[1].splice(CH_CLUES[1].indexOf('Overdue stamps from S.G. Library'),0,'A 
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Titles from the glass case')+1,0,'Book-shaped cufflink under the case');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'Wren opens the case for Abernathy');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
+/* Ms. Dunmore's answer when she's caught sits right after the clue that catches her */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('Stamps in cheap books, thefts in expensive ones')+1,0,"The stamps aren't marking targets");
 /* the pillars' third look: the sticky speaker, and what the masking tape shows about it */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
 /* rank cutoffs (clues found plus bonds earned): with the lens, the lie, and the pillars, a thorough run scores about 28 to 31, a careful one about 21, a quick one about 12 */
 RANKS[1]=[27,21,14];
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
-const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book','Wren opens the case for Abernathy']};
+const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop',"The stamps aren't marking targets"],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book']};
 function ch1Possible(){
  const out=new Set();
  if((S.met||[]).length>=2)Object.keys(CH1_SHUT).filter(w=>!S.met.includes(w)).forEach(w=>CH1_SHUT[w].forEach(c=>out.add(c)));
@@ -94,7 +103,11 @@ function ch1Possible(){
  /* a lens find is out of reach once its room is left, and Abernathy's answer once his chance to be caught has passed */
  const has1=c=>S.clues.includes(c);
  if(S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))out.add('Book-shaped cufflink under the case');
- if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||S.flags.lieAbernathy)out.add('Wren opens the case for Abernathy');
+ /* Wren or Mr. Abernathy can each admit it, if the cufflink was found and that interview's chance hasn't passed */
+ const met=S.met||[],chance=w=>!S.flags['lie'+w[0].toUpperCase()+w.slice(1)]&&(met.includes(w)||met.length<2);
+ if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||!(chance('wren')||chance('abernathy')))out.add('Wren opens the case for Abernathy');
+ /* Ms. Dunmore can only be caught with the stamps card, and only once */
+ if(S.flags.lieDunmore||(S.flags.leftShop&&!has1('Stamps in cheap books, thefts in expensive ones')))out.add("The stamps aren't marking targets");
  if(S.flags.leftLower&&!has1('A stamped book left the shop'))out.add('A stamped book left the shop');
  if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
  if(S.item&&S.item!=='Masking tape')out.add('Someone taped something to the speaker');

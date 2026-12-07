@@ -4,7 +4,8 @@
    NEEDS AN ITEM: a choice option or a spot with need:'Flashlight' (or another packed item, or 'Magnifying glass') shows greyed out
      without it, with "You lack the required item." The LOOK CLOSER button does the same without the glass.
    THAT'S NOT TRUE: {t:'lie', w, x, a, ok, no} says the line w says, with a red button under it. Tapping the line goes on as usual
-     and the chance is gone. The button opens the clue cards: the card named a runs ok, any other card runs no. */
+     and the chance is gone. The button opens the clue cards: the card named a (or any card in a, when a is a list) runs ok,
+     any other card runs no. */
 let LENS = false,
   lensOp = null;
 const lensBtn = document.createElement('button');
@@ -35,11 +36,12 @@ const LIE_TIP = [
   "THAT'S NOT TRUE",
   'When somebody says something your clues can prove wrong, tap THAT\'S NOT TRUE and pick the card that proves it. Pick the wrong card, and the chance is gone.'
 ];
-/* the cards: the one that proves it (if found) and up to three other found clues, in Case Board order */
+/* the cards: the ones that prove it (if found) and other found clues, four in all (at least two wrong ones), in Case Board order */
+const lieRight = (op, c) => [].concat(op.a).includes(c);
 function lieCards(op) {
-  const mine = (CH_CLUES[CUR] || []).filter(c => S.clues.includes(c) && c !== op.a),
-    wrong = mine.slice(0, S.clues.includes(op.a) ? 3 : 4);
-  return (CH_CLUES[CUR] || []).filter(c => (c === op.a && S.clues.includes(c)) || wrong.includes(c));
+  const right = (CH_CLUES[CUR] || []).filter(c => lieRight(op, c) && S.clues.includes(c)),
+    wrong = (CH_CLUES[CUR] || []).filter(c => S.clues.includes(c) && !lieRight(op, c)).slice(0, Math.max(2, 4 - right.length));
+  return (CH_CLUES[CUR] || []).filter(c => right.includes(c) || wrong.includes(c));
 }
 {
   const base = exec;
@@ -71,7 +73,7 @@ function lieCards(op) {
           {
             t: 'choice',
             hint: 'Pick a clue from the Case Board.',
-            o: lieCards(op).map(c => ({ l: c, ops: c === op.a ? op.ok : op.no }))
+            o: lieCards(op).map(c => ({ l: c, ops: lieRight(op, c) ? op.ok : op.no }))
           }
         ]);
       };
