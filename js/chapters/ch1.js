@@ -15,7 +15,7 @@ const INTERVIEW={
   Sy('tamsin',"We're looking into the thefts at Long Overdue Books."),
   Sy('dunmore',"So am I. That's seven claims in three weeks, which is a lot of bad luck for one small shop."),
   Sy('dunmore',"When there's no forced lock and no alarm, it's almost always somebody on the inside. Somebody with a key."),
-  {t:'lie',w:'dunmore',x:"And whoever's leaving those stamps is marking which books to take next.",a:'Stamps in cheap books, thefts in expensive ones',
+  {t:'lie',w:'dunmore',x:"And whoever's leaving those stamps is marking which books to take next.",a:'Stamps in cheap books, thefts in expensive ones',not:['First stamp, three weeks ago','A stamped book left the shop'],
    ok:[Sy('dunmore',"Cookbooks and crossword books?"),N("She flipped back two pages in her notepad and frowned at whatever she'd written there."),Sy('dunmore',"Then I don't know what the stamps are for, and I don't like not knowing."),CL("The stamps aren't marking targets"),{t:'stamp',k:'read'}],
    no:[Sy('dunmore',"I've been doing this for twenty years. I know what I'm looking at.")]},
   {t:'ask',o:[{l:'"Do you think it\'s Wren?"',ops:[Sy('dunmore',"I'm not going to speculate with a bunch of children."),CL('Insurer suspects an insider')]},
@@ -26,7 +26,7 @@ const INTERVIEW={
   Sy('wren',"I know how it looks. I'm the only other person who can open that register."),
   Sy('wren',"I need this job. I'm saving for school, and nobody else in this mall hires on Saturdays at the hours I need."),
   {t:'lie',w:'wren',x:"Nobody but me and Mr. Pryce ever goes near that case.",a:['Book-shaped cufflink under the case','Wren opens the case for Abernathy'],
-   ok:[N("Wren stopped shelving with a book still in her hand."),Sy('wren',"That's Mr. Abernathy's."),Sy('wren',"He comes in Saturday mornings, before Mr. Pryce gets here, and I let him sit with the Greaves book. He never touches anything else. He just reads it."),CL('Wren opens the case for Abernathy'),{t:'stamp',k:'read'}],
+   ok:[N("Wren stopped shelving with a book still in her hand."),IF(()=>S.lieCard==='Wren opens the case for Abernathy',[Sy('wren',"He told you?")],[Sy('wren',"That's Mr. Abernathy's.")]),Sy('wren',"He comes in Saturday mornings, before Mr. Pryce gets here, and I let him sit with the Greaves book. He never touches anything else. He just reads it."),CL('Wren opens the case for Abernathy'),{t:'stamp',k:'read'}],
    no:[Sy('wren',"I don't know what you want me to say.")]},
   Sy('wren',"I'm the one who found the first stamp, you know. Three weeks ago, in a cookbook. I thought somebody was playing a joke on me."),
   {t:'ask',o:[{l:'"Did anything else strange happen that morning?"',ops:[Sy('wren',"The heat was off in the whole store, but only for an hour."),CL('First stamp, three weeks ago')]},
@@ -35,8 +35,9 @@ const INTERVIEW={
  abernathy:()=>[{t:'bg',id:'fountain'},
   IF(()=>S.partner==='beck',[N("He wore a bow tie on a Monday, which Beck pointed out to me later, twice.")]),
   Sy('abernathy',"For five years I've offered Augustine a fair price for the Greaves book. Five years! He won't sell it to me."),
-  {t:'lie',w:'abernathy',x:"I haven't set foot in that shop since spring. Augustine and I don't speak.",a:'Book-shaped cufflink under the case',
-   ok:[Sy('abernathy',"Where did you find that?"),N("He touched his empty shirt cuff."),Sy('abernathy',"Wren lets me in on Saturday mornings, before Augustine comes in. She opens the case so I can sit with the Greaves book for an hour. Please don't tell him. She'd lose her job."),CL('Wren opens the case for Abernathy'),{t:'stamp',k:'read'}],
+  {t:'lie',w:'abernathy',x:"I haven't set foot in that shop since spring. Augustine and I don't speak.",a:['Book-shaped cufflink under the case','Wren opens the case for Abernathy'],
+   ok:[IF(()=>S.lieCard==='Wren opens the case for Abernathy',[Sy('abernathy',"She told you."),Sy('abernathy',"Please don't tell Augustine. She'd lose her job.")],
+    [Sy('abernathy',"Where did you find that?"),N("He touched his empty shirt cuff."),Sy('abernathy',"Wren lets me in on Saturday mornings, before Augustine comes in. She opens the case so I can sit with the Greaves book for an hour. Please don't tell him. She'd lose her job."),CL('Wren opens the case for Abernathy')]),{t:'stamp',k:'read'}],
    no:[Sy('abernathy',"I don't see what that has to do with anything.")]},
   Sy('abernathy',"I walk this mall every evening for my knees. Last Tuesday his lights were still on at half past nine."),
   {t:'ask',o:[{l:'"Was anybody inside?"',ops:[Sy('abernathy',"The window glare was too bright to see, and I don't press my nose to glass."),CL('Lights on after closing')]},
@@ -50,13 +51,14 @@ const INTERVIEW={
    Right: the friend's line and a bond (the first right answer also stamps Book Smarts). Two misses: the line plays with no reward. */
 const QS=[
  {w:'rafe',q:"Could somebody have picked the lock on that case?",a:'No forced lock',ops:[Sy('rafe',"Then whoever opened it had a key, or didn't need one.")],rw:[BD('rafe')]},
- {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
+ {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',not:['Wren opens the case for Abernathy'],ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
  {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"The gate works fine. So if a book went out that door, somebody made sure nobody heard it.")],[Sy('beck',"Seven books are gone, and not one of them went past that gate.")])],rw:[BD('beck')]},
- {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
- {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
+ {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',not:['Titles from the glass case',"The stamps aren't marking targets"],ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
+ {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',not:['Overdue stamps from S.G. Library','Security found the shop dark'],ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
+/* not: cards that come close enough to answering that a player could fairly pick them, so they're never offered as the wrong ones */
 const CQ_WRONG="That's true, but it doesn't answer my question.";
 const cqHas=()=>QS.some(x=>S.clues.includes(x.a));
-const cqCards=(i,x)=>{const mine=CH_CLUES[1].filter(c=>S.clues.includes(c)&&c!==x.a),k=mine.length?(i*2)%mine.length:0,wrong=[...mine.slice(k),...mine.slice(0,k)].slice(0,2);return CH_CLUES[1].filter(c=>c===x.a||wrong.includes(c))};
+const cqCards=(i,x)=>{const mine=CH_CLUES[1].filter(c=>S.clues.includes(c)&&c!==x.a&&!(x.not||[]).includes(c)),k=mine.length?(i*2)%mine.length:0,wrong=[...mine.slice(k),...mine.slice(0,k)].slice(0,2);return CH_CLUES[1].filter(c=>c===x.a||wrong.includes(c))};
 function CQ(i){while(i<QS.length&&!S.clues.includes(QS[i].a))i++;if(i>=QS.length)return[];const x=QS[i];return[Sy(x.w,typeof x.q==='function'?x.q():x.q),...CQPICK(i,cqCards(i,x),1)]}
 function CQPICK(i,cards,tryN){const x=QS[i];return[{t:'choice',hint:'Pick the card that answers it.',o:cards.map(c=>({l:c,ops:[{t:'lazy',f:()=>{
   if(c===x.a){const first=!S.cqRight;S.cqRight=(S.cqRight||0)+1;return[...x.ops,...x.rw,...(first?[{t:'stamp',k:'book'}]:[]),{t:'lazy',f:()=>CQ(i+1)}]}
@@ -72,9 +74,11 @@ const DEDUCE=()=>[{t:'choice',o:[
   {l:'Out the front door, past the security pillars.',ops:[{t:'do',fn:()=>S.dmiss=1},IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"Somebody would have to tape those speakers every single night, and that still doesn't explain the stamps.")],[Sy('beck',"The pillars work. I walked through them three times.")]),{t:'lazy',f:DEDUCE}]},
   {l:"Somebody's using the spare key.",ops:[{t:'do',fn:()=>S.dmiss=1},Sy('rafe',"A key opens the case. It doesn't stamp the books."),{t:'lazy',f:DEDUCE}]},
   {l:"Somewhere that isn't here.",ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE}]}]}];
-/* Sloane's proof pick shows 4 cards: the proving clue(s) the player has, plus wrong ones, in Case Board order */
-const PROOF_WRONG=['Spare key in the register','No forced lock','Insurer suspects an insider','Titles from the glass case','The gate works','Lights on after closing','Only this shop'];
-const proveCards=()=>{const right=S.clues.filter(c=>PROOF.test(c)),wrong=[...PROOF_WRONG,...S.clues].filter((c,i,a)=>a.indexOf(c)===i&&S.clues.includes(c)&&!PROOF.test(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[1].filter(c=>pick.includes(c))};
+/* Sloane's proof pick shows 4 cards: the proving clue(s) the player has, plus wrong ones, in Case Board order.
+   The wrong ones come only from this list, so a card that hints at the other world (the rain, the ink at the door) is never called wrong */
+const PROOF_WRONG=['Spare key in the register','No forced lock','Insurer suspects an insider','Titles from the glass case','The gate works','Lights on after closing','Only this shop',
+ 'Security found the shop dark','Abernathy wants the Greaves book','Sticky speaker on the gate','No new stamps on the stack','First stamp, three weeks ago'];
+const proveCards=()=>{const right=S.clues.filter(c=>PROOF.test(c)),wrong=PROOF_WRONG.filter((c,i,a)=>a.indexOf(c)===i&&S.clues.includes(c)&&!PROOF.test(c)).slice(0,Math.max(0,4-right.length)),pick=[...right,...wrong];return CH_CLUES[1].filter(c=>pick.includes(c))};
 const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCards().map(c=>({l:c,ops:PROOF.test(c)?[Sy('sloane',"There's no S.G. Library in Westhaven, and there won't be one in a hundred years either. Whatever's leaving those stamps isn't from here."),{t:'aha'},IF(()=>!S.dmiss,[BD('sloane')])]:[{t:'do',fn:()=>S.dmiss=1},Sy('sloane',"That's true, but it doesn't prove anything."),{t:'lazy',f:PROVE}]}))}];
 /* ---------- clue counts ---------- */
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
@@ -91,28 +95,15 @@ CH_CLUES[1].splice(CH_CLUES[1].indexOf('Stamps in cheap books, thefts in expensi
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
 /* rank cutoffs (clues found plus bonds earned): a thorough run scores about 30 to 33, a careful one about 23, a quick one about 12 */
 RANKS[1]=[29,23,15];
-/* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
-   and the Polaroid if you touched the ink instead are all out of reach */
+/* the case report counts clues against what this playthrough could find. Only real choices take a clue out of reach:
+   the interview you didn't pick, the packed items you didn't take, and the Polaroid if you touched the ink instead.
+   Anything else you missed (a sparkle, a LOOK CLOSER find, a lie you didn't catch) still counts against you */
 const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop',"The stamps aren't marking targets"],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book']};
 function ch1Possible(){
  const out=new Set();
  if((S.met||[]).length>=2)Object.keys(CH1_SHUT).filter(w=>!S.met.includes(w)).forEach(w=>CH1_SHUT[w].forEach(c=>out.add(c)));
- if(!S.item)out.add('Taped stack untouched');
- else{if(S.item!=='Flashlight')out.add('No forced lock');if(S.item!=='Masking tape')out.add('Taped stack untouched')}
+ if(S.item){if(S.item!=='Flashlight')out.add('No forced lock');if(S.item!=='Masking tape'){out.add('Taped stack untouched');out.add('Someone taped something to the speaker')}}
  if(S.flags&&S.flags.ink)out.add('Photo of a stamp made with no one there');
- /* a lens find is out of reach once its room is left, and Abernathy's answer once his chance to be caught has passed */
- const has1=c=>S.clues.includes(c);
- if(S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))out.add('Book-shaped cufflink under the case');
- /* Wren or Mr. Abernathy can each admit it, if the cufflink was found and that interview's chance hasn't passed */
- const met=S.met||[],chance=w=>!S.flags['lie'+w[0].toUpperCase()+w.slice(1)]&&(met.includes(w)||met.length<2);
- if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||!(chance('wren')||chance('abernathy')))out.add('Wren opens the case for Abernathy');
- /* Ms. Dunmore can only be caught with the stamps card, and only once */
- if(S.flags.lieDunmore||(S.flags.leftShop&&!has1('Stamps in cheap books, thefts in expensive ones')))out.add("The stamps aren't marking targets");
- if(S.flags.leftLower&&!has1('A stamped book left the shop'))out.add('A stamped book left the shop');
- if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
- if(S.flags.doorLine&&!has1('The stamps smell like rain'))out.add('The stamps smell like rain');
- if(S.item&&S.item!=='Masking tape')out.add('Someone taped something to the speaker');
- if(S.flags.leftShop){if(!has1('Sticky speaker on the gate'))out.add('Sticky speaker on the gate');if(!has1('Someone taped something to the speaker'))out.add('Someone taped something to the speaker')}
  /* before both interviews are done, one interview's clues are already out of reach (at least one clue) */
  const n=CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
  return (S.met||[]).length>=2?n:n-1;
@@ -279,7 +270,7 @@ const SCRIPT=[
       {l:'"Mostly."',ops:[N("She laughed, which I didn't expect, and said mostly was the most honest answer she'd gotten all week.")]}]},{t:'stamp',k:'read'}]}]},
   {t:'cal',x:'MON 9:00 PM'}]),{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
  /* Scene 5 */
- {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:40 PM'},
+ {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:05 PM'},
  N("Mr. Pryce walked off toward the escalators, and Sloane locked the front gate behind him. The shop got so quiet that I could hear the fountain upstairs."),
  N("We sat on the floor between Mystery and Travel, where nobody walking past the window could see us. Sloane held the Finder in her open palm, and the black needle drifted a little to the left and back, the way it always moved when a portal was close but not yet open."),
  SEQ([IF(has('Granola bars'),[Sy('beck',"I've eaten four."),Sy('sloane',"Then if we go anywhere tonight, you're walking in the back.")]),
