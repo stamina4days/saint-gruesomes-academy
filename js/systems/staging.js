@@ -29,6 +29,12 @@ const STAGE = {
     { at: 'Pack up. We leave in ten.', ops: [stg('sloane', 5)] },
     /* packing up: the room is clear so every sparkle can be seen */
     { cal: 'MON 3:45 PM', ops: [{ t: 'nosprites' }] },
+    /* Second Printing Comics: Beck waves hi to Dax, then the comics on the floor get blamed both ways */
+    { at: 'Dax Johnson was behind the register at Second Printing Comics', ops: [stg('beck', 2, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 1, 64)] },
+    { at: 'Augustine called twice this morning.', ops: [stg('beck', 1)] },
+    { at: 'And somebody left three comics on the floor', ops: [stg('sloane', 3)] },
+    /* the food court at 3:50: Sloane on her phone timer, Beck ready for pretzels, Rafe with his sketchbook */
+    { at: 'The food court was almost empty for a Monday afternoon', ops: [stg('beck', 4, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 8, 64)] },
     /* the lower level: the three of them by the escalators, then the room clears for the sparkles */
     { at: 'We still had five minutes, so Sloane let us look around', ops: [stg('beck', 1, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 6, 64)] },
     { explore: 'desk', ops: [{ t: 'nosprites' }] },
