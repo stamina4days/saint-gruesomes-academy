@@ -42,6 +42,14 @@ function run(ops) {
   stack.push({ ops, i: 0 });
   next();
 }
+/* goes on after a pause, but only if nothing else has moved the story along in the meantime (a double tap, a slow phone) */
+function nextLater(ms) {
+  const f = stack[stack.length - 1],
+    at = f && f.i;
+  setTimeout(() => {
+    if (stack[stack.length - 1] === f && f && f.i === at) next();
+  }, ms);
+}
 function next() {
   while (stack.length) {
     const f = stack[stack.length - 1];
@@ -502,7 +510,11 @@ function exec(op, frame) {
       setTimeout(fitOpts, 450);
       qbar.hidden = false;
       seeLine('', op.title + '. ' + op.x);
+      const hf = stack[stack.length - 1],
+        hi = hf && hf.i;
       setTimeout(() => {
+        /* a late timer (a slow phone, a backgrounded tab) does nothing once the game has moved past this tip */
+        if (!d.isConnected || stack[stack.length - 1] !== hf || hf.i !== hi) return;
         const m = document.createElement('i');
         m.className = 'more';
         d.appendChild(m);
@@ -553,7 +565,7 @@ function exec(op, frame) {
     case 'cutin': {
       panelEl.innerHTML = `<div class="cutin ${sideOf(op.w)}">${porT(op.w === 'sloane' ? 'sloanec' : op.w)}</div>`;
       sfx.slam();
-      setTimeout(next, 500);
+      nextLater(500);
       return 'wait';
     }
     case 'lazy':
@@ -649,6 +661,9 @@ function exec(op, frame) {
         b.className = 'opt go';
         b.textContent = op.exit.l;
         b.onclick = () => {
+          /* one tap only: a second tap would skip whatever comes next */
+          if (b.disabled) return;
+          b.disabled = true;
           sfx.pick();
           spotsEl.innerHTML = '';
           op.seen = null;
@@ -733,7 +748,7 @@ function exec(op, frame) {
       sw.classList.add('shake');
       sfx.stamp();
       panelEl.innerHTML = `<div style="position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:2%">${['sloane', 'beck', 'rafe', 'tamsin'].map((w, i) => `<div style="width:22%;background:#e0182d;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);animation:slideL .25s ${i * 0.06}s both">${por(w)}</div>`).join('')}</div>`;
-      setTimeout(next, 1300);
+      nextLater(1300);
       return 'wait';
     case 'slot':
       return pickSlot(op);
@@ -759,8 +774,11 @@ const N = x => ({ t: 'n', x }),
 
 /* ---------- cutscenes ---------- */
 function showCut(html, { tapAfter = 0, onDone } = {}) {
+  /* a tap left over from the line before can't skip past this picture while it's still on screen */
+  waitTap = null;
   cut.hidden = false;
   cut.innerHTML = html;
+  const mine = cut.firstElementChild;
   const fin = () => {
     cut.hidden = true;
     cut.innerHTML = '';
@@ -768,6 +786,7 @@ function showCut(html, { tapAfter = 0, onDone } = {}) {
   };
   if (tapAfter >= 0)
     setTimeout(() => {
+      if (cut.hidden || cut.firstElementChild !== mine) return;
       const t = document.createElement('div');
       t.className = 'tapc';
       t.textContent = 'TAP TO CONTINUE';
