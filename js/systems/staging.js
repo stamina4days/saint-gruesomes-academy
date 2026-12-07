@@ -34,10 +34,10 @@ const STAGE = {
     { at: 'Pack up. We leave in ten.', ops: [stg('sloane', 5)] },
     /* packing up: the room is clear so every sparkle can be seen */
     { cal: 'MON 3:45 PM', ops: [{ t: 'nosprites' }] },
-    /* Second Printing Comics: Beck waves hi to Dax, then the comics on the floor get blamed both ways */
-    { at: 'Dax Johnson was behind the register at Second Printing Comics', ops: [stg('beck', 2, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 1, 64)] },
-    { at: 'Augustine called twice this morning.', ops: [stg('beck', 1)] },
-    { at: 'And somebody left three comics on the floor', ops: [stg('sloane', 3)] },
+    /* Second Printing Comics: Dax sleeving comics, Beck waves hi, then the comics on the floor get blamed both ways */
+    { at: 'Dax Johnson was behind the register at Second Printing Comics', ops: [stg('rafe', 1, 24), stg('beck', 2, 38), stg('sloane', 1, 50, { h: 104 }), adl('dax', 8, 66)] },
+    { at: 'Augustine called twice this morning.', ops: [stg('beck', 1), adl('dax', 1)] },
+    { at: 'And somebody left three comics on the floor', ops: [stg('sloane', 3), adl('dax', 5)] },
     /* the food court at 3:50: Sloane on her phone timer, Beck ready for pretzels, Rafe with his sketchbook */
     { at: 'The food court was almost empty for a Monday afternoon', ops: [stg('beck', 4, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 8, 64)] },
     /* the lower level: the three of them by the escalators, then the room clears for the sparkles */
@@ -60,8 +60,8 @@ const STAGE = {
     { at: 'Mr. Pryce looked at her for a long moment.', ops: [adl('pryce', 8)] },
     { at: "I close at nine. Lock up whenever you leave", ops: [adl('pryce', 1)] },
     { at: 'What? Why me?', ops: [stg('beck', 7)] },
-    /* back at the agency at 4:40: Beck and Rafe in their chairs (Sloane joins once her chair pose is in) */
-    { at: 'Back at the agency, Sloane sat down at the head of the table', ops: [sit('beck', 10, 36), sit('sloane', 10, 50), sit('rafe', 10, 64)] },
+    /* back at the agency at 4:40: everyone in their chairs, Sloane in the middle */
+    { at: 'Back at the agency, Sloane sat down at the head of the table', ops: [sit('beck', 10, 31), sit('sloane', 10, 50), sit('rafe', 10, 69)] },
     /* the suspect interviews: the partner stands on the left, turned toward the suspect on the right */
     { at: "She had two pens stuck in her bun and a third in her hand", ops: [stg('partner', 1, 38, { flip: true }), adl('dunmore', 8, 62)] },
     { at: "If you're raising money for summer camp", ops: [stg('partner', 3), adl('dunmore', 3)] },
