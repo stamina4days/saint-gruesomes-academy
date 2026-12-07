@@ -78,6 +78,8 @@ CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
 /* the pillars' third look: the sticky speaker, and what the masking tape shows about it */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
+/* rank cutoffs (clues found plus bonds earned): with the lens, the lie, and the pillars, a thorough run scores about 26 to 29, a careful one about 20, a quick one about 11 */
+RANKS[1]=[25,20,14];
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
 const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book','Wren opens the case for Abernathy']};
