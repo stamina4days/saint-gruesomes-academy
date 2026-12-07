@@ -1,0 +1,94 @@
+/* LOOK CLOSER and THAT'S NOT TRUE.
+   LOOK CLOSER: a room with lens spots ({lens:true} in its spots) shows a magnifying glass button once Tamsin has the glass.
+     With it on, only the lens spots show; with it off, only the regular ones do. It turns off when a new room opens.
+   THAT'S NOT TRUE: {t:'lie', w, x, a, ok, no} says the line w says, with a red button under it. Tapping the line goes on as usual
+     and the chance is gone. The button opens the clue cards: the card named a runs ok, any other card runs no. */
+let LENS = false,
+  lensOp = null;
+const lensBtn = document.createElement('button');
+lensBtn.className = 'lensbtn';
+lensBtn.hidden = true;
+lensBtn.setAttribute('aria-label', 'Look closer');
+lensBtn.innerHTML =
+  '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M23.5 23.5 34 34"/></svg><b>LOOK CLOSER</b>';
+sw.appendChild(lensBtn);
+lensBtn.onclick = e => {
+  e.stopPropagation();
+  const f = stack[stack.length - 1];
+  if (!f || f.ops[f.i - 1] !== lensOp) return;
+  sfx.pick();
+  LENS = !LENS;
+  f.i--;
+  clearBox();
+  next();
+};
+const LIE_TIP = [
+  "THAT'S NOT TRUE",
+  'When somebody says something your clues can prove wrong, tap THAT\'S NOT TRUE and pick the card that proves it. Pick the wrong card, and the chance is gone.'
+];
+/* the cards: the one that proves it (if found) and up to three other found clues, in Case Board order */
+function lieCards(op) {
+  const mine = (CH_CLUES[CUR] || []).filter(c => S.clues.includes(c) && c !== op.a),
+    wrong = mine.slice(0, S.clues.includes(op.a) ? 3 : 4);
+  return (CH_CLUES[CUR] || []).filter(c => (c === op.a && S.clues.includes(c)) || wrong.includes(c));
+}
+{
+  const base = exec;
+  exec = function (op, frame) {
+    lensBtn.hidden = true;
+    sw.classList.remove('lensing');
+    if (op.t === 'lie') {
+      if (!S.flags.tipLie) {
+        S.flags.tipLie = true;
+        frame.i--;
+        stack.push({ ops: [{ t: 'howto', title: LIE_TIP[0], x: LIE_TIP[1] }], i: 0 });
+        return;
+      }
+      S.flags['lie' + op.w[0].toUpperCase() + op.w.slice(1)] = true;
+      const r = base({ t: 's', w: op.w, x: op.x }, frame),
+        w = document.createElement('div'),
+        b = document.createElement('button');
+      w.className = 'opts lie';
+      b.className = 'opt liebtn';
+      b.textContent = "THAT'S NOT TRUE";
+      b.onclick = e => {
+        e.stopPropagation();
+        if (b.disabled) return;
+        b.disabled = true;
+        sfx.pick();
+        stopTyping();
+        waitTap = null;
+        run([
+          {
+            t: 'choice',
+            hint: 'Pick a clue from the Case Board.',
+            o: lieCards(op).map(c => ({ l: c, ops: c === op.a ? op.ok : op.no }))
+          }
+        ]);
+      };
+      w.appendChild(b);
+      box.appendChild(w);
+      return r;
+    }
+    if (op.t !== 'explore' || !op.spots.some(s => s.lens)) return base(op, frame);
+    if (op !== lensOp) {
+      LENS = false;
+      lensOp = op;
+    }
+    const on = LENS && !!S.flags.gotLens,
+      all = op.spots;
+    op.spots = all.filter(s => !!s.lens === on);
+    let r;
+    try {
+      r = base(op, frame);
+    } finally {
+      op.spots = all;
+    }
+    if (r === 'wait' && S.flags.gotLens) {
+      lensBtn.hidden = false;
+      lensBtn.classList.toggle('on', on);
+      sw.classList.toggle('lensing', on);
+    }
+    return r;
+  };
+}

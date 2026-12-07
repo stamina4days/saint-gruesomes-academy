@@ -28,6 +28,9 @@ const INTERVIEW={
  abernathy:()=>[{t:'bg',id:'fountain'},
   IF(()=>S.partner==='beck',[N("He wore a bow tie on a Monday, which Beck pointed out to me later, twice.")]),
   Sy('abernathy',"For five years I've offered Augustine a fair price for the Greaves book. Five years! He won't sell it to me."),
+  {t:'lie',w:'abernathy',x:"I haven't set foot in that shop since spring. Augustine and I don't speak.",a:'Book-shaped cufflink under the case',
+   ok:[Sy('abernathy',"Where did you find that?"),N("He touched his empty shirt cuff."),Sy('abernathy',"Wren lets me in on Saturday mornings, before Augustine comes in. She opens the case so I can sit with the Greaves book for an hour. Please don't tell him. She'd lose her job."),CL('Wren opens the case for Abernathy'),{t:'stamp',k:'read'}],
+   no:[Sy('abernathy',"I don't see what that has to do with anything.")]},
   Sy('abernathy',"I walk this mall every evening for my knees. Last Tuesday his lights were still on at half past nine."),
   {t:'ask',o:[{l:'"Was anybody inside?"',ops:[Sy('abernathy',"The window glare was too bright to see, and I don't press my nose to glass."),CL('Lights on after closing')]},
     {l:'"Would you still buy the Greaves book?"',ops:[Sy('abernathy',"Tonight, if he'd let me."),CL('Abernathy wants the Greaves book')]},
@@ -69,15 +72,24 @@ const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCard
 /* ---------- clue counts ---------- */
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
+/* the lens finds: the cufflink sits with the shop's case clues, Abernathy's answer after his own clues, the ink with the night's clues */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('Titles from the glass case')+1,0,'Book-shaped cufflink under the case');
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'Wren opens the case for Abernathy');
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
-const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book']};
+const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book','Wren opens the case for Abernathy']};
 function ch1Possible(){
  const out=new Set();
  if((S.met||[]).length>=2)Object.keys(CH1_SHUT).filter(w=>!S.met.includes(w)).forEach(w=>CH1_SHUT[w].forEach(c=>out.add(c)));
  if(!S.item)out.add('Taped stack untouched');
  else{if(S.item!=='Flashlight')out.add('No forced lock');if(S.item!=='Masking tape')out.add('Taped stack untouched')}
  if(S.flags&&S.flags.ink)out.add('Photo of a stamp made with no one there');
+ /* a lens find is out of reach once its room is left, and Abernathy's answer once his chance to be caught has passed */
+ const has1=c=>S.clues.includes(c);
+ if(S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))out.add('Book-shaped cufflink under the case');
+ if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||S.flags.lieAbernathy)out.add('Wren opens the case for Abernathy');
+ if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
  /* before both interviews are done, one interview's clues are already out of reach (at least one clue) */
  const n=CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
  return (S.met||[]).length>=2?n:n-1;
@@ -158,6 +170,7 @@ const SCRIPT=[
  Sy('pryce',"Seven books in three weeks. I lock this case every night, and there are only two keys. One's on my ring, and the spare lives in the register drawer."),
  Sy('rafe',"And the gate by the door?"),
  Sy('pryce',"Every book in this store has a tag in its spine. If one leaves without being paid for, that gate shrieks loud enough to bring security running. It hasn't made a sound."),
+ {t:'howto',title:'LOOK CLOSER',x:"Some things don't sparkle. Tap the magnifying glass to look closer, and tap anything that shows up under it."},
  {t:'explore',spots:[
   {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
   {id:'lock',l:'Case lock',p:[73.6,44.5],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
@@ -179,8 +192,9 @@ const SCRIPT=[
      {l:'"Why did you open a bookstore?"',ops:[Sy('pryce',"I taught eighth grade English for twenty-five years. I always said I'd open a bookstore when I retired. Nobody told me how much rent costs on a dream.")]}],doneLabel:"That's all for now"}]},
   {id:'tape',l:'Tape the stamped books',p:[78,50.5],c:()=>S.flags.stamps&&S.item==='Masking tape'&&!S.flags.taped,ops:[{t:'set',k:'taped'},N('I taped the inside cover of every stamped book on the stack, and Rafe counted them out loud: nine.')]},
   {id:'askkey',l:'Ask Mr. Pryce',p:[84,58],c:()=>S.flags.stamps&&!SHOP_KEY(),ops:[{t:'ask',hint:'Ask Mr. Pryce.',o:[
-    {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]}],doneLabel:"That's all for now"}]}
- ],exit:{l:'Talk to Mr. Pryce',c:SHOP_DONE}},
+    {l:'"Who else could get into the register?"',ops:[Sy('pryce',"Just Wren. She works afternoons and Saturdays."),CL('Spare key in the register')]}],doneLabel:"That's all for now"}]},
+  {id:'cuff',l:'Under the case',p:[73.5,50],lens:true,ops:[N("Under the glass, something small and gold glinted in the gap beneath the case. It was a cufflink shaped like a tiny open book."),CL('Book-shaped cufflink under the case')]}
+ ],exit:{l:'Talk to Mr. Pryce',c:SHOP_DONE}},{t:'set',k:'leftShop'},
  {t:'cutin',w:'sloane',side:'left'},
  Sy('sloane',"Once we take your case, consider it solved. You're just waiting for a result and an invoice."),
  Sy('sloane',"I'll decide after tonight if we're taking the case or not."),
@@ -218,7 +232,8 @@ const SCRIPT=[
  {t:'explore',hint:'Tap a sparkle, or keep waiting.',spots:[
   {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and so was the register drawer with the spare key in it.")]},
   {id:'stack',l:'Register stack',p:[78,50.5],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
-  {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]}
+  {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]},
+  {id:'ink',l:'Bottom of the door',p:[66.5,54],lens:true,ops:[N("Down at the bottom of the closet door, where the paint met the carpet, there was a smudge of purple ink no bigger than a thumbprint."),CL('Purple ink at the closet door')]}
  ],exit:{l:'Keep waiting'}},
  {t:'cal',x:'MON 10:12 PM'},SEQ([{t:'set',k:'atlas'},{t:'do',fn:()=>clearBox()},PAN(.7)]),{t:'thunk'},{t:'clearp'},
  N("A road atlas lay open on the counter where no one had left it. There was a fresh purple stamp on the inside cover, still shining wet, and nobody was holding the stamp."),
