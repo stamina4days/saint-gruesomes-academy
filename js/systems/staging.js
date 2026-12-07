@@ -80,6 +80,7 @@ const STAGE = {
     { at: 'Nobody but me and Mr. Pryce ever goes near that case.', ops: [adl('wren', 3)] },
     { at: 'Wren stopped shelving with a book still in her hand.', ops: [adl('wren', 8)] },
     { at: "That's Mr. Abernathy's.", ops: [adl('wren', 7)] },
+    { at: 'He told you?', ops: [adl('wren', 7)] },
     { at: 'He comes in Saturday mornings', ops: [adl('wren', 1)] },
     { at: "I don't know what you want me to say.", ops: [adl('wren', 3)] },
     { at: "I'm the one who found the first stamp", ops: [adl('wren', 1)] },
@@ -90,6 +91,8 @@ const STAGE = {
     { at: "For five years I've offered Augustine a fair price", ops: [stg('partner', 7, 38, { flip: true }), adl('abernathy', 5, 62)] },
     { at: "I haven't set foot in that shop since spring.", ops: [stg('partner', 1), adl('abernathy', 3)] },
     { at: 'Where did you find that?', ops: [adl('abernathy', 7)] },
+    { at: 'She told you.', ops: [adl('abernathy', 7)] },
+    { at: "Please don't tell Augustine.", ops: [adl('abernathy', 1)] },
     { at: 'He touched his empty shirt cuff.', ops: [adl('abernathy', 1)] },
     { at: 'Wren lets me in on Saturday mornings', ops: [adl('abernathy', 6)] },
     { at: "I don't see what that has to do with anything.", ops: [adl('abernathy', 3)] },
@@ -106,7 +109,7 @@ const STAGE = {
     { explore: 'rally', ops: [{ t: 'nosprites' }] },
     /* Nightbell: Mr. Odell with a strip of prize tickets, then the room clears again for the sparkles */
     { at: 'Best earner in the place since you kids were here.', ops: [adl('odell', 8, 62)] },
-    /* the dark shop at 9:40: Sloane on the floor with the Finder */
+    /* the dark shop at 9:05: Sloane on the floor with the Finder */
     { at: 'We sat on the floor between Mystery and Travel', ops: [sit('sloane', 9, 50, { h: 58 })] },
     /* the stakeout at 9:55: whoever Tamsin sits with, on the floor */
     { at: 'Nothing happened for a long time, so we kept watch in pairs', ops: [{ t: 'nosprites' }] },
