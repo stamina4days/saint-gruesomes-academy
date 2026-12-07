@@ -1,8 +1,8 @@
-/* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, thirty-two beats
-   (one full phrase of the song) between the team and the montage. This makes the intro about 60 seconds: it replaces introRun with the full schedule.
+/* The side cast in the opening (loaded after intro.js): the Case Board, both sides, and closing time, forty beats
+   (a phrase of the song and two bars more, so the names can be read) between the team and the montage. This makes the intro about 64 seconds: it replaces introRun with the full schedule.
    the shots, in beats: the wet ink 0, the Finder 2, the door 4, stepping in 6, the floor and the fall 8 to 12, cast 12 to 28,
-   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 46, both sides 46 to 60, closing time 60 to 72,
-   the run, the case, the castle, the school, and the tease 72 to 84, the rescue 84 to 91, title 92, fade 96
+   the window 28, the reflection 30 to 36, team 36, the Case Board 40 to 46, both sides 46 to 68, closing time 68 to 80,
+   the run, the case, the castle, the school, and the tease 80 to 92, the rescue 92 to 99, title 100, fade 104
    CONTENTS (search for the dashed headings)
      art
      the Case Board
@@ -76,10 +76,10 @@ function shotBoard() {
   whip(4, 5.5, 1);
 }
 /* ---------- both sides ---------- */
-/* both sides, fourteen beats, like the character cuts in an anime opening: the eight side characters burst in one at a time,
-   a beat and a quarter each, alternating the mall (on red) and Saint Gruesome's (on black and violet). Each one punches in big,
+/* both sides, twenty-two beats, like the character cuts in an anime opening: the eight side characters burst in one at a time,
+   two beats each (long enough to read the names), alternating the mall (on red) and Saint Gruesome's (on black and violet). Each one punches in big,
    cropped off the edge of the frame, over speed lines and halftone dots, with their name running huge up the far side.
-   Then all eight line up on either side of the slash, with two dark ??? silhouettes standing behind each row for the cast still to come.
+   Then all eight line up on either side of the slash for six beats, with two dark ??? silhouettes standing behind each row for the cast still to come.
    The mall pictures sit low enough that the slash cuts them off, so none of their bottom edges show. */
 const ISIDES = [
   ['pryce', 'gloam'],
@@ -87,7 +87,7 @@ const ISIDES = [
   ['wren', 'ottoline'],
   ['abernathy', 'pip']
 ];
-const ICAST_BEATS = 1.25;
+const ICAST_BEATS = 2;
 const inm = w => (typeof CARDN !== 'undefined' && CARDN[w]) || NAMES[w];
 /* a side character's picture with its blink and open-mouth frames stacked on top, so they can blink on a beat (as in the game) */
 const iface = (w, cls, style = '') =>
@@ -137,7 +137,7 @@ function shotSides() {
     })
   );
   /* the lineup: everyone on either side of the slash, with two silhouettes still to come on each side */
-  introT(10 * BEAT, () => {
+  introT(order.length * ICAST_BEATS * BEAT, () => {
     const s = introShot(`<div class="isw"><div class="iside itop"><div class="ihalf"></div></div><div class="iside ibot"><div class="ihalf"></div></div><div class="islash"></div></div>`, 'isides');
     const [top, bot] = s.querySelectorAll('.iside');
     introGlitch();
@@ -250,9 +250,9 @@ introRun = function () {
   at(36, shotTeam);
   at(40, shotBoard);
   at(46, shotSides);
-  at(60, shotClosing);
-  at(72, shotMontage);
-  at(84, shotRescue);
-  at(92, shotTitle);
-  at(96, () => endIntro());
+  at(68, shotClosing);
+  at(80, shotMontage);
+  at(92, shotRescue);
+  at(100, shotTitle);
+  at(104, () => endIntro());
 };

@@ -5,7 +5,7 @@
      without it, with "You lack the required item." The LOOK CLOSER button does the same without the glass.
    THAT'S NOT TRUE: {t:'lie', w, x, a, ok, no} says the line w says, with a red button under it. Tapping the line goes on as usual
      and the chance is gone. The button opens the clue cards: the card named a (or any card in a, when a is a list) runs ok,
-     any other card runs no. */
+     any other card runs no. The card picked is kept in S.lieCard, so ok can answer it. not lists cards that come close enough to proving it that they're never offered as wrong ones. */
 let LENS = false,
   lensOp = null;
 const lensBtn = document.createElement('button');
@@ -40,7 +40,7 @@ const LIE_TIP = [
 const lieRight = (op, c) => [].concat(op.a).includes(c);
 function lieCards(op) {
   const right = (CH_CLUES[CUR] || []).filter(c => lieRight(op, c) && S.clues.includes(c)),
-    wrong = (CH_CLUES[CUR] || []).filter(c => S.clues.includes(c) && !lieRight(op, c)).slice(0, Math.max(2, 4 - right.length));
+    wrong = (CH_CLUES[CUR] || []).filter(c => S.clues.includes(c) && !lieRight(op, c) && !(op.not || []).includes(c)).slice(0, Math.max(2, 4 - right.length));
   return (CH_CLUES[CUR] || []).filter(c => right.includes(c) || wrong.includes(c));
 }
 {
@@ -73,7 +73,7 @@ function lieCards(op) {
           {
             t: 'choice',
             hint: 'Pick a clue from the Case Board.',
-            o: lieCards(op).map(c => ({ l: c, ops: lieRight(op, c) ? op.ok : op.no }))
+            o: lieCards(op).map(c => ({ l: c, ops: [{ t: 'do', fn: () => (S.lieCard = c) }, ...(lieRight(op, c) ? op.ok : op.no)] }))
           }
         ]);
       };
