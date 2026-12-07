@@ -78,3 +78,41 @@
 .sw.lensing #spots {
   z-index: 4;
 }
+/* an item you don't have: greyed out, with "You lack the required item." */
+.opt.need {
+  background: #2c2c2c;
+  color: #8a8a8a;
+  cursor: default;
+}
+.opt.need small {
+  display: block;
+  margin-top: 4px;
+  font:
+    600 13px/1.2 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: #b9b9b9;
+}
+.opt.need:hover {
+  background: #2c2c2c;
+  color: #8a8a8a;
+  transform: none;
+}
+.spot.need i {
+  background: #8a8a8a;
+  box-shadow: none;
+}
+.spot.need i::before,
+.spot.need i::after {
+  display: none;
+}
+.spot.need b {
+  color: #9a9a9a;
+  border-left-color: #666;
+}
+.lensbtn.need {
+  opacity: 0.5;
+}
+.toast.need {
+  background: #333;
+}

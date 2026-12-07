@@ -76,6 +76,8 @@ CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security 
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Titles from the glass case')+1,0,'Book-shaped cufflink under the case');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'Wren opens the case for Abernathy');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
+/* the pillars' third look: the sticky speaker, and what the masking tape shows about it */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
 const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book','Wren opens the case for Abernathy']};
@@ -90,6 +92,8 @@ function ch1Possible(){
  if(S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))out.add('Book-shaped cufflink under the case');
  if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||S.flags.lieAbernathy)out.add('Wren opens the case for Abernathy');
  if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
+ if(S.item&&S.item!=='Masking tape')out.add('Someone taped something to the speaker');
+ if(S.flags.leftShop){if(!has1('Sticky speaker on the gate'))out.add('Sticky speaker on the gate');if(!has1('Someone taped something to the speaker'))out.add('Someone taped something to the speaker')}
  /* before both interviews are done, one interview's clues are already out of reach (at least one clue) */
  const n=CH_CLUES[1].filter(c=>!out.has(c)||S.clues.includes(c)).length;
  return (S.met||[]).length>=2?n:n-1;
@@ -103,6 +107,15 @@ const CH_POSSIBLE={1:ch1Possible};
 /* the shop can't be left until the case is understood: the stamps, the gate test, and how the case opens (no forced lock, or the spare key) */
 const SHOP_KEY=()=>S.clues.includes('Spare key in the register')||S.clues.includes('No forced lock');
 const SHOP_DONE=()=>!!S.flags.stamps&&S.clues.includes('The gate works')&&SHOP_KEY();
+/* the security pillars: the first look tests the gate, the third finds the sticky speaker (the masking tape tests it), and the rest get Sloane's warning */
+const MUFFLED=()=>{for(let i=0;i<5;i++){tone(1480,.13,'sine',.014,i*.28);tone(1110,.13,'sine',.014,i*.28+.14)}};
+const PILLARS=()=>{const n=S.flags.pillarN;
+ if(n===1)return[N("Beck walked between the pillars twice, and they stayed quiet."),{t:'do',fn:()=>{sfx.alarm();buzz([200,80,200,80,200])}},N("The third time he had a paperback in his hand, and they shrieked so loud that Rafe covered his ears."),Sy('beck',"It works."),Sy('pryce',"A man from the alarm company tested it Thursday. Now stop playing with it and put that book back."),CL('The gate works')];
+ if(n!==3)return[Sy('beck',"One more time. I want to see if it beeps at a library card."),Sy('sloane',"Beck. Stop upsetting the client.")];
+ return[N("Beck didn't walk through this time. He leaned in close to the left pillar and poked the little speaker grille near the top."),Sy('beck',"Gross. It's sticky."),CL('Sticky speaker on the gate'),
+  {t:'choice',o:[
+   {l:'Check it with the masking tape',need:'Masking tape',ops:[N("I pressed a strip of masking tape over the sticky speaker, and Beck walked through the pillars with the paperback again."),{t:'do',fn:MUFFLED},N("The alarm still went off, only a little quieter, so whatever somebody had stuck to that speaker had to be a lot thicker than tape."),N("If somebody covered both speakers with something like that, the gate could go off without anybody hearing it, and a book could walk right out the front door."),CL('Someone taped something to the speaker')]},
+   {l:'I wonder what it means.',ops:[N("I wondered what it meant, and I wrote it down so I wouldn't forget.")]}]}]};
 const SCRIPT=[
  /* Scene 1 */
  {t:'title'},{t:'bg',id:'agency'},{t:'cal',x:'MON 3:40 PM'},
@@ -173,8 +186,8 @@ const SCRIPT=[
  {t:'howto',title:'LOOK CLOSER',x:"Some things don't sparkle. Tap the magnifying glass to look closer, and tap anything that shows up under it."},
  {t:'explore',spots:[
   {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("The cheapest empty stand had a card that said three hundred dollars, and I stopped reading the cards after that.")]},
-  {id:'lock',l:'Case lock',p:[73.6,44.5],c:has('Flashlight'),ops:[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]},
-  {id:'pillars',l:'Security pillars',p:[41,55],ops:[N("Beck walked between the pillars twice, and they stayed quiet."),{t:'do',fn:()=>{sfx.alarm();buzz([200,80,200,80,200])}},N("The third time he had a paperback in his hand, and they shrieked so loud that Rafe covered his ears."),Sy('beck',"It works."),Sy('pryce',"A man from the alarm company tested it Thursday. Now stop playing with it and put that book back."),CL('The gate works')]},
+  {id:'lock',l:'Case lock',p:[73.6,44.5],need:'Flashlight',ops:[{t:'lazy',f:()=>S.item==='Flashlight'?[N("I shone the flashlight into the keyhole. There were no scratches anywhere around it, so whoever opened it had used a key."),CL('No forced lock')]:[C('You lack the required item.')]}]},
+  {id:'pillars',l:'Security pillars',p:[41,55],ops:[{t:'do',fn:()=>S.flags.pillarN=(S.flags.pillarN||0)+1},{t:'lazy',f:PILLARS}]},
   {id:'rare',l:'Ask to see the books',p:[79.5,38],c:()=>!S.flags.sawBooks,ops:[Sy('tamsin',"Can we see the books you have left?"),Sy('pryce',"Look with your eyes, not your fingers."),N("He unlocked the case with the key on his ring and stood beside it while we read."),{t:'ask',hint:'Two rare books are still in the case.',o:[
     {l:'Ghosts I Have Known and Mostly Liked',ops:[{t:'book',title:'Ghosts I Have Known and Mostly Liked',by:'HESTER GREAVES, 1932',x:'"Most ghosts are not frightening. They are simply late, and they know it, and the knowing makes them restless."'}]},
     {l:"The Lamplighter's Almanac",ops:[{t:'book',title:"The Lamplighter's Almanac",by:'1911',x:'"On the longest night of the year, light every lamp on your street, even the broken ones. Somebody may still be walking home."'}]}],doneLabel:'Close the case'},N("I wrote both titles in my notebook, and Rafe copied the titles off the seven empty price cards."),{t:'set',k:'sawBooks'},CL('Titles from the glass case'),{t:'stamp',k:'book'}]},

@@ -1,6 +1,8 @@
 /* LOOK CLOSER and THAT'S NOT TRUE.
    LOOK CLOSER: a room with lens spots ({lens:true} in its spots) shows a magnifying glass button once Tamsin has the glass.
      With it on, only the lens spots show; with it off, only the regular ones do. It turns off when a new room opens.
+   NEEDS AN ITEM: a choice option or a spot with need:'Flashlight' (or another packed item, or 'Magnifying glass') shows greyed out
+     without it, with "You lack the required item." The LOOK CLOSER button does the same without the glass.
    THAT'S NOT TRUE: {t:'lie', w, x, a, ok, no} says the line w says, with a red button under it. Tapping the line goes on as usual
      and the chance is gone. The button opens the clue cards: the card named a runs ok, any other card runs no. */
 let LENS = false,
@@ -12,8 +14,15 @@ lensBtn.setAttribute('aria-label', 'Look closer');
 lensBtn.innerHTML =
   '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M23.5 23.5 34 34"/></svg><b>LOOK CLOSER</b>';
 sw.appendChild(lensBtn);
+const NEED_X = 'You lack the required item.';
+const needOk = n => (n === 'Magnifying glass' ? !!S.flags.gotLens : S.item === n);
 lensBtn.onclick = e => {
   e.stopPropagation();
+  if (!S.flags.gotLens) {
+    sfx.pick();
+    toast('need', NEED_X);
+    return;
+  }
   const f = stack[stack.length - 1];
   if (!f || f.ops[f.i - 1] !== lensOp) return;
   sfx.pick();
@@ -70,7 +79,30 @@ function lieCards(op) {
       box.appendChild(w);
       return r;
     }
-    if (op.t !== 'explore' || !op.spots.some(s => s.lens)) return base(op, frame);
+    if (op.t === 'choice' && op.o.some(o => o.need && !needOk(o.need))) {
+      const r = base(op, frame);
+      const lack = op.o.filter(o => o.need && !needOk(o.need)).map(o => o.l);
+      box.querySelectorAll('.opts .opt').forEach(b => {
+        if (!lack.includes(b.textContent)) return;
+        b.disabled = true;
+        b.classList.add('need');
+        b.insertAdjacentHTML('beforeend', `<small>${NEED_X}</small>`);
+      });
+      return r;
+    }
+    if (op.t !== 'explore') return base(op, frame);
+    const greySpots = () => {
+      const lack = op.spots.filter(s => s.need && !needOk(s.need)).map(s => s.l);
+      if (lack.length)
+        spotsEl.querySelectorAll('.spot').forEach(b => {
+          if (lack.includes(b.getAttribute('aria-label'))) b.classList.add('need');
+        });
+    };
+    if (!op.spots.some(s => s.lens)) {
+      const r = base(op, frame);
+      greySpots();
+      return r;
+    }
     if (op !== lensOp) {
       LENS = false;
       lensOp = op;
@@ -84,8 +116,10 @@ function lieCards(op) {
     } finally {
       op.spots = all;
     }
-    if (r === 'wait' && S.flags.gotLens) {
+    greySpots();
+    if (r === 'wait') {
       lensBtn.hidden = false;
+      lensBtn.classList.toggle('need', !S.flags.gotLens);
       lensBtn.classList.toggle('on', on);
       sw.classList.toggle('lensing', on);
     }
