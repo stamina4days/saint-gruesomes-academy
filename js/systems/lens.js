@@ -91,7 +91,11 @@ function lieCards(op) {
       return r;
     }
     if (op.t !== 'explore') return base(op, frame);
+    /* tapping a sparkle takes the way out off the screen at once, so it can't be tapped while that sparkle's scene starts */
     const greySpots = () => {
+      spotsEl.querySelectorAll('.spot').forEach(b =>
+        b.addEventListener('click', () => box.querySelectorAll('.opts').forEach(x => x.remove()), { capture: true })
+      );
       const lack = op.spots.filter(s => s.need && !needOk(s.need)).map(s => s.l);
       if (lack.length)
         spotsEl.querySelectorAll('.spot').forEach(b => {

@@ -72,14 +72,16 @@ const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCard
 /* ---------- clue counts ---------- */
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
+/* the paperback on the lower level bench sits just ahead of the shop's own stamp clue */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('Overdue stamps from S.G. Library'),0,'A stamped book left the shop');
 /* the lens finds: the cufflink sits with the shop's case clues, Abernathy's answer after his own clues, the ink with the night's clues */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Titles from the glass case')+1,0,'Book-shaped cufflink under the case');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'Wren opens the case for Abernathy');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
 /* the pillars' third look: the sticky speaker, and what the masking tape shows about it */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
-/* rank cutoffs (clues found plus bonds earned): with the lens, the lie, and the pillars, a thorough run scores about 26 to 29, a careful one about 20, a quick one about 11 */
-RANKS[1]=[25,20,14];
+/* rank cutoffs (clues found plus bonds earned): with the lens, the lie, and the pillars, a thorough run scores about 28 to 31, a careful one about 21, a quick one about 12 */
+RANKS[1]=[27,21,14];
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
 const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop'],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book','Wren opens the case for Abernathy']};
@@ -93,6 +95,7 @@ function ch1Possible(){
  const has1=c=>S.clues.includes(c);
  if(S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))out.add('Book-shaped cufflink under the case');
  if((S.flags.leftShop&&!has1('Book-shaped cufflink under the case'))||S.flags.lieAbernathy)out.add('Wren opens the case for Abernathy');
+ if(S.flags.leftLower&&!has1('A stamped book left the shop'))out.add('A stamped book left the shop');
  if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
  if(S.item&&S.item!=='Masking tape')out.add('Someone taped something to the speaker');
  if(S.flags.leftShop){if(!has1('Sticky speaker on the gate'))out.add('Sticky speaker on the gate');if(!has1('Someone taped something to the speaker'))out.add('Someone taped something to the speaker')}
@@ -172,8 +175,10 @@ const SCRIPT=[
   {t:'explore',hint:'Tap a sparkle to look around.',spots:[
    {id:'desk',l:'Security desk',p:[82,70],ops:[{t:'cutin',w:'pruitt'},N("Mr. Pruitt sat at the security desk by the escalator with a coffee and a crossword, and he lifted his pen at us without looking up from either."),Sy('pruitt',"If you're here about Augustine's books, I already checked his shop twice last week after closing. Doors locked, lights off, and nobody inside."),Sy('sloane',"Thanks, Mr. Pruitt."),Sy('pruitt',"Don't thank me. Just don't make me walk you kids out of here at midnight again."),{t:'clearp'},CL('Security found the shop dark')]},
    {id:'window',l:'The shop window',p:[13,60],ops:[N("The green reading chair sat in Long Overdue's front window, and a card propped on the cushion said RESERVED FOR READERS in the kind of neat, even handwriting teachers use on chalkboards.")]},
-   {id:'directory',l:'Mall directory',p:[95,50],ops:[N("On the mall directory by the escalator, somebody had stuck a gold star next to the Quarter Moon upstairs and written OPEN LATE in marker beside it."),Sy('beck',"Mr. Odell did that himself. He's been putting stars on everything since we fixed his arcade."),Sy('rafe',"We didn't fix it."),Sy('beck',"We totally fixed it.")]}
-  ],exit:{l:'Go to the shop'}}]),
+   {id:'directory',l:'Mall directory',p:[95,50],ops:[N("On the mall directory by the escalator, somebody had stuck a gold star next to the Quarter Moon upstairs and written OPEN LATE in marker beside it."),Sy('beck',"Mr. Odell did that himself. He's been putting stars on everything since we fixed his arcade."),Sy('rafe',"We didn't fix it."),Sy('beck',"We totally fixed it.")]},
+   {id:'bench',l:'Benches',p:[76,53],ops:[N("A woman on the bench under the trees was reading a paperback with a LONG OVERDUE BOOKS price sticker on the back. When she turned the page, I saw purple ink on the inside cover, stamped in neat square letters: S.G. LIBRARY."),CL('A stamped book left the shop')]},
+   {id:'boutique',l:'Boutique window',p:[43,42],ops:[N("The boutique next door had a CLOSING SALE sign taped across its window, with EVERYTHING MUST GO written underneath in marker."),N("Sloane read it for a while, then looked over at Long Overdue's window and didn't say anything.")]}
+  ],exit:{l:'Go to the shop'}},{t:'set',k:'leftLower'}]),
  /* Scene 3 */
  {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
  N("A tall man in a brown cardigan was waiting for us behind the counter, with his reading glasses hanging from a cord around his neck. He looked at Sloane, then at the rest of us, and then back at Sloane, as if he were checking whether he'd counted right."),
@@ -218,6 +223,12 @@ const SCRIPT=[
  N("Mr. Pryce looked at her for a long moment. Then he took the key for the front gate off his ring and set it on the counter in front of her."),
  Sy('pryce',"I close at nine. Lock up whenever you leave, and don't let Beck near the dog-training guide."),
  Sy('beck',"What? Why me?"),
+ /* back at the agency: what the case board says so far, and what the evening is for */
+ {t:'bg',id:'agency'},{t:'clearp'},{t:'cal',x:'MON 4:40 PM'},
+ N("Back at the agency, Sloane sat down at the head of the table and opened her notebook to a clean page, so the three of us sat down too."),
+ Sy('sloane',"We know the case opens with a key, and we know the gate works. What we don't know is what happens in that shop after it closes."),
+ Sy('sloane',"So this evening we talk to the people who know that shop best."),
+ {t:'howto',title:'CASE BOARD',x:"Every clue you find goes on the Case Board. Tap BOARD at the top of the screen any time to look them over."},
  /* Scene 4 */
  {t:'calflip',bg:'food',d:'MON',b:'EVENING',s:'5:00 PM  /  7:00 PM',cards:['dunmore','wren','abernathy']},
  Sy('sloane',"We split into pairs and meet back at the shop at nine. Pick who you're talking to."),
@@ -250,6 +261,13 @@ const SCRIPT=[
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]},
   {id:'ink',l:'Bottom of the door',p:[66.5,54],lens:true,ops:[N("Down at the bottom of the closet door, where the paint met the carpet, there was a smudge of purple ink no bigger than a thumbprint."),CL('Purple ink at the closet door')]}
  ],exit:{l:'Keep waiting'}},
+ /* the stakeout: keeping watch in pairs, with whoever Tamsin picks */
+ {t:'cal',x:'MON 9:55 PM'},
+ N("Nothing happened for a long time, so we kept watch in pairs, and I got to pick who I sat with."),
+ {t:'choice',o:[
+  {l:'Sit with Sloane',ops:[N("Sloane sat with her back to the register and the Finder in her open hand, watching the needle instead of the door."),Sy('tamsin',"Do you ever get scared before a crossing?"),Sy('sloane',"Every time. I never know what we're going to turn into whenever we go through a portal."),N("She didn't look up from the needle, and I didn't ask anything else, but she moved over so I could see it too."),BD('sloane')]},
+  {l:'Sit with Beck',ops:[N("Beck was texting his mom with both thumbs, fast, the way he did when he wanted it over with."),Sy('beck',"I told her I'm sleeping over at Rafe's. I used Sloane's last time, so I can't use it again."),N("He said it like it didn't bother him, but he read the text twice with his thumb hovering over SEND."),BD('beck')]},
+  {l:'Sit with Rafe',ops:[N("Rafe was drawing by the lamp on the counter, and he tilted his sketchbook toward me without saying anything. It was the four of us sitting on the floor between Mystery and Travel, the way we were right then."),Sy('tamsin',"Why draw us?"),Sy('rafe',"I like having proof we were all here."),N("He went back to drawing, and I watched him add more details while we waited."),BD('rafe')]}]},
  {t:'cal',x:'MON 10:12 PM'},SEQ([{t:'set',k:'atlas'},{t:'do',fn:()=>clearBox()},PAN(.7)]),{t:'thunk'},{t:'clearp'},
  N("A road atlas lay open on the counter where no one had left it. There was a fresh purple stamp on the inside cover, still shining wet, and nobody was holding the stamp."),
  Sy('rafe',"It's still wet."),
