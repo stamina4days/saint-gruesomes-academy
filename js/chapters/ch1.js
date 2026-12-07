@@ -44,7 +44,7 @@ const INTERVIEW={
 const QS=[
  {w:'rafe',q:"Could somebody have picked the lock on that case?",a:'No forced lock',ops:[Sy('rafe',"Then whoever opened it had a key, or didn't need one.")],rw:[BD('rafe')]},
  {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
- {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[Sy('beck',"Seven books are gone, and not one of them went past that gate.")],rw:[BD('beck')]},
+ {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"The gate works fine. So if a book went out that door, somebody made sure nobody heard it.")],[Sy('beck',"Seven books are gone, and not one of them went past that gate.")])],rw:[BD('beck')]},
  {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
  {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
 const CQ_WRONG="That's true, but it doesn't answer my question.";
@@ -62,7 +62,7 @@ const RANKBEAT=w=>{S.rb=S.rb||{};if(S.bonds[w]<2||S.rb[w])return[];S.rb[w]=1;ret
   beck:[N("Beck had his notebook open before we'd even sat back down, and he tilted it so I could see."),Sy('beck',"I got everything she said. You can borrow it.")],
   rafe:[N("Rafe tore a page out of his notebook and handed it to me. He'd drawn the four of us walking through the mall.")]})[w]};
 const DEDUCE=()=>[{t:'choice',o:[
-  {l:'Out the front door, past the security pillars.',ops:[{t:'do',fn:()=>S.dmiss=1},Sy('beck',"The pillars work. I walked through them three times."),{t:'lazy',f:DEDUCE}]},
+  {l:'Out the front door, past the security pillars.',ops:[{t:'do',fn:()=>S.dmiss=1},IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"Somebody would have to tape those speakers every single night, and that still doesn't explain the stamps.")],[Sy('beck',"The pillars work. I walked through them three times.")]),{t:'lazy',f:DEDUCE}]},
   {l:"Somebody's using the spare key.",ops:[{t:'do',fn:()=>S.dmiss=1},Sy('rafe',"A key opens the case. It doesn't stamp the books."),{t:'lazy',f:DEDUCE}]},
   {l:"Somewhere that isn't here.",ops:[Sy('sloane',"Prove it."),{t:'lazy',f:PROVE}]}]}];
 /* Sloane's proof pick shows 4 cards: the proving clue(s) the player has, plus wrong ones, in Case Board order */
