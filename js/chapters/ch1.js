@@ -84,13 +84,13 @@ CH_CLUES[1].splice(CH_CLUES[1].indexOf('Overdue stamps from S.G. Library'),0,'A 
 /* the lens finds: the cufflink sits with the shop's case clues, Abernathy's answer after his own clues, the ink with the night's clues */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Titles from the glass case')+1,0,'Book-shaped cufflink under the case');
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Abernathy wants the Greaves book')+1,0,'Wren opens the case for Abernathy');
-CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door');
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('No new stamps on the stack')+1,0,'Purple ink at the closet door','The stamps smell like rain');
 /* Ms. Dunmore's answer when she's caught sits right after the clue that catches her */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Stamps in cheap books, thefts in expensive ones')+1,0,"The stamps aren't marking targets");
 /* the pillars' third look: the sticky speaker, and what the masking tape shows about it */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('The gate works')+1,0,'Sticky speaker on the gate','Someone taped something to the speaker');
-/* rank cutoffs (clues found plus bonds earned): with the lens, the lie, and the pillars, a thorough run scores about 28 to 31, a careful one about 21, a quick one about 12 */
-RANKS[1]=[27,21,14];
+/* rank cutoffs (clues found plus bonds earned): a thorough run scores about 30 to 33, a careful one about 23, a quick one about 12 */
+RANKS[1]=[29,23,15];
 /* the case report counts clues against what this playthrough could find: the interview you didn't pick, the packed items you didn't take,
    and the Polaroid if you touched the ink instead are all out of reach */
 const CH1_SHUT={dunmore:['Insurer suspects an insider','Only this shop',"The stamps aren't marking targets"],wren:['First stamp, three weeks ago'],abernathy:['Lights on after closing','Abernathy wants the Greaves book']};
@@ -110,6 +110,7 @@ function ch1Possible(){
  if(S.flags.lieDunmore||(S.flags.leftShop&&!has1('Stamps in cheap books, thefts in expensive ones')))out.add("The stamps aren't marking targets");
  if(S.flags.leftLower&&!has1('A stamped book left the shop'))out.add('A stamped book left the shop');
  if(S.flags.doorLine&&!has1('Purple ink at the closet door'))out.add('Purple ink at the closet door');
+ if(S.flags.doorLine&&!has1('The stamps smell like rain'))out.add('The stamps smell like rain');
  if(S.item&&S.item!=='Masking tape')out.add('Someone taped something to the speaker');
  if(S.flags.leftShop){if(!has1('Sticky speaker on the gate'))out.add('Sticky speaker on the gate');if(!has1('Someone taped something to the speaker'))out.add('Someone taped something to the speaker')}
  /* before both interviews are done, one interview's clues are already out of reach (at least one clue) */
@@ -161,6 +162,8 @@ const SCRIPT=[
   {id:'finder',l:'The Finder',p:[67.3,31.9],c:()=>!S.flags.finderTaken,ops:[N("Sloane never let anybody else carry the Finder."),N("I reached for it anyway, but Sloane lifted it off the hook first."),{t:'set',k:'finderTaken'},Sy('sloane',"I'll take that."),N("She turned it over on her palm, ran her thumb across the small blue star stamped underneath, and clipped it to her belt.")]},
   {id:'cam',l:'Polaroid camera',p:[70.9,57.9],c:()=>!S.flags.gotCam,ops:[N("Rule five said evidence got a photo, because photos were the only thing that came back with us. I put the camera in my backpack."),{t:'set',k:'gotCam'},C('Got the Polaroid Camera.')]},
   {id:'lens',l:'Magnifying glass',p:[51.9,59.6],c:()=>!S.flags.gotLens,ops:[N("The magnifying glass was older than all of us put together, and somebody had wrapped tape around the handle where it had cracked. I tucked it into my hoodie pocket."),{t:'set',k:'gotLens'},C('Got the Magnifying Glass.')]},
+  {id:'files',l:'Filing cabinet',p:[27,30],ops:[N("The top drawer of the filing cabinet held every case we'd ever closed. The hotdog stand's folder had UNPAID written across it in Sloane's handwriting, and the Quarter Moon's said PAID IN FULL.")]},
+  {id:'cork',l:'Cork board',p:[52,22],ops:[N("The cork board was still covered with materials from an earlier case: the map of the village, a Polaroid of the bell tower, and red string running between them that nobody had taken down yet.")]},
   {id:'pack',l:'Backpack',p:[87.6,79.7],c:()=>!S.item&&['r_chair','gotSpider','r_book','r_snack','finderTaken','gotCam','gotLens'].every(k=>S.flags[k]),ops:[{t:'choice',hint:'My backpack only had room for one more thing.',o:[
     {l:'Flashlight',ops:[{t:'do',fn:()=>S.item='Flashlight'},C('Packed the flashlight.')]},
     {l:'A box of granola bars',ops:[{t:'do',fn:()=>S.item='Granola bars'},Sy('beck',"Finally, somebody who plans ahead."),BD('beck')]},
@@ -178,9 +181,18 @@ const SCRIPT=[
  N("The food court was almost empty for a Monday afternoon, and Sloane set a timer on her phone for ten after four."),
  {t:'howto',title:'FREE TIME',x:"Pick one thing to do. Some choices stamp a library card, and some uncover a line in a friend's file. There's never time for everything."},
  {t:'choice',o:[
-  {l:'Split a pretzel with Beck',ops:[{t:'pic',img:'ft_ch1_beck'},N("Beck tore the pretzel in half and gave me the half with more salt, which he said was the most generous thing he'd do all week."),BD('beck')]},
-  {l:'Sit with Rafe while he sketches',ops:[{t:'pic',img:'ft_ch1_rafe'},N("Rafe drew the whole food court while I watched over his shoulder, and he left our table empty in the middle of it."),BD('rafe')]},
-  {l:'Go over the case with Sloane',ops:[{t:'pic',img:'ft_ch1_sloane'},N("Sloane went over everything Mr. Pryce had told her on the phone, twice, and asked me what I'd ask him first."),BD('sloane')]},
+  {l:'Split a pretzel with Beck',ops:[{t:'pic',img:'ft_ch1_beck'},N("Beck tore the pretzel in half and gave me the half with more salt, which he said was the most generous thing he'd do all week."),
+   Sy('beck',"She's been quiet since the phone rang. She gets like that when a case might be a big one."),
+   {t:'choice',o:[{l:'"Why does that matter?"',ops:[Sy('beck',"Big cases pay big. You'd have to ask her what she needs it for.")]},
+    {l:'Let it go',ops:[N("I let it go, and Beck let me have the last bite.")]}]},BD('beck')]},
+  {l:'Sit with Rafe while he sketches',ops:[{t:'pic',img:'ft_ch1_rafe'},N("Rafe drew the whole food court while I watched over his shoulder, and he left our table empty in the middle of it."),
+   N("In the corner of the page, by the escalator, he'd drawn a girl's shadow on the wall with nobody standing in front of it."),
+   Sy('tamsin',"Who's that?"),Sy('rafe',"I don't know. It was there when I looked up."),
+   N("When I looked at the wall, it was just a wall."),BD('rafe')]},
+  {l:'Go over the case with Sloane',ops:[{t:'pic',img:'ft_ch1_sloane'},N("Sloane went over everything Mr. Pryce had told her on the phone, twice, and asked me what I'd ask him first."),
+   {t:'choice',o:[{l:'"Who else has a key?"',ops:[Sy('sloane',"Good. Keys first, then people.")]},
+    {l:'"When did it start?"',ops:[Sy('sloane',"Good. Whatever happened first usually explains the rest.")]},
+    {l:'"Why did he call us?"',ops:[Sy('sloane',"Because nobody else believed him. Remember that when he's talking.")]}]},BD('sloane')]},
   {l:'People-watch by the fountain',ops:[{t:'pic',img:'ft_ch1_fountain'},N("A man by the fountain checked his watch every time somebody stepped off the escalator, and by ten after I was sure whoever he was waiting for was late."),{t:'stamp',k:'read'}]}]},
  SEQ([N("At ten after four, Sloane stood up, and we followed her down the escalator to the lower level."),
   {t:'bg',id:'lowerlevel'},{t:'clearp'},{t:'cal',x:'MON 4:10 PM'},
@@ -258,8 +270,13 @@ const SCRIPT=[
       {id:'claw',l:'Claw machine',p:[15,55],ops:[{t:'pic',img:'ft_ch1_arcade'},N("I put one quarter into the claw machine and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on."),IF(()=>!S.flags.spider2,[{t:'set',k:'spider2'},C('Got another Rubber Spider.')])]},
       {id:'nightbell',l:'Nightbell',p:[34,50],ops:[N("Nightbell stood by the door, plugged in and lit up, and the pale face in the castle window was only paint now."),Sy('odell',"Best earner in the place since you kids were here. I still don't want to know what you did to it.")]}
      ],exit:{l:'Head back to the shop'}}]},
-   {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},N("Beck counted to fifty against a concrete pillar on the top level of the parking deck, and I hid behind a minivan until he'd walked right past me...twice."),{t:'stamp',k:'sneak'}]},
-   {l:'Run home to eat with Mom',ops:[{t:'pic',img:'ft_ch1_mom'},N("Mom was eating standing up at the kitchen counter with her car keys already in her hand, because her shift started at nine, and she still asked me three questions about the bookstore before she left."),N("When I told her the owner kept his best books locked in a glass case and still lost seven of them, she said anybody who loved books that much must be having an awful month."),{t:'stamp',k:'read'}]}]},
+   {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},{t:'choice',o:[
+     {l:'Behind a minivan',ops:[N("Beck counted to fifty against a concrete pillar on the top level of the parking deck, and I hid behind a minivan until he'd walked right past me...twice."),{t:'stamp',k:'sneak'}]},
+     {l:'In the stairwell',ops:[N("I hid in the stairwell, and Beck found me in about four seconds, because I let the door bang shut behind me."),N("He made me count next, and I let him win."),BD('beck')]}]}]},
+   {l:'Run home to eat with Mom',ops:[{t:'pic',img:'ft_ch1_mom'},N("Mom was eating standing up at the kitchen counter with her car keys already in her hand, because her shift started at nine, and she still asked me three questions about the bookstore before she left."),N("When I told her the owner kept his best books locked in a glass case and still lost seven of them, she said anybody who loved books that much must be having an awful month."),
+     N("At the door she turned around and asked if I was being careful."),
+     {t:'choice',o:[{l:'"Always."',ops:[N("She gave me a look that meant she knew better, and kissed the top of my head anyway.")]},
+      {l:'"Mostly."',ops:[N("She laughed, which I didn't expect, and said mostly was the most honest answer she'd gotten all week.")]}]},{t:'stamp',k:'read'}]}]},
   {t:'cal',x:'MON 9:00 PM'}]),{t:'calflip',bg:'shopnight',d:'9:00',b:'CLOSING TIME',s:'The mall goes dark.',dark:true},
  /* Scene 5 */
  {t:'bg',id:'shopnight'},{t:'cal',x:'MON 9:40 PM'},
@@ -272,7 +289,8 @@ const SCRIPT=[
   {id:'case',l:'Glass case',p:[78.6,28],ops:[{t:'inset'},N("Nothing new was missing. All of tonight's empty stands were the same seven from this afternoon."),N("I tried the little glass door anyway. It was locked, and so was the register drawer with the spare key in it.")]},
   {id:'stack',l:'Register stack',p:[78,50.5],ops:[IF(()=>S.flags.taped,[N("Nine stamped books, the same as this afternoon. Every taped cover is still taped, so nobody has swapped the stack."),CL('Taped stack untouched')],[N("Nine stamped books, the same as this afternoon.")]),CL('No new stamps on the stack')]},
   {id:'door',l:'Staff closet door',p:[68.6,42.5],ops:[N("The STAFF ONLY door at the back opened onto a supply closet with a mop, a bucket, and two boxes of receipt paper, and there was nothing strange about any of it.")]},
-  {id:'ink',l:'Bottom of the door',p:[66.5,54],lens:true,ops:[N("Down at the bottom of the closet door, where the paint met the carpet, there was a smudge of purple ink no bigger than a thumbprint."),CL('Purple ink at the closet door')]}
+  {id:'ink',l:'Bottom of the door',p:[66.5,54],lens:true,ops:[N("Down at the bottom of the closet door, where the paint met the carpet, there was a smudge of purple ink no bigger than a thumbprint."),CL('Purple ink at the closet door')]},
+  {id:'rain',l:'Register stack',p:[80,48],lens:true,ops:[N("Under the glass, the purple ink on the top book still had a faint shine, and it smelled like rain, even though it hadn't rained in Westhaven all week."),CL('The stamps smell like rain')]}
  ],exit:{l:'Keep waiting'}},
  /* the stakeout: keeping watch in pairs, with whoever Tamsin picks */
  {t:'cal',x:'MON 9:55 PM'},
