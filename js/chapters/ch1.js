@@ -1,10 +1,16 @@
 /* Chapter One: Long Overdue. Interviews, deduction, and the approved script, word for word.
    CONTENTS (search for the dashed headings)
+     the mall regulars
      interviews
      Card Questions
      the deduction
      clue counts
      the script */
+/* ---------- the mall regulars ---------- */
+/* people Tamsin can talk to around the mall. Until their pictures are uploaded, their lines show without a portrait */
+Object.assign(NAMES,{ashby:'MS. ASHBY',hollis:'HOLLIS',pike:'MRS. PIKE'});
+Object.assign(TAG,{ashby:'OWNER, THE BOUTIQUE NEXT DOOR',hollis:'WORKS THE PRETZEL STAND',pike:'MALL WALKER'});
+{const pt=porT,has0=w=>ASSET_PATHS.art['d_'+w]||ASSET_PATHS.art['p_'+w];porT=w=>['ashby','hollis','pike'].includes(w)&&!has0(w)?'':pt(w)}
 /* ---------- interviews ---------- */
 const has=k=>()=>S.item===k;
 const sk=k=>((S.skills||{})[k]||0)>0;
@@ -54,7 +60,7 @@ const QS=[
  {w:'sloane',q:"Nobody forced the lock on that case. So how did they open it?",a:'Spare key in the register',not:['Wren opens the case for Abernathy'],ops:[Sy('sloane',"Whoever opened the case had a key, and there are only two of them.")],rw:[BD('sloane')]},
  {w:'beck',q:"How do we know nobody just walked out the front door with them?",a:'The gate works',ops:[IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"The gate works fine. So if a book went out that door, somebody made sure nobody heard it.")],[Sy('beck',"Seven books are gone, and not one of them went past that gate.")])],rw:[BD('beck')]},
  {w:'rafe',q:"Which books got stamped, and which ones got stolen?",a:'Stamps in cheap books, thefts in expensive ones',not:['Titles from the glass case',"The stamps aren't marking targets"],ops:[Sy('rafe',"Whatever's doing the stamping doesn't seem to care what a book is worth.")],rw:[BD('rafe')]},
- {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',not:['Overdue stamps from S.G. Library','Security found the shop dark'],ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
+ {w:'beck',q:()=>S.clues.includes('Security found the shop dark')?"Mr. Pruitt says the shop was dark every time he checked. So what's been going on in here after everybody goes home?":"What's been going on in here after everybody goes home?",a:'Lights on after closing',not:['Overdue stamps from S.G. Library','Security found the shop dark','Frost inside the shop window'],ops:[N("Sloane looked at the window, then at the dark mall on the other side of it, and she didn't say anything, but she moved a little closer to the rest of us.")],rw:[BD('beck'),{t:'stamp',k:'nerve'}]}];
 /* not: cards that come close enough to answering that a player could fairly pick them, so they're never offered as the wrong ones */
 const CQ_WRONG="That's true, but it doesn't answer my question.";
 const cqHas=()=>QS.some(x=>S.clues.includes(x.a));
@@ -88,6 +94,8 @@ const PROVE=()=>[{t:'choice',hint:'Pick a clue from the Case Board.',o:proveCard
 /* ---------- clue counts ---------- */
 /* Mr. Pruitt's word that the shop was dark when he checked sits beside Mr. Abernathy's lights on after closing */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Lights on after closing')+1,0,'Security found the shop dark');
+/* Mrs. Pike's frosted window sits right after Wren's first stamp, the same morning */
+CH_CLUES[1].splice(CH_CLUES[1].indexOf('First stamp, three weeks ago')+1,0,'Frost inside the shop window');
 /* the paperback on the lower level bench sits just ahead of the shop's own stamp clue */
 CH_CLUES[1].splice(CH_CLUES[1].indexOf('Overdue stamps from S.G. Library'),0,'A stamped book left the shop');
 /* the lens finds: the cufflink sits with the shop's case clues, Abernathy's answer after his own clues, the ink with the night's clues */
@@ -197,7 +205,9 @@ const SCRIPT=[
    {id:'window',l:'The shop window',p:[13,60],ops:[N("The green reading chair sat in Long Overdue's front window, and a card propped on the cushion said RESERVED FOR READERS in the kind of neat, even handwriting teachers use on chalkboards.")]},
    {id:'directory',l:'Mall directory',p:[95,50],ops:[N("On the mall directory by the escalator, somebody had stuck a gold star next to the Quarter Moon upstairs and written OPEN LATE in marker beside it."),Sy('beck',"Mr. Odell did that himself. He's been putting stars on everything since we fixed his arcade."),Sy('rafe',"We didn't fix it."),Sy('beck',"We totally fixed it.")]},
    {id:'bench',l:'Benches',p:[76,53],ops:[N("A woman on the bench under the trees was reading a paperback with a LONG OVERDUE BOOKS price sticker on the back. When she turned the page, I saw purple ink on the inside cover, stamped in neat square letters: S.G. LIBRARY."),CL('A stamped book left the shop')]},
-   {id:'boutique',l:'Boutique window',p:[43,42],ops:[N("The boutique next door had a CLOSING SALE sign taped across its window, with EVERYTHING MUST GO written underneath in marker."),N("Sloane read it for a while, then looked over at Long Overdue's window."),Sy('tamsin',"Do you think that one has a portal too?"),Sy('sloane',"Not every business in trouble has a portal. But every portal comes from a business that's in trouble.")]}
+   {id:'boutique',l:'Boutique window',p:[43,42],ops:[N("The boutique next door had a CLOSING SALE sign taped across its window, with EVERYTHING MUST GO written underneath in marker."),N("Sloane read it for a while, then looked over at Long Overdue's window."),Sy('tamsin',"Do you think that one has a portal too?"),Sy('sloane',"I already checked. Twice."),Sy('sloane',"Not every business in trouble has a portal. But every portal comes from a business that's in trouble.")]},
+   {id:'ashby',l:'Boutique door',p:[46,50],ops:[N("Ms. Ashby was folding sweaters into a box marked DONATE, and she didn't stop when we came in."),Sy('ashby',"Twelve years. Then the rent went up, and everybody started buying online."),Sy('tamsin',"Do you know the people at the bookstore?"),Sy('ashby',"Augustine, and the girl who works for him, Wren. She eats lunch on my back step every day. Last week she was crying out there, and she wouldn't tell me why.")]},
+   {id:'pike',l:'Mall walker',p:[62,72],ops:[N("Mrs. Pike walked the lower level twice a day, morning and afternoon, and she checked her pedometer twice while we talked."),Sy('tamsin',"Have you ever noticed anything strange at the bookstore?"),Sy('pike',"Three weeks ago, early one morning, the inside of that bookstore's window was frosted over. It wasn't even cold out."),CL('Frost inside the shop window')]}
   ],exit:{l:'Go to the shop'}},{t:'set',k:'leftLower'}]),
  /* Scene 3 */
  {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
@@ -256,13 +266,20 @@ const SCRIPT=[
  SEQ([{t:'calflip',bg:'food',d:'MON',b:'FREE TIME',s:'8:00 PM'},{t:'bg',id:'food'},{t:'clearp'},{t:'cal',x:'MON 8:00 PM'},
   N("The second interview ended a little before eight, which left almost an hour, and Sloane said we could spend it however we liked as long as we were back at the shop by nine."),
   Sy('sloane',"I have invoices to send at the agency. Don't make me come looking for you."),
+  /* Hollis at the pretzel stand, only once Tamsin has met Mr. Abernathy and has a reason to ask about him */
+  IF(()=>(S.met||[]).includes('abernathy'),[{t:'explore',hint:'Tap a sparkle, or spend the hour.',spots:[
+   {id:'hollis',l:'Pretzel stand',p:[50,45],ops:[N("Hollis was working the pretzel stand alone, and he had a pretzel bagged for Beck before Beck got to the counter."),Sy('tamsin',"Have you ever seen an old man in a bow tie around here?"),Sy('hollis',"Every Saturday, before the stores open. He says he's walking for his knees, but he goes straight downstairs.")]}
+  ],exit:{l:'Spend the hour'}}]),
   {t:'choice',o:[
    {l:'Late games at the Quarter Moon',ops:[{t:'bg',id:'arcade'},{t:'clearp'},
      N("The Quarter Moon's orange sign was the brightest thing on the second level, and every machine inside was lit and running at once, with a line at the prize counter that reached halfway to the door."),
      Sy('odell',"The After Hours Agency! Put your money away. Tonight it's on me."),{t:'stamp',k:'nerve'},
      {t:'explore',hint:'Tap a sparkle to look around the arcade.',spots:[
       {id:'rally',l:'Hearse Rally',p:[59,48],ops:[N("Hearse Rally had a line four kids deep, and Beck got into it as if he'd been waiting all week, which he probably had.")]},
-      {id:'claw',l:'Claw machine',p:[15,55],ops:[{t:'pic',img:'ft_ch1_arcade'},N("I put one quarter into the claw machine and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on."),IF(()=>!S.flags.spider2,[{t:'set',k:'spider2'},C('Got another Rubber Spider.')])]},
+      {id:'claw',l:'Claw machine',p:[15,55],c:()=>!S.flags.spider2,ops:[{t:'claw'},
+       IF(()=>S.flags.clawWin,[{t:'pic',img:'ft_ch1_arcade'},N("Mr. Odell had the whole arcade on free play, so I pressed START and held my breath through the whole grab, and the claw came up holding a purple rubber spider exactly like the one in my pocket."),{t:'stamp',k:'nerve'}],
+        [N("After my third miss, Beck took a turn and pulled the spider out on his first grab."),Sy('beck',"Here. It still counts.")]),
+       Sy('rafe',"Now you have two."),Sy('beck',"That means we're set next time we bring someone on."),{t:'set',k:'spider2'},C('Got another Rubber Spider.')]},
       {id:'nightbell',l:'Nightbell',p:[34,50],ops:[N("Nightbell stood by the door, plugged in and lit up, and the pale face in the castle window was only paint now."),Sy('odell',"Best earner in the place since you kids were here. I still don't want to know what you did to it.")]}
      ],exit:{l:'Head back to the shop'}}]},
    {l:'Hide-and-seek in the parking deck',ops:[{t:'pic',img:'ft_ch1_deck'},{t:'choice',o:[
