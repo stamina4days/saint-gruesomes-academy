@@ -50,7 +50,7 @@ function clawGame(opts, run) {
   }
   const tickets = () => store.get('sg_tickets', 0);
   const hint = mini ? 'Hold the button to move the claw. Let go to drop it.' : 'Hold the button to move the claw over the purple spider. Let go to drop it.';
-  host.innerHTML = `<div class="cutbg" style="background-image:url(${artPath('bg_arcade')})"></div><div class="claw">${
+  host.innerHTML = `<div class="cutbg" style="background-image:url(${artPath('bg_arcade')})"></div>${mini ? '<button class="cquit">BACK</button>' : ''}<div class="claw">${
     mini ? `<div class="chud"><span>ROUND ${run.round}</span><span class="ctix">TICKETS: ${tickets()}</span></div>` : ''
   }<div class="cmach" style="background-image:url(${artPath('cl_machine')})"><div class="cchute"></div>${pile
     .map((o, i) => `<img class="cprize${o.p.rare ? ' rare' : ''}" data-i="${i}" style="left:${o.x}%" src="${artPath(clawArt(o.p))}" alt="">`)
@@ -150,6 +150,17 @@ function clawGame(opts, run) {
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', up);
   };
+  /* BACK leaves a Mini Games run at any point: tickets and prizes are already kept, and the rounds won so far count toward the best */
+  if (mini)
+    host.querySelector('.cquit').onclick = e => {
+      e.stopPropagation();
+      sfx.pick();
+      cleanup();
+      if (run.round - 1 > store.get('sg_claw_best', 0)) store.set('sg_claw_best', run.round - 1);
+      host.hidden = true;
+      host.innerHTML = '';
+      opts.onBack && opts.onBack();
+    };
   /* back to the chute, ready for the next try */
   const home = after => {
     arm.classList.add('ret');
@@ -157,6 +168,7 @@ function clawGame(opts, run) {
     x = CLAW_CHUTE;
     dir = 1;
     setTimeout(() => {
+      if (!host.contains(mach)) return;
       arm.classList.remove('ret');
       after && after();
     }, 650);
@@ -172,6 +184,7 @@ function clawGame(opts, run) {
     arm.classList.add('down');
     tone(330, 0.5, 'triangle', 0.02);
     setTimeout(() => {
+      if (!host.contains(mach)) return;
       clank();
       arm.classList.add('shut');
       arm.classList.remove('down');
@@ -189,6 +202,7 @@ function clawGame(opts, run) {
           }, 380);
       }
       setTimeout(() => {
+        if (!host.contains(mach)) return;
         if (el && !slip) return carry(el, won);
         run.tries--;
         show();
@@ -220,6 +234,7 @@ function clawGame(opts, run) {
       host.querySelector('.ctix').textContent = 'TICKETS: ' + tickets();
       say(`GOT THE ${won.p.n}! +${pay} TICKETS`);
       setTimeout(() => {
+        if (!host.contains(mach)) return;
         cleanup();
         run.round++;
         clawGame(opts, run);
@@ -229,6 +244,7 @@ function clawGame(opts, run) {
   /* a Mini Games run ends when the tries run out */
   const over = () => {
     cleanup();
+    host.querySelector('.cquit').remove();
     const won = run.round - 1,
       best = store.get('sg_claw_best', 0),
       isBest = won > best;
