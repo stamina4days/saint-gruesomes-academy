@@ -158,3 +158,11 @@ const STAGE = {
     return ex(op, frame);
   };
 }
+/* a suspect pick screen never stacks: opening one clears any copy already on screen */
+{
+  const ex = exec;
+  exec = function (op, frame) {
+    if (op && op.t === 'slot') document.querySelectorAll('.pick').forEach(e => e.remove());
+    return ex(op, frame);
+  };
+}
