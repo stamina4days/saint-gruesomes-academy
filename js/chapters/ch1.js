@@ -64,6 +64,11 @@ function CQPICK(i,cards,tryN){const x=QS[i];return[{t:'choice',hint:'Pick the ca
   if(c===x.a){const first=!S.cqRight;S.cqRight=(S.cqRight||0)+1;return[...x.ops,...x.rw,...(first?[{t:'stamp',k:'book'}]:[]),{t:'lazy',f:()=>CQ(i+1)}]}
   if(tryN===1)return[Sy(x.w,CQ_WRONG),...CQPICK(i,cards.filter(y=>y!==c),2)];
   return[Sy(x.w,CQ_WRONG),...x.ops,{t:'lazy',f:()=>CQ(i+1)}]}}]}))}]}
+/* a bond can go down (BDN). If dropping it would hide a line already uncovered in that friend's file, the next bond earned
+   with them pays it back instead, so a line never disappears once it's been read */
+const BDN=w=>({t:'do',fn:()=>{const b=S.bonds[w]||0;S.debt=S.debt||{};if(b%2===1)S.bonds[w]=b-1;else S.debt[w]=(S.debt[w]||0)+1;toast('bond','BOND: '+NAMES[w]+' -1')}});
+{const ab=addBond;addBond=function(w){if(S.debt&&S.debt[w]>0){S.debt[w]--;return}return ab(w)}}
+{const cb=chBonds;chBonds=function(){return cb()-Object.values(S.debt||{}).reduce((n,v)=>n+v,0)}}
 /* ---------- the deduction ---------- */
 const PROOF=/^(Overdue stamps from S\.G\. Library|Photo of a stamp made with no one there)$/;
 const RANKBEAT=w=>{S.rb=S.rb||{};if(S.bonds[w]<2||S.rb[w])return[];S.rb[w]=1;return({
@@ -192,7 +197,7 @@ const SCRIPT=[
    {id:'window',l:'The shop window',p:[13,60],ops:[N("The green reading chair sat in Long Overdue's front window, and a card propped on the cushion said RESERVED FOR READERS in the kind of neat, even handwriting teachers use on chalkboards.")]},
    {id:'directory',l:'Mall directory',p:[95,50],ops:[N("On the mall directory by the escalator, somebody had stuck a gold star next to the Quarter Moon upstairs and written OPEN LATE in marker beside it."),Sy('beck',"Mr. Odell did that himself. He's been putting stars on everything since we fixed his arcade."),Sy('rafe',"We didn't fix it."),Sy('beck',"We totally fixed it.")]},
    {id:'bench',l:'Benches',p:[76,53],ops:[N("A woman on the bench under the trees was reading a paperback with a LONG OVERDUE BOOKS price sticker on the back. When she turned the page, I saw purple ink on the inside cover, stamped in neat square letters: S.G. LIBRARY."),CL('A stamped book left the shop')]},
-   {id:'boutique',l:'Boutique window',p:[43,42],ops:[N("The boutique next door had a CLOSING SALE sign taped across its window, with EVERYTHING MUST GO written underneath in marker."),N("Sloane read it for a while, then looked over at Long Overdue's window and didn't say anything.")]}
+   {id:'boutique',l:'Boutique window',p:[43,42],ops:[N("The boutique next door had a CLOSING SALE sign taped across its window, with EVERYTHING MUST GO written underneath in marker."),N("Sloane read it for a while, then looked over at Long Overdue's window."),Sy('tamsin',"Do you think that one has a portal too?"),Sy('sloane',"Not every business in trouble has a portal. But every portal comes from a business that's in trouble.")]}
   ],exit:{l:'Go to the shop'}},{t:'set',k:'leftLower'}]),
  /* Scene 3 */
  {t:'bg',id:'shop'},{t:'cal',x:'MON 4:15 PM'},
@@ -294,11 +299,12 @@ const SCRIPT=[
  Sy('rafe',"It's still wet."),
  {t:'choice',o:[
   {l:'Take a Polaroid of the stamp.',ops:[{t:'polaroid'},N('The photo slid out of the camera and slowly developed.'),CL('Photo of a stamp made with no one there'),Sy('sloane',"Good. Keep that."),BD('sloane')]},
-  {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},N("It was too late. The ink smudged onto my fingertip and stayed there, faintly purple."),N('Rafe handed me a tissue from his jacket pocket.'),BD('rafe')]}]},
+  {l:'Touch the ink.',ops:[Sy('rafe',"Don't!"),{t:'ink'},N("It was too late. The ink smudged onto my fingertip."),N('Rafe handed me a tissue from his jacket pocket.'),BD('rafe'),BDN('sloane')]}]},
  Sy('sloane',"Okay. Where are the books going?"),{t:'lazy',f:DEDUCE},
  N("Then the Finder's needle swung all the way around and pointed at the back of the shop, and it held there and didn't move again."),
  SEQ([{t:'set',k:'doorLine'},PAN(.69)]),
- N("Under the staff closet door, a line of light had come on, the only light in the whole room."),
+ SEQ([N("Under the staff closet door, a line of light had come on, the only light in the whole room."),
+  N("The shop got cold all at once, and Beck pulled his hands up into his sleeves.")]),
  Sy('sloane',"Looks like we have a case."),
  N("She took out her notebook and wrote in it, and then she held out her hand, palm up, to each of us in turn."),
  Sy('beck',"Phones. I know, I know."),{t:'set',k:'phones'},
