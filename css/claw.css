@@ -63,3 +63,13 @@ button.mgc{cursor:pointer}
 .ptrade .mgc{aspect-ratio:3/4}
 .ptrade .mgc .tt b{font-size:20px}
 .ptrade .mgq{font-size:56px}
+.pcwrap{margin:4px -18px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pcwrap::-webkit-scrollbar{display:none}
+.pcx{position:relative;width:max(100%,760px);max-width:1100px;margin:0 auto;aspect-ratio:16/9;background:#1a0c2a center/100% 100% no-repeat}
+.pcp{position:absolute;transform:translateX(-50%);width:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.pcp.no{filter:brightness(0);opacity:.45}
+.pcv{position:absolute;top:28.5%;width:10.5%;height:22%;transform:translateX(-50%)}
+.pcv .peg{position:absolute;left:50%;top:0;width:10%;height:8%;margin-left:-5%;border-radius:2px;background:linear-gradient(90deg,#8b8494,#e6e0ea,#8b8494)}
+.pcv .cloth{position:absolute;left:0;right:0;top:6%;bottom:0;border-radius:45% 45% 10% 10%/22% 22% 10% 10%;background:linear-gradient(90deg,#3a1d52,#5b2f7c 30%,#3a1d52 55%,#56307a 80%,#341a4a);box-shadow:0 6px 10px rgba(0,0,0,.45),inset 0 -6px 0 rgba(0,0,0,.2)}
+.pcv .tag{position:absolute;left:50%;bottom:14%;transform:translateX(-50%) rotate(-6deg);background:#fff6e0;color:#2a1a10;font:800 clamp(9px,1.6vw,15px)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.pcscreen{position:absolute;left:78.1%;top:45.6%;width:7.3%;height:4.6%;display:flex;align-items:center;justify-content:center;color:#ff5a4a;font:700 clamp(10px,1.7vw,18px)/1 'Courier Prime',monospace;text-shadow:0 0 6px rgba(255,80,60,.9);overflow:hidden}

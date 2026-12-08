@@ -19,6 +19,33 @@ const adl = (w, pose, x, extra) => Object.assign({ t: 'sprite', w, pose }, x != 
 /* sitting poses show the whole person, so they're smaller and rest on the floor or a chair */
 const sit = (w, pose, x, extra) => Object.assign({ t: 'sprite', w, pose, x, h: 62, y: 3 }, extra || {});
 const stg = (w, pose, x, extra) => Object.assign({ t: 'sprite', w, pose }, x != null ? Object.assign({ x }, STG_CLOSE) : {}, extra || {});
+/* a painted scene with everyone already in it (bg_<id>) takes over the background; until its picture is uploaded, the sprites in
+   'until' stand in for it */
+const scene = (id, until) => ({ t: 'do', fn: () => (ASSET_PATHS.art['bg_' + id] ? exec({ t: 'bg', id }) : (until || []).forEach(s => exec(s))) });
+/* the painted scenes are versions of rooms the game already has: same music, and the night shop's door glow and props over the
+   floor scene too */
+IMG.agency_meet = 'agency_meet';
+IMG.shopnight_floor = 'shopnight_floor';
+MUSMAP.agency_meet = MUSMAP.agency;
+MUSMAP.shopnight_floor = MUSMAP.shopnight;
+{
+  const ov = overlays;
+  overlays = function () {
+    if (curBg !== 'shopnight_floor') return ov();
+    curBg = 'shopnight';
+    try {
+      /* the door glow stays off the spot on the floor where the four of them sit */
+      return ov()
+        .split('clip-path="url(#cCtr)"')
+        .join('clip-path="url(#cCtrF)"')
+        .replace('</defs>', '<clipPath id="cCtrF"><path clip-rule="evenodd" d="M0 0H1672V467H1108V941H0Z M780 430H1096V640H780Z"/></clipPath></defs>');
+    } finally {
+      curBg = 'shopnight_floor';
+    }
+  };
+}
+/* sprites that only stand in when the room isn't a painted scene that already shows them */
+const unless = (id, ops) => ({ t: 'do', fn: () => curBg !== id && ops.forEach(s => exec(s)) });
 
 /* ---------- Chapter One ---------- */
 const STAGE = {
@@ -66,8 +93,8 @@ const STAGE = {
     { at: 'Mr. Pryce looked at her for a long moment.', ops: [adl('pryce', 8)] },
     { at: "I close at nine. Lock up whenever you leave", ops: [adl('pryce', 1)] },
     { at: 'What? Why me?', ops: [stg('beck', 7)] },
-    /* back at the agency at 4:40: everyone in their chairs, Sloane in the middle */
-    { at: 'Back at the agency, Sloane sat down at the head of the table', ops: [sit('beck', 10, 31), sit('sloane', 10, 50), sit('rafe', 10, 69)] },
+    /* back at the agency at 4:40: the four of them at the table, Sloane at the head with her notebook */
+    { at: 'Back at the agency, Sloane sat down at the head of the table', ops: [scene('agency_meet', [sit('beck', 10, 31), sit('sloane', 10, 50), sit('rafe', 10, 69)])] },
     /* the suspect interviews: the partner stands on the left, turned toward the suspect on the right */
     { at: "She had two pens stuck in her bun and a third in her hand", ops: [stg('partner', 1, 38, { flip: true }), adl('dunmore', 8, 62)] },
     { at: "If you're raising money for summer camp", ops: [stg('partner', 3), adl('dunmore', 3)] },
@@ -107,7 +134,7 @@ const STAGE = {
     { at: "Tonight, if he'd let me.", ops: [adl('abernathy', 1)] },
     { at: 'My wife read it to me the winter we were married', ops: [adl('abernathy', 8)] },
     /* the food court: Sloane splits the team into pairs */
-    { at: "We split into pairs and meet back at the shop at nine.", ops: [stg('beck', 1, 36), stg('sloane', 5, 50, { h: 104 }), stg('rafe', 1, 64)] },
+    { at: "We split into pairs and meet back at the shop at nine.", ops: [unless('agency_meet', [stg('beck', 1, 36), stg('sloane', 5, 50, { h: 104 }), stg('rafe', 1, 64)])] },
     /* the free hour: Sloane heads back to the agency on her own */
     { at: 'I have invoices to send at the agency.', ops: [stg('sloane', 3, 50, { h: 104 })] },
     /* Hollis at the pretzel stand: the room is clear for the sparkle */
@@ -119,10 +146,10 @@ const STAGE = {
     { explore: 'rally', ops: [{ t: 'nosprites' }] },
     /* Nightbell: Mr. Odell with a strip of prize tickets, then the room clears again for the sparkles */
     { at: 'Best earner in the place since you kids were here.', ops: [adl('odell', 8, 62)] },
-    /* the dark shop at 9:05: Sloane on the floor with the Finder */
-    { at: 'We sat on the floor between Mystery and Travel', ops: [sit('sloane', 9, 50, { h: 58 })] },
-    /* the stakeout at 9:55: whoever Tamsin sits with, on the floor */
-    { at: 'Nothing happened for a long time, so we kept watch in pairs', ops: [{ t: 'nosprites' }] },
+    /* the dark shop at 9:05: the four of them on the floor down the aisle, Sloane with the Finder */
+    { at: 'We sat on the floor between Mystery and Travel', ops: [scene('shopnight_floor', [sit('sloane', 9, 50, { h: 58 })])] },
+    /* the stakeout at 9:55: back to the plain shop, and whoever Tamsin sits with, on the floor */
+    { at: 'Nothing happened for a long time, so we kept watch in pairs', ops: [unless('shopnight', [{ t: 'bg', id: 'shopnight' }]), { t: 'nosprites' }] },
     { at: 'Sloane sat with her back to the register', ops: [sit('sloane', 9, 50, { h: 58 })] },
     { at: 'Beck was texting his mom with both thumbs', ops: [sit('beck', 9, 50, { h: 58 })] },
     { at: 'Rafe was drawing by the lamp on the counter', ops: [sit('rafe', 9, 50, { h: 58 })] },

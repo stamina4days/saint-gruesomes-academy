@@ -202,3 +202,53 @@ function musicRoom(back, prev) {
   if (soundMode < 2) items.unshift({ note: 'Music is off. Set Sound to ALL in Options to listen.' });
   showMenu('EXTRAS', 'Music Room', items, leave);
 }
+/* ---------- the music button ---------- */
+/* a music note beside LOG, AUTO, and SKIP (and in the corner of the title screen and menus) turns the music on or off in one tap (crossed out while it's off);
+   it flips Options, Sound between ALL and EFFECTS, so the two always agree */
+{
+  const st = document.createElement('style');
+  st.textContent = `
+  .qbar #qmus{padding:7px 10px;display:flex;align-items:center}
+  #qmus svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #qmus .x,#mfab .x{display:none}
+  #qmus.off,#mfab.off{color:#9a958a;border-color:#9a958a}
+  #qmus.off .x,#mfab.off .x{display:inline}
+  .mfab{all:unset;position:absolute;z-index:60;top:calc(10px + env(safe-area-inset-top));right:12px;cursor:pointer;background:rgba(10,9,14,.82);color:#f4efe1;border:2px solid #f4efe1;padding:8px 10px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+  .mfab[hidden]{display:none}
+  .mfab svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .mfab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  `;
+  document.head.appendChild(st);
+  const b = document.createElement('button');
+  b.id = 'qmus';
+  b.setAttribute('aria-label', 'Music');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg>';
+  qbar.insertBefore(b, qbar.firstChild);
+  /* the same button in the top corner of the title screen and the menus, while no game is being played */
+  const f = b.cloneNode(true);
+  f.id = 'mfab';
+  f.className = 'mfab';
+  $('#app').appendChild(f);
+  const draw = () => {
+    [b, f].forEach(x => {
+      x.classList.toggle('off', OPT.sound < 2);
+      x.setAttribute('aria-pressed', String(OPT.sound === 2));
+    });
+  };
+  const place = () => (f.hidden = typeof inGame !== 'undefined' && inGame && menuEl.hidden);
+  setInterval(place, 400);
+  place();
+  f.onclick = b.onclick = e => {
+    e.stopPropagation();
+    OPT.sound = OPT.sound === 2 ? 1 : 2;
+    store.set('sg_opts', OPT);
+    applySound();
+    sfx.pick();
+  };
+  const as = applySound;
+  applySound = function () {
+    as();
+    draw();
+  };
+  draw();
+}
