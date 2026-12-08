@@ -69,7 +69,7 @@ const PROOF=/^(Overdue stamps from S\.G\. Library|Photo of a stamp made with no 
 const RANKBEAT=w=>{S.rb=S.rb||{};if(S.bonds[w]<2||S.rb[w])return[];S.rb[w]=1;return({
   sloane:[N("Sloane walked next to me instead of ahead of me the whole way back."),Sy('sloane',"You didn't interrupt once in there."),Sy('sloane',"Beck still hasn't learned that.")],
   beck:[N("Beck had his notebook open before we'd even sat back down, and he tilted it so I could see."),Sy('beck',"I got everything she said. You can borrow it.")],
-  rafe:[N("Rafe tore a page out of his notebook and handed it to me. He'd drawn the four of us walking through the mall.")]})[w]};
+  rafe:[]})[w]};
 const DEDUCE=()=>[{t:'choice',o:[
   {l:'Out the front door, past the security pillars.',ops:[{t:'do',fn:()=>S.dmiss=1},IF(()=>S.clues.includes('Someone taped something to the speaker'),[Sy('beck',"Somebody would have to tape those speakers every single night, and that still doesn't explain the stamps.")],[Sy('beck',"The pillars work. I walked through them three times.")]),{t:'lazy',f:DEDUCE}]},
   {l:"Somebody's using the spare key.",ops:[{t:'do',fn:()=>S.dmiss=1},Sy('rafe',"A key opens the case. It doesn't stamp the books."),{t:'lazy',f:DEDUCE}]},
