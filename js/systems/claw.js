@@ -1,6 +1,8 @@
 /* The claw machine at the Quarter Moon ({t:'claw'}): the claw slides back and forth over a pile of prizes, and tapping DROP
    lowers it where it is. It grabs the purple spider only if it drops close enough above it. Three tries.
-   S.flags.clawWin is set when Tamsin wins it herself; the chapter decides what happens either way. */
+   S.flags.clawWin is set when Tamsin wins it herself; the chapter decides what happens either way.
+   Painted art is used when it's uploaded: cl_machine (the inside of the cabinet with the prize pile), cl_claw and cl_claw_shut
+   (the claw open and closed, on transparent backgrounds), and cl_spider (the purple spider). Until then it draws simple shapes. */
 const CLAW_TRIES = 3;
 function clawGame() {
   clearBox();
@@ -8,18 +10,28 @@ function clawGame() {
   setAuto(false);
   cut.hidden = false;
   /* the prizes in the pile; the spider sits somewhere among them, never right at the edge */
-  const spiderX = 18 + Math.random() * 64;
+  const A = n => ASSET_PATHS.art[n] && artPath(n),
+    painted = A('cl_machine') && A('cl_claw') && A('cl_claw_shut') && A('cl_spider');
+  /* inside the painted cabinet the glass runs from about 15% to 85%, so the claw and the spider stay within it */
+  const lo = painted ? 22 : 8, hi = painted ? 78 : 92;
+  const spiderX = painted ? 27 + Math.random() * 46 : 18 + Math.random() * 64;
   const blobs = Array.from({ length: 9 }, (_, i) => {
     const x = 6 + i * 11 + (Math.random() * 4 - 2);
     return Math.abs(x - spiderX) < 7 ? '' : `<i class="cpz" style="left:${x}%;background:${['#f3a6c8', '#9fd8ff', '#ffe08a', '#b9f0b0', '#f7c59f'][i % 5]}"></i>`;
   }).join('');
-  cut.innerHTML = `<div class="cutbg" style="background-image:url(${artPath('bg_arcade')})"></div><div class="claw"><div class="cmach"><div class="crail"></div><div class="carm"><i class="cwire"></i><svg class="chook" viewBox="0 0 40 30" aria-hidden="true"><path d="M8 4h24M20 4v8M20 12l-11 14M20 12l11 14"/></svg></div><div class="cpile">${blobs}<svg class="cspider" style="left:${spiderX}%" viewBox="0 0 40 28" aria-hidden="true"><g stroke="#4b1f7a" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M14 14 4 6M14 16 2 16M14 18 4 26M26 14 36 6M26 16 38 16M26 18 36 26"/></g><ellipse cx="20" cy="16" rx="9" ry="8" fill="#8e4ad6"/><circle cx="20" cy="15" r="3.6" fill="#fff"/><circle cx="20" cy="15" r="1.8" fill="#1a1024"/></svg></div></div><div class="cbar"><span class="ctries"></span><button class="opt go cdrop">DROP</button></div><p class="chint">Tap DROP when the claw is over the purple spider.</p></div>`;
+  const hook = painted
+      ? `<img class="chook ci" src="${A('cl_claw')}" alt=""><img class="chook ci cshut" src="${A('cl_claw_shut')}" alt="">`
+      : `<svg class="chook" viewBox="0 0 40 30" aria-hidden="true"><path d="M8 4h24M20 4v8M20 12l-11 14M20 12l11 14"/></svg>`,
+    bug = painted
+      ? `<img class="cspider ci" style="left:${spiderX}%" src="${A('cl_spider')}" alt="">`
+      : `<svg class="cspider" style="left:${spiderX}%" viewBox="0 0 40 28" aria-hidden="true"><g stroke="#4b1f7a" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M14 14 4 6M14 16 2 16M14 18 4 26M26 14 36 6M26 16 38 16M26 18 36 26"/></g><ellipse cx="20" cy="16" rx="9" ry="8" fill="#8e4ad6"/><circle cx="20" cy="15" r="3.6" fill="#fff"/><circle cx="20" cy="15" r="1.8" fill="#1a1024"/></svg>`;
+  cut.innerHTML = `<div class="cutbg" style="background-image:url(${artPath('bg_arcade')})"></div><div class="claw"><div class="cmach${painted ? ' painted' : ''}"${painted ? ` style="background-image:url(${A('cl_machine')})"` : ''}><div class="crail"></div><div class="carm"><i class="cwire"></i>${hook}</div><div class="cpile">${painted ? '' : blobs}${bug}</div></div><div class="cbar"><span class="ctries"></span><button class="opt go cdrop">DROP</button></div><p class="chint">Tap DROP when the claw is over the purple spider.</p></div>`;
   const arm = cut.querySelector('.carm'),
     spider = cut.querySelector('.cspider'),
     tries = cut.querySelector('.ctries'),
     drop = cut.querySelector('.cdrop');
   let left = CLAW_TRIES,
-    x = 10,
+    x = lo + 2,
     dir = 1,
     busy = false,
     raf = 0,
@@ -32,8 +44,8 @@ function clawGame() {
     last = t;
     if (!busy) {
       x += dir * dt * 0.055;
-      if (x > 92) (x = 92), (dir = -1);
-      if (x < 8) (x = 8), (dir = 1);
+      if (x > hi) (x = hi), (dir = -1);
+      if (x < lo) (x = lo), (dir = 1);
       arm.style.left = x + '%';
     }
     raf = requestAnimationFrame(step);

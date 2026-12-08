@@ -17,3 +17,15 @@
 .ctries{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#fff}
 .cdrop{min-width:140px}
 .chint{margin:0;text-align:center;color:#e8e3f2;font:600 15px 'Barlow',sans-serif}
+.cmach.painted{height:auto;width:min(100%,50vh);aspect-ratio:3/4;margin:0 auto;border:0;border-radius:10px;background:#1a0c2a center/100% 100% no-repeat;box-shadow:0 0 28px rgba(190,90,255,.6)}
+.cmach.painted .crail{display:none}
+.cmach.painted .carm{top:5%;width:27%;margin-left:-13.5%;height:95%}
+.cmach.painted .cwire{width:4px;margin-left:-2px;height:9%;background:linear-gradient(90deg,#6b5a7a,#efe6f7 45%,#8a7a99);transition:height .7s ease-in}
+.cmach.painted .carm.down .cwire{height:40%}
+img.chook{left:0;top:8.5%;width:100%;height:auto;transition:top .7s ease-in;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.cmach.painted .carm.down img.chook{top:39.5%}
+.ci.cshut,.carm.shut .ci:not(.cshut){opacity:0}
+.carm.shut .ci.cshut{opacity:1}
+img.cspider{bottom:31%;width:21%;z-index:2;transform:translateX(-50%);transition:bottom .7s ease-in;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+img.cspider.held{transform:translateX(-50%);bottom:61%}
+.cmach.painted .cpile{height:100%;pointer-events:none}
