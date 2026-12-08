@@ -104,6 +104,8 @@ const STAGE = {
     { at: "We split into pairs and meet back at the shop at nine.", ops: [stg('beck', 1, 36), stg('sloane', 5, 50, { h: 104 }), stg('rafe', 1, 64)] },
     /* the free hour: Sloane heads back to the agency on her own */
     { at: 'I have invoices to send at the agency.', ops: [stg('sloane', 3, 50, { h: 104 })] },
+    /* Hollis at the pretzel stand: the room is clear for the sparkle */
+    { explore: 'hollis', ops: [{ t: 'nosprites' }] },
     /* the Quarter Moon: Mr. Odell waves them in (Sloane is at the agency) */
     { at: 'The After Hours Agency! Put your money away.', ops: [stg('beck', 2, 34), stg('rafe', 4, 48), adl('odell', 2, 64)] },
     { explore: 'rally', ops: [{ t: 'nosprites' }] },
