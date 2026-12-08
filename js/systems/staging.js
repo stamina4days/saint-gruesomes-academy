@@ -43,6 +43,12 @@ const STAGE = {
     /* the lower level: the three of them by the escalators, then the room clears for the sparkles */
     { at: 'We still had five minutes, so Sloane let us look around', ops: [stg('beck', 1, 36), stg('sloane', 1, 50, { h: 104 }), stg('rafe', 6, 64)] },
     { explore: 'desk', ops: [{ t: 'nosprites' }] },
+    /* Ms. Ashby folding sweaters at the boutique door, and Mrs. Pike on her walk; each leaves when the sparkles come back */
+    { at: 'Ms. Ashby was folding sweaters', ops: [adl('ashby', 2, 50)] },
+    { at: 'Twelve years. Then the rent went up', ops: [adl('ashby', 5)] },
+    { at: 'Augustine, and the girl who works for him', ops: [adl('ashby', 4)] },
+    { at: 'Mrs. Pike walked the lower level', ops: [adl('pike', 1, 50)] },
+    { at: 'Three weeks ago, early one morning', ops: [adl('pike', 6)] },
     /* Long Overdue Books: Sloane and Mr. Pryce face each other in the middle, with Beck and Rafe to either side */
     { at: 'A tall man in a brown cardigan was waiting for us', ops: [stg('beck', 1, 24), stg('sloane', 1, 38, { h: 104 }), adl('pryce', 1, 62), stg('rafe', 1, 76)] },
     { at: "Dax said you'd be young.", ops: [adl('pryce', 3)] },
@@ -106,6 +112,8 @@ const STAGE = {
     { at: 'I have invoices to send at the agency.', ops: [stg('sloane', 3, 50, { h: 104 })] },
     /* Hollis at the pretzel stand: the room is clear for the sparkle */
     { explore: 'hollis', ops: [{ t: 'nosprites' }] },
+    { at: 'Hollis was working the pretzel stand alone', ops: [adl('hollis', 3, 50)] },
+    { at: 'Every Saturday, before the stores open', ops: [adl('hollis', 1)] },
     /* the Quarter Moon: Mr. Odell waves them in (Sloane is at the agency) */
     { at: 'The After Hours Agency! Put your money away.', ops: [stg('beck', 2, 34), stg('rafe', 4, 48), adl('odell', 2, 64)] },
     { explore: 'rally', ops: [{ t: 'nosprites' }] },
