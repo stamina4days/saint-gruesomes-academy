@@ -44,6 +44,7 @@ ART_RULES = [
     ('menu_', 'ui'),
     ('paper_', 'ui'),
     ('stamp', 'ui'),
+    ('cl_', 'ui'),  # the claw machine: cabinet, claw, and prizes
 ]
 CARD = re.compile(r'^ch\d+_card$')  # chapter select cards
 SFX_RULES = [('amb_', 'ambient'), ('ui_', 'ui')]

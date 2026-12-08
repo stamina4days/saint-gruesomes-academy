@@ -1,4 +1,4 @@
-/* The claw machine at the Quarter Moon. Hold the button to slide the claw across the cabinet, and let go to drop it.
+/* The claw machine at the Quarter Moon. Hold the button and the claw slides back and forth across the cabinet; let go to drop it.
    A grab carries the prize back to the chute in the corner, where it drops in while the cabinet lights flash.
    Story ({t:'claw'}): the purple spider is the only prize, three tries, and a grab close enough always holds.
      S.flags.clawWin is set when Tamsin wins it herself; the chapter decides what happens either way. Playing it here unlocks
@@ -70,6 +70,7 @@ function clawGame(opts, run) {
   };
   let x = CLAW_CHUTE,
     moving = false,
+    dir = 1,
     busy = false,
     raf = 0,
     last = 0,
@@ -101,14 +102,15 @@ function clawGame(opts, run) {
   };
   const buzz = () => (sfx.miss ? sfx.miss() : tone(160, 0.25, 'square', 0.02));
   const jingle = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.11));
-  /* the claw only moves while the button is held */
+  /* the claw only moves while the button is held, sliding back and forth between the chute and the far side */
   const step = t => {
     const dt = Math.min(50, t - (last || t));
     last = t;
     if (moving) {
-      x = Math.min(HI, x + dt * speed);
+      x += dir * dt * speed;
+      if (x >= HI) (x = HI), (dir = -1);
+      if (x <= CLAW_CHUTE) (x = CLAW_CHUTE), (dir = 1);
       arm.style.left = x + '%';
-      if (x >= HI) release();
     }
     raf = requestAnimationFrame(step);
   };
@@ -153,6 +155,7 @@ function clawGame(opts, run) {
     arm.classList.add('ret');
     arm.style.left = CLAW_CHUTE + '%';
     x = CLAW_CHUTE;
+    dir = 1;
     setTimeout(() => {
       arm.classList.remove('ret');
       after && after();
